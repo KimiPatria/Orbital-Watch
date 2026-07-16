@@ -85,7 +85,74 @@ onto the plane perpendicular to the relative velocity, integrate over the
 combined hard-body circle — computed with **Chan's series** (exact for
 isotropic covariance, standard few-percent approximation otherwise), with an
 analytic near-deterministic fallback. The encounter-plane ellipse shown in
-the UI is the actual covariance used in the integral.
+the UI is the actual covariance used in the integral. All of this is
+hand-implemented in `backend/app/astro/pc.py` — no external Pc library.
+
+**1. Per-object covariance, RSW → TEME.** The uncertainty model outputs
+1-sigma values in each object's own Radial/along-track/cross-track frame;
+rotate to a shared inertial frame and combine:
+
+```
+C_i     = M_i · diag(σ_R², σ_S², σ_W²) · M_iᵀ      (i = 1, 2; M = RSW basis)
+C       = C_1 + C_2
+```
+
+**2. Encounter-plane basis.** Relative motion near TCA is treated as a
+straight line, so the encounter plane is the one perpendicular to the
+relative velocity:
+
+```
+r_rel = r_2 - r_1                 v_rel = v_2 - v_1
+ŷ     = v_rel / |v_rel|                                (along relative velocity)
+m     = r_rel - (r_rel · ŷ) ŷ                          (miss vector, in-plane)
+x̂     = m / |m|                    ẑ = x̂ × ŷ           (in-plane, out-of-plane axes)
+```
+
+**3. Project covariance and miss vector into that plane** (2x3 projector
+B stacks x̂ and ẑ):
+
+```
+C_p = B · C · Bᵀ                   (2x2 encounter-plane covariance)
+C_p = Q · diag(w) · Qᵀ             (eigendecomposition → principal axes)
+σ_x = √w_1        σ_y = √w_2
+μ'  = Qᵀ · [d, 0]                  (miss vector, d = |m|, rotated into principal frame)
+```
+
+**4. Reduce to two scalars** (R = hard-body radius, i.e. combined object
+"sizes"):
+
+```
+u = R² / (σ_x · σ_y)
+v = (μ'_x / σ_x)² + (μ'_y / σ_y)²
+```
+
+**5a. Chan's series** (used when u, v ≤ 1000 — the normal case): the
+probability that a 2D Gaussian, offset by v, falls inside a disk of size u,
+written as an infinite sum of Poisson terms so nothing overflows:
+
+```
+Pc = Σ_{m=0}^∞  Poisson(m; v/2) · P[ Poisson(u/2) > m ]
+```
+
+This is exact when the covariance is isotropic (σ_x = σ_y) and a
+standard few-percent approximation otherwise — accurate enough given TLE
+uncertainty is itself only order-of-magnitude.
+
+**5b. Near-deterministic fallback** (u or v > 1000 — either the
+uncertainty is tiny relative to the object size, or the miss distance is
+tens of sigma away — the series would need too many terms to converge
+sensibly): collapse to a 1D normal CDF along the miss axis,
+
+```
+σ_r = √(μ̂ᵀ · C_p · μ̂)             (μ̂ = unit vector along the miss direction)
+z   = (R - d) / σ_r
+Pc  = Φ(z) = ½ · (1 + erf(z / √2))
+```
+
+SGP4 supplies none of this — it only produces the raw `r, v` state
+vectors that feed step 2. The probability math is entirely separate and
+runs at full precision on whatever covariance (learned or prior) it's
+handed.
 
 ### The agent layer (deliberately thin)
 

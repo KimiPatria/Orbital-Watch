@@ -154,9 +154,17 @@ table.data td.name { font-variant-numeric: normal; }
 /* ---- briefing markdown ---- */
 .briefing-md {
   line-height: 1.55; color: var(--text-secondary); max-width: 760px;
-  white-space: pre-wrap; font-size: 13.5px;
+  font-size: 13.5px;
 }
-.briefing-md h1, .briefing-md h2, .briefing-md h3 { color: var(--text-primary); }
+.briefing-md h1, .briefing-md h2, .briefing-md h3 { color: var(--text-primary); margin: 14px 0 6px; }
+.briefing-md h1:first-child, .briefing-md h2:first-child, .briefing-md h3:first-child { margin-top: 0; }
+.briefing-md h1 { font-size: 17px; }
+.briefing-md h2 { font-size: 14.5px; }
+.briefing-md h3 { font-size: 13.5px; }
+.briefing-md p { margin: 6px 0; }
+.briefing-md ul { margin: 4px 0 10px; padding-left: 20px; }
+.briefing-md li { margin: 3px 0; }
+.briefing-md b { color: var(--text-primary); }
 
 .muted { color: var(--text-muted); }
 .mono { font-family: var(--mono); }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, fmt, riskBand, type ConjunctionDetail } from "../api";
 import { EncounterPlane } from "../components/EncounterPlane";
+import { Markdown } from "../components/Markdown";
 
 export function ConjunctionDetailView() {
   const { id } = useParams();
@@ -124,7 +125,7 @@ export function ConjunctionDetailView() {
                 {ev.briefing.model ? ` · ${ev.briefing.model}` : " (deterministic, no LLM)"}
               </div>
             )}
-            <div className="briefing-md">{briefingMd}</div>
+            <Markdown text={briefingMd} />
           </>
         ) : (
           <div>

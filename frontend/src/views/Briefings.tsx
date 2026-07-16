@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, fmt, type BriefingSummary } from "../api";
+import { Markdown } from "../components/Markdown";
 
 export function BriefingsView() {
   const [items, setItems] = useState<BriefingSummary[]>([]);
@@ -68,7 +69,7 @@ export function BriefingsView() {
                 {open === b.id && (
                   <tr key={`${b.id}-body`}>
                     <td colSpan={7}>
-                      <div className="briefing-md">{content}</div>
+                      <Markdown text={content} />
                     </td>
                   </tr>
                 )}

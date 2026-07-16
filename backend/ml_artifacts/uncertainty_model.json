@@ -1,0 +1,74 @@
+{
+  "kind": "uncertainty_growth",
+  "version": 1,
+  "trained_at": "2026-07-16T14:18:36.257725+00:00",
+  "data_source": "tle_history",
+  "n_samples": 25020,
+  "n_objects": 7769,
+  "notes": "Log-linear sigma growth fit on TLE-vs-next-TLE prediction errors. OLS on log|err| with half-normal intercept correction.",
+  "features": [
+    "log1p_age_days",
+    "perigee_alt_norm",
+    "ecc",
+    "bstar_norm",
+    "intercept"
+  ],
+  "coef": {
+    "R": [
+      1.629106,
+      -0.06503,
+      -4.985478,
+      0.374502,
+      -3.16415
+    ],
+    "S": [
+      2.281324,
+      -0.433679,
+      -11.513973,
+      0.092633,
+      -0.893171
+    ],
+    "W": [
+      1.878621,
+      -0.212981,
+      -5.335396,
+      -0.41017,
+      -3.219647
+    ]
+  },
+  "sigma_floor_km": [
+    0.02,
+    0.02,
+    0.02
+  ],
+  "sigma_cap_km": [
+    104.33,
+    1971.4,
+    8.65
+  ],
+  "residual_scatter": {
+    "R": 0.8,
+    "S": 0.8,
+    "W": 0.8
+  },
+  "metrics": {
+    "R": {
+      "holdout_coverage_1sigma": 0.6899,
+      "holdout_coverage_2sigma": 0.8104,
+      "target_1sigma": 0.683,
+      "target_2sigma": 0.954
+    },
+    "S": {
+      "holdout_coverage_1sigma": 0.6428,
+      "holdout_coverage_2sigma": 0.7716,
+      "target_1sigma": 0.683,
+      "target_2sigma": 0.954
+    },
+    "W": {
+      "holdout_coverage_1sigma": 0.6816,
+      "holdout_coverage_2sigma": 0.8416,
+      "target_1sigma": 0.683,
+      "target_2sigma": 0.954
+    }
+  }
+}

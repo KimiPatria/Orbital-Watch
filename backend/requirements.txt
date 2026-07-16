@@ -1,0 +1,10 @@
+# Runtime dependencies for the live pipeline + API.
+# Training-only dependencies live in training/requirements.txt.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.12
+pydantic-settings>=2.6
+numpy>=2.3
+sgp4>=2.24
+httpx>=0.27
+anthropic>=0.40

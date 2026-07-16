@@ -1,0 +1,7 @@
+# Training-only dependencies. The live backend never needs these —
+# inference is a numpy forward pass over frozen JSON artifacts.
+numpy>=2.3
+sgp4>=2.24
+httpx>=0.27
+pydantic>=2.12
+pydantic-settings>=2.6

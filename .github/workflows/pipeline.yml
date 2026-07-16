@@ -1,0 +1,60 @@
+name: screening-pipeline
+
+# Scheduled screening on GitHub's free runners. Each run also appends the
+# day's TLEs to tle_history (restored via cache), which is exactly the
+# corpus the training scripts need — running this daily builds the
+# training set for free.
+on:
+  schedule:
+    - cron: "17 */6 * * *" # every 6 hours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend deps
+        run: pip install -r backend/requirements.txt
+
+      # Best-effort persistence of the SQLite store between runs. GitHub
+      # cache can evict; the pipeline is idempotent and rebuilds current
+      # state from CelesTrak either way — only deep tle_history suffers.
+      - name: Restore data store
+        uses: actions/cache/restore@v4
+        with:
+          path: data/ocw.sqlite3
+          key: ocw-db-${{ github.run_id }}
+          restore-keys: ocw-db-
+
+      - name: Run pipeline
+        working-directory: backend
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OCW_LLM_DAILY_CAP: "5"
+        run: python -m app.pipeline all
+
+      - name: Save data store
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: data/ocw.sqlite3
+          key: ocw-db-${{ github.run_id }}
+
+      - name: Upload database snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: ocw-db-${{ github.run_number }}
+          path: data/ocw.sqlite3
+          retention-days: 14

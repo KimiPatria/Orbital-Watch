@@ -1,0 +1,70 @@
+name: train-models
+
+# Offline training, run on demand once enough TLE history has accumulated
+# (from scheduled pipeline runs and/or Space-Track collection). Produces
+# frozen JSON artifacts; commit them to ship the trained models.
+on:
+  workflow_dispatch:
+    inputs:
+      commit_artifacts:
+        description: "Commit trained artifacts to the branch"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install deps
+        run: pip install -r backend/requirements.txt
+
+      - name: Restore data store
+        uses: actions/cache/restore@v4
+        with:
+          path: data/ocw.sqlite3
+          key: ocw-db-never
+          restore-keys: ocw-db-
+
+      - name: Optionally deepen history from Space-Track
+        if: env.ST_USER != ''
+        env:
+          ST_USER: ${{ secrets.SPACETRACK_USER }}
+          OCW_SPACETRACK_USER: ${{ secrets.SPACETRACK_USER }}
+          OCW_SPACETRACK_PASSWORD: ${{ secrets.SPACETRACK_PASSWORD }}
+        run: python training/collect_history.py --days 90 --sample 200
+
+      - name: Build error dataset
+        run: python training/build_error_dataset.py
+
+      - name: Train uncertainty model
+        run: python training/train_uncertainty.py
+
+      - name: Train anomaly detector
+        run: python training/train_anomaly.py
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ml-artifacts
+          path: backend/ml_artifacts/*.json
+
+      - name: Commit artifacts
+        if: inputs.commit_artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add backend/ml_artifacts/uncertainty_model.json backend/ml_artifacts/anomaly_model.json
+          git commit -m "Update trained ML artifacts" || echo "nothing to commit"
+          git push

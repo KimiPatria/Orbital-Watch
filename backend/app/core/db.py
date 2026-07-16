@@ -1,0 +1,155 @@
+"""SQLite storage layer. Plain sqlite3 with WAL — no ORM, the schema is
+small and every query is explicit. All timestamps are stored as ISO-8601
+UTC strings; all distances in km unless a column name says otherwise."""
+from __future__ import annotations
+
+import sqlite3
+import threading
+from contextlib import contextmanager
+from pathlib import Path
+
+from .config import settings
+
+_local = threading.local()
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS objects (
+    norad_id     INTEGER PRIMARY KEY,
+    name         TEXT,
+    intl_des     TEXT,
+    object_type  TEXT,          -- PAY / R/B / DEB / UNK
+    country      TEXT,
+    launch_date  TEXT,
+    decay_date   TEXT,
+    rcs_size     TEXT,          -- SMALL / MEDIUM / LARGE
+    period_min   REAL,
+    inclination  REAL,
+    apogee_km    REAL,
+    perigee_km   REAL
+);
+
+-- Every TLE ever seen, keyed by (norad, epoch). This table doubles as the
+-- training corpus for the uncertainty and maneuver models.
+CREATE TABLE IF NOT EXISTS tle_history (
+    norad_id   INTEGER NOT NULL,
+    epoch      TEXT    NOT NULL,
+    line1      TEXT    NOT NULL,
+    line2      TEXT    NOT NULL,
+    source     TEXT    NOT NULL DEFAULT 'celestrak',
+    fetched_at TEXT    NOT NULL,
+    PRIMARY KEY (norad_id, epoch)
+);
+CREATE INDEX IF NOT EXISTS idx_tle_hist_norad ON tle_history (norad_id, epoch);
+
+-- Latest TLE per object, replaced wholesale on each ingest.
+CREATE TABLE IF NOT EXISTS tle_current (
+    norad_id INTEGER PRIMARY KEY,
+    name     TEXT,
+    epoch    TEXT NOT NULL,
+    line1    TEXT NOT NULL,
+    line2    TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS watchlist (
+    norad_id INTEGER PRIMARY KEY,
+    label    TEXT,
+    hbr_m    REAL,              -- override hard-body radius; NULL = by type
+    added_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS screening_runs (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    started_at    TEXT NOT NULL,
+    finished_at   TEXT,
+    status        TEXT NOT NULL DEFAULT 'running',  -- running/done/failed
+    assets        INTEGER,
+    catalog_size  INTEGER,
+    candidates    INTEGER,
+    events_found  INTEGER,
+    detail        TEXT
+);
+
+CREATE TABLE IF NOT EXISTS conjunctions (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id         INTEGER REFERENCES screening_runs(id),
+    asset_norad    INTEGER NOT NULL,
+    object_norad   INTEGER NOT NULL,
+    tca            TEXT NOT NULL,
+    miss_km        REAL NOT NULL,
+    rel_speed_kms  REAL NOT NULL,
+    pc             REAL,
+    -- modeled 1-sigma position uncertainty (km) in each object's RSW frame
+    sigma_asset    TEXT,        -- JSON [sR, sS, sW]
+    sigma_object   TEXT,        -- JSON [sR, sS, sW]
+    geometry       TEXT,        -- JSON: rel pos/vel at TCA, asset RSW frame, states
+    hbr_m          REAL,
+    alerted        INTEGER NOT NULL DEFAULT 0,
+    created_at     TEXT NOT NULL,
+    UNIQUE (asset_norad, object_norad, tca)
+);
+CREATE INDEX IF NOT EXISTS idx_conj_asset ON conjunctions (asset_norad, tca);
+
+CREATE TABLE IF NOT EXISTS anomalies (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    norad_id    INTEGER NOT NULL,
+    epoch       TEXT NOT NULL,       -- epoch of the TLE after the jump
+    prev_epoch  TEXT NOT NULL,
+    score       REAL NOT NULL,
+    kind        TEXT,                -- maneuver / decay-anomaly / unknown
+    features    TEXT,                -- JSON of per-feature robust z-scores
+    detected_at TEXT NOT NULL,
+    UNIQUE (norad_id, epoch)
+);
+
+CREATE TABLE IF NOT EXISTS briefings (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    conjunction_id INTEGER REFERENCES conjunctions(id),
+    created_at     TEXT NOT NULL,
+    mode           TEXT NOT NULL,    -- llm / template
+    model          TEXT,
+    content_md     TEXT NOT NULL
+);
+
+-- One row per UTC day; enforces the hard LLM call cap.
+CREATE TABLE IF NOT EXISTS llm_usage (
+    day   TEXT PRIMARY KEY,
+    calls INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT
+);
+"""
+
+
+def get_conn(db_path: Path | None = None) -> sqlite3.Connection:
+    """Thread-local connection (sqlite objects can't cross threads)."""
+    path = Path(db_path or settings.db_path)
+    key = str(path)
+    conns = getattr(_local, "conns", None)
+    if conns is None:
+        conns = _local.conns = {}
+    conn = conns.get(key)
+    if conn is None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(path, timeout=30)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA synchronous=NORMAL")
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.executescript(SCHEMA)
+        conns[key] = conn
+    return conn
+
+
+@contextmanager
+def tx(db_path: Path | None = None):
+    """Transaction context manager: commits on success, rolls back on error."""
+    conn = get_conn(db_path)
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise

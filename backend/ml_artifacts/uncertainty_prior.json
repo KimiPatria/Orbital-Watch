@@ -1,0 +1,18 @@
+{
+  "kind": "uncertainty_growth",
+  "version": 1,
+  "trained_at": null,
+  "data_source": "prior",
+  "n_samples": 0,
+  "notes": "Physics-motivated prior, NOT a trained model. Magnitudes follow published TLE accuracy studies (Vallado/Kelso): ~0.1-0.5 km error at epoch, along-track growth of km/day order in LEO, driven by drag. Replaced automatically once training/train_uncertainty.py exports uncertainty_model.json from real TLE-pair errors.",
+  "features": ["log1p_age_days", "perigee_alt_norm", "ecc", "bstar_norm", "intercept"],
+  "coef": {
+    "R": [0.70, -0.05, 0.30, 0.10, -1.897],
+    "S": [1.30, -0.15, 0.50, 0.25, -0.916],
+    "W": [0.50, -0.05, 0.20, 0.05, -1.609]
+  },
+  "sigma_floor_km": [0.05, 0.10, 0.05],
+  "sigma_cap_km": [50.0, 500.0, 100.0],
+  "residual_scatter": {"R": 0.8, "S": 0.8, "W": 0.8},
+  "metrics": null
+}

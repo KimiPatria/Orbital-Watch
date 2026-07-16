@@ -1,0 +1,37 @@
+{
+  "kind": "maneuver_anomaly",
+  "version": 1,
+  "trained_at": null,
+  "data_source": "prior",
+  "n_samples": 0,
+  "notes": "Conservative prior scales, NOT trained. Deliberately wide so the prior under-flags rather than spams. Replaced by anomaly_model.json once training/train_anomaly.py runs against the accumulated TLE history.",
+  "features": ["dn_rev_day2", "de_per_day", "dinc_deg_day", "draan_resid_deg_day", "dargp_resid_deg_day"],
+  "regimes": [
+    {
+      "name": "leo_low",
+      "perigee_max_km": 400,
+      "center": [0.0, 0.0, 0.0, 0.0, 0.0],
+      "scale": [5e-3, 5e-5, 5e-3, 2e-2, 3.0]
+    },
+    {
+      "name": "leo",
+      "perigee_max_km": 2000,
+      "center": [0.0, 0.0, 0.0, 0.0, 0.0],
+      "scale": [5e-4, 2e-5, 3e-3, 1e-2, 3.0]
+    },
+    {
+      "name": "meo",
+      "perigee_max_km": 20000,
+      "center": [0.0, 0.0, 0.0, 0.0, 0.0],
+      "scale": [5e-5, 1e-5, 2e-3, 5e-3, 1.0]
+    },
+    {
+      "name": "geo_high",
+      "perigee_max_km": 1000000000,
+      "center": [0.0, 0.0, 0.0, 0.0, 0.0],
+      "scale": [5e-5, 1e-5, 2e-3, 5e-3, 1.0]
+    }
+  ],
+  "threshold": 6.0,
+  "metrics": null
+}

@@ -1,0 +1,103 @@
+{
+  "kind": "maneuver_anomaly",
+  "version": 1,
+  "trained_at": "2026-07-16T14:18:51.754570+00:00",
+  "data_source": "tle_history",
+  "n_samples": 55777,
+  "notes": "Robust per-regime element-rate statistics; score = max robust z. Threshold at the 99.500% quantile of train scores.",
+  "features": [
+    "dn_rev_day2",
+    "de_per_day",
+    "dinc_deg_day",
+    "draan_resid_deg_day",
+    "dargp_resid_deg_day"
+  ],
+  "regimes": [
+    {
+      "name": "leo_low",
+      "perigee_max_km": 400.0,
+      "center": [
+        0.0003166633,
+        -2.0713e-06,
+        0.0,
+        -0.0016620607,
+        0.0403199682
+      ],
+      "scale": [
+        0.00118257,
+        6.48462e-05,
+        0.00117134,
+        0.00347341,
+        31.0233
+      ],
+      "n_train": 3341
+    },
+    {
+      "name": "leo",
+      "perigee_max_km": 2000.0,
+      "center": [
+        1.84204e-05,
+        2.135e-07,
+        0.0,
+        -0.0008779222,
+        0.1077817302
+      ],
+      "scale": [
+        0.000104933,
+        1.43799e-05,
+        0.00061529,
+        0.00258926,
+        5.32343
+      ],
+      "n_train": 49664
+    },
+    {
+      "name": "meo",
+      "perigee_max_km": 20000.0,
+      "center": [
+        0.0,
+        -2.006e-07,
+        -0.0002003642,
+        -0.0012969214,
+        -0.0134178491
+      ],
+      "scale": [
+        1e-06,
+        1.18939e-06,
+        0.000519058,
+        0.000310527,
+        0.0101558
+      ],
+      "n_train": 331
+    },
+    {
+      "name": "geo_high",
+      "perigee_max_km": 1000000000,
+      "center": [
+        2.1409e-06,
+        0.0,
+        0.0007013636,
+        0.4991765408,
+        -0.6293598294
+      ],
+      "scale": [
+        5.85251e-06,
+        7.36512e-06,
+        0.003117,
+        2.7172,
+        5.06265
+      ],
+      "n_train": 2441
+    }
+  ],
+  "threshold": 419.488,
+  "metrics": {
+    "train_flag_rate": 0.005002,
+    "contamination_target": 0.005,
+    "score_quantiles": {
+      "p50": 2.288,
+      "p90": 26.604,
+      "p99": 255.11
+    }
+  }
+}

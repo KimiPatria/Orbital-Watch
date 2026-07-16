@@ -1,13 +1,13 @@
 # Orbital Collision Watch
 
 Conjunction screening for a watchlist of satellites against the full public
-tracked-object catalog — with a learned TLE-uncertainty model feeding the
-collision-probability math, a maneuver detector trained on TLE history, a
-React + Three.js operations UI, and a deliberately thin, threshold-gated LLM
-briefing layer that degrades gracefully to $0.
+tracked-object catalog. The system combines a learned TLE-uncertainty model
+that feeds the collision-probability math, a maneuver detector trained on
+TLE history, a React + Three.js operations UI, and a thin, threshold-gated
+LLM briefing layer that degrades gracefully to $0.
 
-**Stack:** FastAPI + SQLite + numpy/SGP4 backend · offline training scripts
-with frozen JSON artifacts · React (Vite) + react-three-fiber frontend ·
+**Stack:** FastAPI + SQLite + numpy/SGP4 backend, offline training scripts
+with frozen JSON artifacts, React (Vite) + react-three-fiber frontend,
 GitHub Actions scheduling. Every data source has a real free tier.
 
 ---
@@ -35,62 +35,65 @@ Space-Track (opt.) ───┘             │  tle_history │   SGP4 batches 
                                     └───────────────────────────┘
 ```
 
-### Screening (watchlist vs catalog, not all-vs-all)
+### Screening
 
 Three stages, mirroring how real screening services stay tractable:
 
-1. **Apogee/perigee sieve** — discard every catalog object whose altitude
-   band can't intersect the asset's band (+50 km pad).
-2. **Coarse sampling** — batch-propagate survivors on a shared time grid
+1. **Apogee/perigee sieve**: discard every catalog object whose altitude
+   band cannot intersect the asset's band (+50 km pad).
+2. **Coarse sampling**: batch-propagate survivors on a shared time grid
    (SGP4's C kernel via `SatrecArray`). The capture radius is sized so a
    true sub-threshold approach cannot hide between samples:
    `capture = threshold + v_rel_max · Δt/2`.
-3. **Refinement** — re-sample flagged windows at 1 s and parabola-fit for a
+3. **Refinement**: re-sample flagged windows at 1 s and parabola-fit for a
    sub-second TCA, then compute geometry and probability.
 
-Quasi-co-orbital pairs (docked vehicles, formation flyers) are excluded via
-a relative-speed floor — they aren't conjunctions, and the short-encounter
-Pc formulation doesn't apply to them.
+Quasi-co-orbital pairs, such as docked vehicles or formation flyers, are
+excluded via a relative-speed floor. They are not conjunctions, and the
+short-encounter Pc formulation does not apply to them.
 
-### The ML layer (the part that carries the technical weight)
+### The ML layer
 
-**1. TLE uncertainty-growth model.** Public TLEs ship **no covariance**, and
-this project refuses to fake one. Instead it learns how SGP4 position error
-actually grows with TLE age: for successive TLEs of the same object,
-propagate the older one to the newer one's epoch and measure the difference
-in the newer TLE's RSW frame. At catalog scale that yields a usable error
-signal. The model is log-linear per RSW component
+**1. TLE uncertainty-growth model.** Public TLEs ship with no covariance,
+and this project does not fabricate one. Instead it learns how SGP4
+position error actually grows with TLE age: for successive TLEs of the
+same object, propagate the older one to the newer one's epoch and measure
+the difference in the newer TLE's RSW frame. At catalog scale that yields
+a usable error signal. The model is log-linear per RSW component
 (`log σ = coef · features(age, perigee alt, ecc, B*)`), fit by OLS on
-`log|err|` with the half-normal intercept correction, validated by
-per-object holdout **sigma coverage** (|err| ≤ 1σ should hold ~68%).
-Training exports a frozen JSON artifact; live inference is a bare numpy dot
-product. Until you train, a clearly-labeled physics prior ships in-repo —
-every API response carries the provenance (`prior` vs `tle_history`).
+`log|err|` with a half-normal intercept correction, and validated by
+per-object holdout sigma coverage (|err| ≤ 1σ should hold approximately
+68% of the time). Training exports a frozen JSON artifact; live inference
+is a bare numpy dot product. Until trained, a clearly-labeled physics
+prior ships in-repo, and every API response carries the provenance
+(`prior` vs `tle_history`).
 
-**2. Maneuver / anomaly detection.** Between consecutive TLEs, per-day
+**2. Maneuver and anomaly detection.** Between consecutive TLEs, per-day
 element rates (mean motion, eccentricity, inclination, RAAN/argp residuals
 after subtracting the analytic J2 secular drift) are scored against robust
-per-regime statistics (median + MAD) learned offline from the same history.
-Score = max robust z; the threshold is set from the training score
-distribution at a target contamination rate. A flagged secondary is called
-out in briefings — a maneuvering object invalidates its screening.
+per-regime statistics (median and MAD) learned offline from the same
+history. The score is the maximum robust z-value; the alert threshold is
+set from the training score distribution at a target contamination rate.
+A flagged secondary is called out in briefings, since a maneuvering object
+invalidates its screening.
 
-Train/serve parity is structural: training scripts import the **same**
+Train and serve parity is structural: training scripts import the same
 feature module the live pipeline serves with (`backend/app/ml/features.py`).
 
 ### Collision probability
 
 Standard short-encounter 2D formulation: project the combined covariance
-onto the plane perpendicular to the relative velocity, integrate over the
-combined hard-body circle — computed with **Chan's series** (exact for
-isotropic covariance, standard few-percent approximation otherwise), with an
-analytic near-deterministic fallback. The encounter-plane ellipse shown in
-the UI is the actual covariance used in the integral. All of this is
-hand-implemented in `backend/app/astro/pc.py` — no external Pc library.
+onto the plane perpendicular to the relative velocity, then integrate over
+the combined hard-body circle. This is computed with Chan's series, which
+is exact for isotropic covariance and a standard few-percent approximation
+otherwise, with an analytic near-deterministic fallback. The
+encounter-plane ellipse shown in the UI is the actual covariance used in
+the integral. This is hand-implemented in `backend/app/astro/pc.py`; no
+external Pc library is used.
 
-**1. Per-object covariance, RSW → TEME.** The uncertainty model outputs
-1-sigma values in each object's own Radial/along-track/cross-track frame;
-rotate to a shared inertial frame and combine:
+**1. Per-object covariance, RSW to TEME.** The uncertainty model outputs
+1-sigma values in each object's own radial/along-track/cross-track frame.
+Rotate to a shared inertial frame and combine:
 
 ```
 C_i     = M_i · diag(σ_R², σ_S², σ_W²) · M_iᵀ      (i = 1, 2; M = RSW basis)
@@ -113,35 +116,36 @@ B stacks x̂ and ẑ):
 
 ```
 C_p = B · C · Bᵀ                   (2x2 encounter-plane covariance)
-C_p = Q · diag(w) · Qᵀ             (eigendecomposition → principal axes)
+C_p = Q · diag(w) · Qᵀ             (eigendecomposition, principal axes)
 σ_x = √w_1        σ_y = √w_2
 μ'  = Qᵀ · [d, 0]                  (miss vector, d = |m|, rotated into principal frame)
 ```
 
-**4. Reduce to two scalars** (R = hard-body radius, i.e. combined object
-"sizes"):
+**4. Reduce to two scalars** (R = hard-body radius, the combined object
+size):
 
 ```
 u = R² / (σ_x · σ_y)
 v = (μ'_x / σ_x)² + (μ'_y / σ_y)²
 ```
 
-**5a. Chan's series** (used when u, v ≤ 1000 — the normal case): the
-probability that a 2D Gaussian, offset by v, falls inside a disk of size u,
-written as an infinite sum of Poisson terms so nothing overflows:
+**5a. Chan's series**, used when u and v are at most 1000: the
+probability that a 2D Gaussian, offset by v, falls inside a disk of size
+u, written as an infinite sum of Poisson terms so nothing overflows:
 
 ```
 Pc = Σ_{m=0}^∞  Poisson(m; v/2) · P[ Poisson(u/2) > m ]
 ```
 
-This is exact when the covariance is isotropic (σ_x = σ_y) and a
-standard few-percent approximation otherwise — accurate enough given TLE
+This is exact when the covariance is isotropic (σ_x = σ_y) and a standard
+few-percent approximation otherwise, which is accurate enough given TLE
 uncertainty is itself only order-of-magnitude.
 
-**5b. Near-deterministic fallback** (u or v > 1000 — either the
-uncertainty is tiny relative to the object size, or the miss distance is
-tens of sigma away — the series would need too many terms to converge
-sensibly): collapse to a 1D normal CDF along the miss axis,
+**5b. Near-deterministic fallback**, used when u or v exceed 1000, meaning
+either the uncertainty is tiny relative to the object size or the miss
+distance is many sigma away and the series would not converge in a
+reasonable number of terms. The calculation collapses to a 1D normal CDF
+along the miss axis:
 
 ```
 σ_r = √(μ̂ᵀ · C_p · μ̂)             (μ̂ = unit vector along the miss direction)
@@ -149,40 +153,40 @@ z   = (R - d) / σ_r
 Pc  = Φ(z) = ½ · (1 + erf(z / √2))
 ```
 
-SGP4 supplies none of this — it only produces the raw `r, v` state
-vectors that feed step 2. The probability math is entirely separate and
-runs at full precision on whatever covariance (learned or prior) it's
-handed.
+SGP4 supplies none of this. It only produces the raw `r, v` state vectors
+that feed step 2. The probability math is entirely separate and runs at
+full precision on whatever covariance, learned or prior, it is handed.
 
-### The agent layer (deliberately thin)
+### The agent layer
 
-- **No agentic loop.** One threshold, one non-streaming LLM call, one memo.
-- Fires only when `Pc ≥ 1e-4` or `miss ≤ 1 km` (tunable) — rare by design.
+- No agentic loop: one threshold, one non-streaming LLM call, one memo.
+- Fires only when `Pc ≥ 1e-4` or `miss ≤ 1 km` (tunable), so it is rare by
+  design.
 - All context (object identity, launch data, risk trend, anomaly flags) is
-  assembled from the local database by deterministic code; the model's only
-  job is turning structured JSON into readable prose.
-- **Hard daily cap** enforced in SQLite. Beyond the cap — or on any API
-  error, refusal, or missing key — a deterministic template renders the
+  assembled from the local database by deterministic code; the model's
+  only job is turning structured JSON into readable prose.
+- A hard daily cap is enforced in SQLite. Beyond the cap, or on any API
+  error, refusal, or missing key, a deterministic template renders the
   same memo structure at zero cost.
 
-## Honest limitations (design decisions, not fine print)
+## Limitations
 
-- **No public covariance exists** for TLEs. The Pc values here use *modeled*
-  uncertainty from the trained growth model (or the labeled prior). Treat
-  them as order-of-magnitude screening indicators, not operational Pc. Real
-  CDMs from operators/18 SDS remain authoritative.
-- **The "truth" signal in training is itself a TLE** — the reference epoch
+- **No public covariance exists** for TLEs. The Pc values here use modeled
+  uncertainty from the trained growth model, or the labeled prior. Treat
+  them as order-of-magnitude screening indicators, not operational Pc.
+  Real CDMs from operators or 18 SDS remain authoritative.
+- **The "truth" signal in training is itself a TLE.** The reference epoch
   state carries its own few-hundred-metre error, so near-zero-age samples
   measure reference noise. The fitted sigma floor absorbs this; growth
-  *rates* (the useful part) are unaffected.
-- **SGP4 + TEME approximations:** ground tracks rotate by GMST only (no
-  polar motion, no TEME→PEF equinox correction) — hundreds of metres,
-  far below TLE error.
+  rates, the useful part, are unaffected.
+- **SGP4 and TEME approximations:** ground tracks rotate by GMST only, with
+  no polar motion and no TEME-to-PEF equinox correction, an error of
+  hundreds of metres, far below TLE error.
 - **Maneuver detection lags** by one TLE update: an event is only visible
   once the post-burn TLE is published.
-- **Docked/formation pairs are excluded** by the relative-speed floor
-  rather than analyzed — secular proximity analysis is a different problem.
-- **GitHub Actions cache is best-effort** — deep TLE history can be evicted;
+- **Docked or formation pairs are excluded** by the relative-speed floor
+  rather than analyzed. Secular proximity analysis is a different problem.
+- **GitHub Actions cache is best-effort.** Deep TLE history can be evicted;
   a free Space-Track account restores 90+ days on demand.
 
 ## Running it
@@ -211,10 +215,10 @@ npm run dev                        # http://localhost:5173, proxies to :8000
 cd backend && python -m pytest tests -q    # 20 tests: astro, Pc math, ML, briefing gate
 ```
 
-### Training (offline, optional but the whole point)
+### Training (offline)
 
 ```bash
-# Option A: just run the pipeline daily — every ingest appends to tle_history
+# Option A: just run the pipeline daily; every ingest appends to tle_history
 # Option B: deep history now, with a free space-track.org account:
 python training/collect_history.py --days 90 --sample 300
 
@@ -223,8 +227,8 @@ python training/train_uncertainty.py       # -> backend/ml_artifacts/uncertainty
 python training/train_anomaly.py           # -> backend/ml_artifacts/anomaly_model.json
 ```
 
-The live pipeline prefers trained artifacts over the shipped priors on next
-start — no code changes, no redeploy.
+The live pipeline prefers trained artifacts over the shipped priors on the
+next start. No code changes or redeploy are required.
 
 ### LLM briefings (optional)
 
@@ -234,14 +238,14 @@ Without a key the system produces template briefings and costs nothing.
 ### Scheduling
 
 `.github/workflows/pipeline.yml` runs the pipeline every 6 h on free public
-runners and persists the SQLite store via the Actions cache — which means
-**scheduled runs build the training corpus automatically**. `train.yml` is a
-manual dispatch that trains and (optionally) commits fresh artifacts.
+runners and persists the SQLite store via the Actions cache, so scheduled
+runs build the training corpus automatically. `train.yml` is a manual
+dispatch that trains and, optionally, commits fresh artifacts.
 
 ## Configuration
 
 Everything is `OCW_`-prefixed env vars (see `backend/.env.example`):
-screening horizon/step/thresholds, alert gates, LLM model + daily cap,
+screening horizon/step/thresholds, alert gates, LLM model and daily cap,
 CelesTrak group list, Space-Track credentials.
 
 ## Repo layout

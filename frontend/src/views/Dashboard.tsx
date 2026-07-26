@@ -27,7 +27,7 @@ export function Dashboard() {
     return (
       <div className="empty">
         Backend unreachable ({error}).<br />
-        Start it with <code className="mono">uvicorn app.main:app --port 8000</code> in backend/.
+        Start it with <code className="mono">uvicorn app.main:app --port 8010</code> in backend/.
       </div>
     );
   }

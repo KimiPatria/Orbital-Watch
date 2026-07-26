@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 from fastapi import APIRouter, HTTPException, Query
@@ -19,6 +19,7 @@ from ..core.db import get_conn, tx
 from ..briefing.generator import generate_briefing
 from ..ml.anomaly import ManeuverDetector
 from ..ml.uncertainty import UncertaintyModel
+from ..services import replay as replay_svc
 
 router = APIRouter(prefix="/api")
 
@@ -189,6 +190,89 @@ def force_briefing(conj_id: int) -> dict:
     if result is None:
         raise HTTPException(404, "conjunction not found")
     return result
+
+
+@router.get("/conjunctions/{conj_id}/encounter")
+def conjunction_encounter(conj_id: int) -> dict:
+    """TCA-centered TEME tracks for both objects of a conjunction — powers the
+    3D encounter inspector. Two resolutions from the same TLEs: one full orbit
+    per object for the geometry lines, plus a dense TCA±3 min window sampled at
+    0.5 s. The dense grid matters: at ~7.6 km/s a 60 s step moves an object
+    ~450 km per sample, far coarser than a km-scale miss distance.
+
+    Tracks are re-propagated from *current* TLEs, so positions at TCA can
+    drift slightly from the stored screening geometry if a fresher TLE has
+    arrived since — the frontend says so rather than hiding it."""
+    conn = get_conn()
+    row = conn.execute("SELECT * FROM conjunctions WHERE id=?", (conj_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "conjunction not found")
+    tca = datetime.fromisoformat(row["tca"])
+    if tca.tzinfo is None:
+        tca = tca.replace(tzinfo=timezone.utc)
+
+    pair = []
+    for role, col in (("asset", "asset_norad"), ("object", "object_norad")):
+        tle = _get_tle(conn, row[col])
+        if tle is None:
+            raise HTTPException(404, f"no current TLE for {role} {row[col]}")
+        pair.append((role, row[col], tle))
+
+    fine_half_s = 180.0
+    fine_step_s = 0.5
+    fine_start = tca - timedelta(seconds=fine_half_s)
+    jd_f, fr_f, dts_f = time_grid(fine_start, 2 * fine_half_s, fine_step_s)
+
+    coarse_tracks = []
+    fine_raw = []
+    for role, norad, tle in pair:
+        # one full revolution centered on TCA (capped for near-GEO periods),
+        # ~240 segments regardless of period
+        period_min = min(1440.0 / tle.mean_motion_rev_day, 1500.0)
+        span_s = period_min * 60.0
+        jd_c, fr_c, dts_c = time_grid(tca - timedelta(seconds=span_s / 2), span_s, span_s / 240.0)
+        e, r, _ = propagate_one(tle.satrec, jd_c, fr_c)
+        coarse_tracks.append({
+            "role": role,
+            "norad_id": norad,
+            "name": tle.name,
+            "period_min": round(period_min, 2),
+            "points_teme_km": [
+                [round(float(x), 3) for x in r[i]]
+                for i in range(len(dts_c)) if e[i] == 0
+            ],
+        })
+        e_f, r_f, _ = propagate_one(tle.satrec, jd_f, fr_f)
+        fine_raw.append((role, norad, tle.name, e_f, r_f))
+
+    # The fine tracks animate on one shared clock, so they must stay
+    # index-aligned on the grid: truncate both at the first propagation error
+    # on either (rare; keeps the time step uniform).
+    n_ok = len(dts_f)
+    for _, _, _, e_f, _ in fine_raw:
+        bad = np.nonzero(e_f != 0)[0]
+        if bad.size:
+            n_ok = min(n_ok, int(bad[0]))
+    fine_tracks = [
+        {
+            "role": role,
+            "norad_id": norad,
+            "name": name,
+            "points_teme_km": [[round(float(x), 4) for x in r_f[i]] for i in range(n_ok)],
+        }
+        for role, norad, name, _, r_f in fine_raw
+    ]
+
+    return {
+        "id": conj_id,
+        "tca": tca.isoformat(),
+        "miss_km": row["miss_km"],
+        "rel_speed_kms": row["rel_speed_kms"],
+        "pc": row["pc"],
+        "gmst_rad_fine_t0": gmst_rad(fine_start),
+        "fine": {"t0": fine_start.isoformat(), "step_s": fine_step_s, "tracks": fine_tracks},
+        "coarse": {"tracks": coarse_tracks},
+    }
 
 
 # ---------------------------------------------------------------- objects ---
@@ -411,6 +495,88 @@ def uncertainty_model() -> dict:
             })
         curves.append({"regime": reg["name"], "points": pts})
     return {"provenance": umodel.provenance, "curves": curves}
+
+
+# -------------------------------------------------------- historical replay ---
+# Backtest mode: archival TLEs through the unchanged screening chain.
+# Everything returned here is tagged data_source="historical_replay" so it
+# can never be mistaken for live monitoring output downstream.
+
+@router.get("/replay/scenarios")
+def replay_scenarios() -> list[dict]:
+    conn = get_conn()
+    return [
+        {**replay_svc.scenario_status(conn, sc), "running": replay_svc.is_running()}
+        for sc in replay_svc.SCENARIOS.values()
+    ]
+
+
+@router.post("/replay/{scenario_id}/run")
+def replay_run(scenario_id: str) -> dict:
+    if scenario_id not in replay_svc.SCENARIOS:
+        raise HTTPException(404, "unknown replay scenario")
+    if replay_svc.is_running():
+        raise HTTPException(409, "replay already running")
+    thread = threading.Thread(
+        target=replay_svc.run_replay_published, args=(scenario_id,), daemon=True
+    )
+    thread.start()
+    return {"started": True, "scenario": scenario_id}
+
+
+@router.get("/replay/{scenario_id}")
+def replay_detail(scenario_id: str) -> dict:
+    sc = replay_svc.SCENARIOS.get(scenario_id)
+    if sc is None:
+        raise HTTPException(404, "unknown replay scenario")
+    conn = get_conn()
+    rows = conn.execute(
+        "SELECT * FROM replay_points WHERE scenario_id=? ORDER BY as_of",
+        (scenario_id,),
+    ).fetchall()
+    outcome_ts = sc.outcome_utc.timestamp()
+    points = []
+    for r in rows:
+        points.append({
+            "as_of": r["as_of"],
+            # hours before the real event — the replay charts' time axis
+            "lead_hours": (outcome_ts - datetime.fromisoformat(r["as_of"]).timestamp()) / 3600.0,
+            "tca": r["tca"],
+            "miss_km": r["miss_km"],
+            "rel_speed_kms": r["rel_speed_kms"],
+            "pc": r["pc"],
+            "sigma_primary": json.loads(r["sigma_primary"]) if r["sigma_primary"] else None,
+            "sigma_secondary": json.loads(r["sigma_secondary"]) if r["sigma_secondary"] else None,
+            "primary_age_days": r["primary_age_days"],
+            "secondary_age_days": r["secondary_age_days"],
+            "data_source": r["data_source"],
+        })
+    # geometry only for the final pre-event checkpoint (payload stays light)
+    final = None
+    if rows:
+        last = rows[-1]
+        final = {**points[-1],
+                 "geometry": json.loads(last["geometry"]) if last["geometry"] else None}
+    # earliest checkpoint that would have crossed the live alert gate
+    first_flagged = next(
+        (p for p in points
+         if (p["pc"] or 0) >= settings.pc_alert_threshold
+         or p["miss_km"] <= settings.miss_alert_km),
+        None,
+    )
+    return {
+        "scenario": replay_svc.scenario_status(conn, sc),
+        "running": replay_svc.is_running(),
+        "data_source": "historical_replay",
+        "thresholds": {
+            "pc_alert": settings.pc_alert_threshold,
+            "miss_alert_km": settings.miss_alert_km,
+        },
+        "points": points,
+        "final": final,
+        "first_flagged": first_flagged,
+        "anomaly_scan": replay_svc.anomaly_summary(conn, sc) if rows else [],
+    }
 
 
 # ---------------------------------------------------------------- pipeline ---

@@ -39,10 +39,12 @@ export function Sparkline(props: {
     <svg width={width} height={height} role="img" aria-label={props.title}>
       {props.title && <title>{props.title}</title>}
       <path d={d} fill="none" stroke="var(--series-1)" strokeWidth={1.6}
-        strokeLinecap="round" strokeLinejoin="round" />
+        strokeLinecap="round" strokeLinejoin="round"
+        pathLength={1} className="draw-in" style={{ animationDuration: "0.9s" }} />
       {lastIdx >= 0 && (
         <circle cx={px(lastIdx)} cy={py(values[lastIdx] as number)} r={2.5}
-          fill="var(--series-1)" stroke="var(--surface-1)" strokeWidth={1.5} />
+          fill="var(--series-1)" stroke="var(--surface-1)" strokeWidth={1.5}
+          className="svg-pop" style={{ animationDelay: "0.6s" }} />
       )}
     </svg>
   );

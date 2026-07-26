@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, fmt, type UncertaintyModelInfo } from "../api";
 import { LineChart, type Series } from "../components/LineChart";
+import { Loader } from "../components/Loader";
 
 /** Makes the uncertainty-growth model legible: how modeled 1-sigma position
  * error grows with TLE age, per RSW component, per orbit regime. */
@@ -12,7 +13,7 @@ export function ModelExplorer() {
     api.uncertaintyModel().then(setInfo);
   }, []);
 
-  if (!info) return <div className="empty">Loading…</div>;
+  if (!info) return <Loader label="loading model curves" />;
   const curve = info.curves[regime];
 
   const series: Series[] = [
@@ -80,6 +81,7 @@ export function ModelExplorer() {
           ))}
         </div>
         <LineChart
+          key={regime} /* remount on regime switch so the draw-in replays */
           series={series}
           yLog
           height={300}

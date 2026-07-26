@@ -44,6 +44,15 @@ class Settings(BaseSettings):
     spacetrack_user: str = ""
     spacetrack_password: str = ""
 
+    # Space-Track base URL. Defaults to their dedicated test environment so
+    # a local/dev run (or a misconfigured CI job) can never silently hit
+    # production. Switching to production requires setting BOTH this URL
+    # AND spacetrack_allow_production=true — one alone isn't enough, so it
+    # can't happen by accident (e.g. copy-pasting a .env with the prod URL
+    # already filled in). See backend/app/services/spacetrack.py.
+    spacetrack_base_url: str = "https://for-testing-only.space-track.org"
+    spacetrack_allow_production: bool = False
+
     # --- screening ---
     horizon_days: float = 2.0          # how far ahead to screen
     coarse_step_s: float = 60.0        # coarse sampling step
@@ -67,10 +76,10 @@ class Settings(BaseSettings):
     pc_alert_threshold: float = 1e-4   # Pc above this triggers a briefing
     miss_alert_km: float = 1.0         # ...or miss distance below this
     llm_enabled: bool = True
-    llm_model: str = "claude-opus-4-8"  # override with OCW_LLM_MODEL
+    llm_model: str = "gemini-3.1-flash-lite"  # override with OCW_LLM_MODEL
     llm_daily_cap: int = 5             # hard cap; template fallback beyond it
     llm_max_tokens: int = 1200
-    anthropic_api_key: str = ""        # falls back to ANTHROPIC_API_KEY env
+    gemini_api_key: str = ""           # falls back to GEMINI_API_KEY env
 
     # --- API ---
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]

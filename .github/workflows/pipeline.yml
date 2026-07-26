@@ -41,7 +41,7 @@ jobs:
       - name: Run pipeline
         working-directory: backend
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OCW_LLM_DAILY_CAP: "5"
         run: python -m app.pipeline all
 

@@ -30,6 +30,12 @@ jobs:
       - name: Install deps
         run: pip install -r backend/requirements.txt
 
+      # Same rolling cache lineage as pipeline.yml (restore-keys prefix-matches
+      # the most recent "ocw-db-*" entry regardless of which workflow saved
+      # it). Restoring here means collect_history.py sees the Space-Track
+      # history a *previous* train.yml run already collected and only fetches
+      # the incremental gap — the save step below is what makes that true
+      # instead of every run starting from a cold, history-less db.
       - name: Restore data store
         uses: actions/cache/restore@v4
         with:
@@ -44,6 +50,16 @@ jobs:
           OCW_SPACETRACK_USER: ${{ secrets.SPACETRACK_USER }}
           OCW_SPACETRACK_PASSWORD: ${{ secrets.SPACETRACK_PASSWORD }}
         run: python training/collect_history.py --days 90 --sample 200
+
+      # Persist whatever Space-Track history was just collected so the next
+      # run (pipeline.yml or train.yml) restores it above instead of this
+      # workflow silently re-downloading the same objects' history again.
+      - name: Save data store
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: data/ocw.sqlite3
+          key: ocw-db-${{ github.run_id }}
 
       - name: Build error dataset
         run: python training/build_error_dataset.py

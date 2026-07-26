@@ -33,11 +33,13 @@
 html, body, #root {
   margin: 0;
   height: 100%;
-  background: var(--page);
   color: var(--text-primary);
   font-family: var(--font);
   font-size: 14px;
 }
+/* Page background lives on <html> so the fixed starfield layers
+   (body::before/::after at z-index -1) can sit between it and the UI. */
+html { background: var(--page); }
 
 a { color: var(--series-1); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -170,4 +172,578 @@ table.data td.name { font-variant-numeric: normal; }
 .mono { font-family: var(--mono); }
 .empty {
   color: var(--text-muted); padding: 30px 0; text-align: center;
+}
+
+/* =================================================================
+   ANIMATION LAYER
+   Starfield backdrop, entrance choreography, live-status pings,
+   chart draw-ins, loaders. Everything collapses under
+   prefers-reduced-motion at the bottom of the file.
+   ================================================================= */
+
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* ---- starfield backdrop (two parallax layers + aurora glow) ---- */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  left: 0; right: 0; top: 0; bottom: -600px;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: repeat;
+  background-size: 600px 600px;
+}
+/* far layer: dense faint stars, slow upward drift */
+body::before {
+  background-image:
+    radial-gradient(1px 1px at 21px 33px, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 155px 96px, rgba(255, 255, 255, 0.32), transparent),
+    radial-gradient(1px 1px at 266px 214px, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 380px 51px, rgba(255, 255, 255, 0.28), transparent),
+    radial-gradient(1px 1px at 471px 158px, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1px 1px at 63px 265px, rgba(255, 255, 255, 0.3), transparent),
+    radial-gradient(1px 1px at 329px 342px, rgba(255, 255, 255, 0.42), transparent),
+    radial-gradient(1px 1px at 118px 411px, rgba(255, 255, 255, 0.26), transparent),
+    radial-gradient(1px 1px at 512px 337px, rgba(255, 255, 255, 0.35), transparent),
+    radial-gradient(1px 1px at 425px 452px, rgba(255, 255, 255, 0.3), transparent),
+    radial-gradient(1px 1px at 223px 521px, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1px 1px at 561px 79px, rgba(255, 255, 255, 0.25), transparent);
+  animation: star-drift 180s linear infinite;
+}
+/* near layer: fewer, brighter stars, faster drift + twinkle */
+body::after {
+  background-image:
+    radial-gradient(1.5px 1.5px at 84px 143px, rgba(174, 214, 255, 0.9), transparent),
+    radial-gradient(2px 2px at 349px 47px, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1.5px 1.5px at 496px 297px, rgba(174, 214, 255, 0.75), transparent),
+    radial-gradient(2px 2px at 176px 388px, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 543px 501px, rgba(213, 81, 129, 0.55), transparent),
+    radial-gradient(2px 2px at 287px 552px, rgba(174, 214, 255, 0.8), transparent);
+  animation: star-drift 90s linear infinite, star-twinkle 7s ease-in-out infinite;
+}
+@keyframes star-drift { to { transform: translateY(-600px); } }
+@keyframes star-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* aurora glow slowly breathing behind the content */
+#root::before {
+  content: "";
+  position: fixed; inset: -25%;
+  z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(45% 35% at 18% 108%, rgba(57, 135, 229, 0.09), transparent 70%),
+    radial-gradient(38% 30% at 86% -6%, rgba(213, 81, 129, 0.06), transparent 70%),
+    radial-gradient(30% 26% at 70% 90%, rgba(0, 131, 0, 0.05), transparent 70%);
+  animation: aurora-drift 46s ease-in-out infinite;
+}
+@keyframes aurora-drift {
+  0%, 100% { transform: translate3d(-3%, -2%, 0) scale(1); }
+  50% { transform: translate3d(3%, 2%, 0) scale(1.06); }
+}
+
+/* ---- entrance choreography ---- */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.route-in { height: 100%; animation: rise-in 0.4s var(--ease-out); }
+
+.card { animation: rise-in 0.55s var(--ease-out) backwards; }
+.grid > *:nth-child(1) { animation-delay: 0.03s; }
+.grid > *:nth-child(2) { animation-delay: 0.09s; }
+.grid > *:nth-child(3) { animation-delay: 0.15s; }
+.grid > *:nth-child(4) { animation-delay: 0.21s; }
+.grid > *:nth-child(5) { animation-delay: 0.27s; }
+.grid > *:nth-child(6) { animation-delay: 0.33s; }
+.grid > *:nth-child(7) { animation-delay: 0.39s; }
+.grid > *:nth-child(8) { animation-delay: 0.45s; }
+.grid > *:nth-child(n+9) { animation-delay: 0.5s; }
+
+/* cards hover-lift with a blue glow */
+.card {
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(57, 135, 229, 0.35);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(57, 135, 229, 0.12);
+}
+
+/* stat tiles: sweeping accent line across the top edge */
+.stat-tile { position: relative; overflow: hidden; }
+.stat-tile::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent 20%, var(--series-1) 50%, transparent 80%);
+  background-size: 250% 100%;
+  opacity: 0.65;
+  animation: accent-slide 3.6s linear infinite;
+}
+@keyframes accent-slide {
+  from { background-position: 125% 0; }
+  to { background-position: -125% 0; }
+}
+
+/* table rows cascade in, hover gets an accent edge */
+@keyframes row-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+table.data tbody tr { animation: row-in 0.35s var(--ease-out) backwards; }
+table.data tbody tr:nth-child(1) { animation-delay: 0.05s; }
+table.data tbody tr:nth-child(2) { animation-delay: 0.09s; }
+table.data tbody tr:nth-child(3) { animation-delay: 0.13s; }
+table.data tbody tr:nth-child(4) { animation-delay: 0.17s; }
+table.data tbody tr:nth-child(5) { animation-delay: 0.21s; }
+table.data tbody tr:nth-child(6) { animation-delay: 0.25s; }
+table.data tbody tr:nth-child(7) { animation-delay: 0.29s; }
+table.data tbody tr:nth-child(8) { animation-delay: 0.33s; }
+table.data tbody tr:nth-child(9) { animation-delay: 0.37s; }
+table.data tbody tr:nth-child(10) { animation-delay: 0.41s; }
+table.data tbody tr:nth-child(11) { animation-delay: 0.45s; }
+table.data tbody tr:nth-child(12) { animation-delay: 0.49s; }
+table.data tbody tr:nth-child(n+13) { animation-delay: 0.55s; }
+table.data td { transition: background 0.15s ease; }
+table.data tbody tr:hover td:first-child { box-shadow: inset 2px 0 0 var(--series-1); }
+
+/* ---- topbar: brand sheen, sliding nav underline, pipeline scan bar ---- */
+.topbar { position: relative; overflow: hidden; }
+.topbar .brand span {
+  background: linear-gradient(100deg, var(--series-1) 20%, #9ecbff 50%, var(--series-1) 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: brand-sheen 5s linear infinite;
+}
+@keyframes brand-sheen { to { background-position: -200% 0; } }
+
+.topbar nav a { position: relative; transition: color 0.2s ease, background 0.2s ease; }
+.topbar nav a::after {
+  content: "";
+  position: absolute; left: 12px; right: 12px; bottom: 3px;
+  height: 2px; border-radius: 2px;
+  background: var(--series-1);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.28s var(--ease-out);
+}
+.topbar nav a:hover::after,
+.topbar nav a.active::after { transform: scaleX(1); }
+
+.topbar.running::after {
+  content: "";
+  position: absolute; bottom: 0; left: 0;
+  width: 30%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--series-1), transparent);
+  animation: scan-sweep 1.6s linear infinite;
+}
+@keyframes scan-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(433%); }
+}
+
+/* live dot gets a radar ping while the pipeline runs */
+.live-dot { position: relative; transition: background 0.3s ease; }
+.live-dot.running::after {
+  content: "";
+  position: absolute; inset: 0; border-radius: 50%;
+  background: var(--status-good);
+  animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  75%, 100% { transform: scale(3); opacity: 0; }
+}
+
+/* buttons: hover glow + sheen sweep */
+button.run-btn {
+  position: relative; overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease,
+    color 0.2s ease;
+}
+button.run-btn:hover:not(:disabled) {
+  box-shadow: 0 0 12px rgba(57, 135, 229, 0.35);
+  transform: translateY(-1px);
+}
+button.run-btn:active:not(:disabled) { transform: translateY(0) scale(0.97); }
+button.run-btn::after {
+  content: "";
+  position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.13), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.45s ease;
+}
+button.run-btn:hover:not(:disabled)::after { left: 120%; }
+
+/* ALERT text throbs with a red glow (color is never the only signal) */
+.risk-critical { animation: alert-throb 2s ease-in-out infinite; }
+@keyframes alert-throb {
+  0%, 100% { text-shadow: 0 0 0 rgba(208, 59, 59, 0); }
+  50% { text-shadow: 0 0 10px rgba(208, 59, 59, 0.7); }
+}
+
+/* ---- SVG chart animation primitives ---- */
+/* draw-in: element must set pathLength={1} */
+.draw-in {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-line 1.1s var(--ease-out) forwards;
+}
+@keyframes draw-line { to { stroke-dashoffset: 0; } }
+
+.svg-pop {
+  transform-box: fill-box; transform-origin: center;
+  animation: pop-in 0.45s var(--ease-out) backwards;
+}
+.fade-in { animation: fade-in 0.7s ease backwards; }
+
+/* expanding radar ping ring around an SVG mark */
+.svg-ping {
+  transform-box: fill-box; transform-origin: center;
+  pointer-events: none;
+  animation: svg-ping 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes svg-ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* marching dashes on uncertainty ellipses */
+.ep-march { animation: dash-march 26s linear infinite; }
+@keyframes dash-march { to { stroke-dashoffset: -200; } }
+
+.chart-tooltip { animation: tip-in 0.16s ease-out; }
+@keyframes tip-in {
+  from { opacity: 0; transform: translate(-50%, calc(-100% - 4px)); }
+  to { opacity: 1; transform: translate(-50%, calc(-100% - 10px)); }
+}
+
+.legend .item { animation: fade-in 0.5s ease backwards; }
+.legend .item:nth-child(2) { animation-delay: 0.08s; }
+.legend .item:nth-child(3) { animation-delay: 0.16s; }
+.legend .item:nth-child(4) { animation-delay: 0.24s; }
+.legend .item:nth-child(5) { animation-delay: 0.32s; }
+
+/* expanding content (briefings, generated markdown) */
+.expand-in { animation: expand-in 0.4s var(--ease-out); }
+@keyframes expand-in { from { opacity: 0; transform: translateY(-6px); } }
+
+.empty { animation: fade-in 0.6s ease; }
+
+/* ---- orbital loading spinner ---- */
+.orbit-loader {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 48px 0; color: var(--text-muted); font-size: 12.5px;
+  animation: fade-in 0.4s ease;
+}
+.orbit-loader .system { position: relative; width: 64px; height: 64px; }
+.orbit-loader .planet {
+  position: absolute; inset: 22px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a7bc4, #0e2338 70%);
+  animation: planet-glow 2.6s ease-in-out infinite;
+}
+.orbit-loader .ring {
+  position: absolute; border-radius: 50%;
+  border: 1px solid rgba(57, 135, 229, 0.3);
+}
+.orbit-loader .ring::before {
+  content: "";
+  position: absolute; top: -2.5px; left: 50%; margin-left: -2.5px;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: #9ecbff; box-shadow: 0 0 8px #9ecbff;
+}
+.orbit-loader .r1 { inset: 0; animation: orbit-spin 1.9s linear infinite; }
+.orbit-loader .r2 { inset: 9px; animation: orbit-spin 1.2s linear infinite reverse; }
+.orbit-loader .msg::after {
+  content: "...";
+  display: inline-block; width: 1.2em; text-align: left;
+  animation: ellipsis 1.4s linear infinite;
+}
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+@keyframes planet-glow {
+  0%, 100% { box-shadow: 0 0 14px rgba(57, 135, 229, 0.35); }
+  50% { box-shadow: 0 0 26px rgba(57, 135, 229, 0.65); }
+}
+@keyframes ellipsis {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75% { content: "..."; }
+}
+
+/* ---- ORBITALWATCH boot splash ----
+   Timeline (driven by --bs-life / --bs-exit set inline by BrandSplash.tsx):
+   0.0s  tactical grid fades up, crosshair axes draw in
+   0.3s  wordmark assembles letter by letter (blur + flip-in, tracking settles)
+   0.45s orbit ring traces around the mark, satellite flies it
+   0.8s  status line starts cycling boot messages
+   1.35s radar ping (blue), 1.85s echo ping (magenta), 1.55s sheen sweep
+   2.75s stage blurs/scales out, overlay fades — content revealed behind it */
+.brand-splash {
+  position: absolute; inset: 0; z-index: 70;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 70% at 50% 42%, rgba(19, 26, 37, 0.9), transparent 70%),
+    var(--page);
+  animation: bs-exit var(--bs-exit, 0.65s) ease var(--bs-life, 2.75s) forwards;
+}
+.brand-splash.full { position: fixed; z-index: 999; }
+@keyframes bs-exit { to { opacity: 0; visibility: hidden; } }
+
+/* faint tactical grid, vignetted to the center */
+.brand-splash::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(58% 52% at 50% 46%, #000, transparent 78%);
+  mask-image: radial-gradient(58% 52% at 50% 46%, #000, transparent 78%);
+  opacity: 0;
+  animation: bs-grid-up 1.1s ease 0.05s forwards;
+}
+@keyframes bs-grid-up { to { opacity: 0.5; } }
+
+.bs-stage {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  animation: bs-stage-out var(--bs-exit, 0.65s) var(--ease-out) var(--bs-life, 2.75s) forwards;
+}
+@keyframes bs-stage-out { to { transform: scale(1.07); filter: blur(6px); opacity: 0; } }
+
+.bs-mark {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  padding: 52px 0;
+}
+.bs-scene {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(320px, 56vw, 660px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* crosshair axes draw out from their ends */
+.bs-axis {
+  stroke: var(--baseline); stroke-width: 1;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: draw-line 0.9s var(--ease-out) 0.05s forwards;
+}
+.bs-axis.v { animation-delay: 0.18s; }
+
+/* orbit ring + satellite */
+.bs-orbit-tilt {
+  transform-box: view-box; transform-origin: center;
+  transform: rotate(-9deg);
+}
+.bs-orbit {
+  fill: none;
+  stroke: var(--series-1); stroke-opacity: 0.55; stroke-width: 1.2;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: draw-line 1.3s var(--ease-out) 0.45s forwards;
+}
+.bs-sat { animation: fade-in 0.5s ease 0.9s backwards; }
+.bs-sat .core { fill: #bfe0ff; }
+.bs-sat .halo {
+  fill: var(--series-1); opacity: 0.35;
+  transform-box: fill-box; transform-origin: center;
+  animation: bs-halo 1.6s ease-in-out infinite;
+}
+@keyframes bs-halo {
+  0%, 100% { transform: scale(1); opacity: 0.35; }
+  50% { transform: scale(1.45); opacity: 0.18; }
+}
+
+/* one-shot radar pings */
+.bs-ping {
+  fill: none; stroke: var(--series-1); stroke-width: 1.2;
+  transform-box: fill-box; transform-origin: center;
+  opacity: 0;
+  animation: bs-ping 1.7s cubic-bezier(0, 0, 0.2, 1) 1.35s;
+}
+.bs-ping.late { stroke: var(--series-3); animation-delay: 1.85s; }
+@keyframes bs-ping {
+  0% { transform: scale(0.25); opacity: 0.6; }
+  100% { transform: scale(3.1); opacity: 0; }
+}
+
+/* the wordmark: letters flip in through blur, tracking settles, sheen sweeps */
+.bs-word {
+  position: relative; display: flex;
+  perspective: 420px;
+  font-size: clamp(30px, 6vw, 54px);
+  font-weight: 700; letter-spacing: 0.16em;
+  color: var(--text-primary);
+  text-shadow: 0 0 26px rgba(57, 135, 229, 0.25);
+  animation: bs-track 2.2s var(--ease-out);
+}
+@keyframes bs-track { from { letter-spacing: 0.34em; } }
+.bs-word span {
+  display: inline-block;
+  animation: bs-letter 0.65s var(--ease-out) both;
+}
+.bs-word span.accent {
+  color: var(--series-1);
+  text-shadow: 0 0 18px rgba(57, 135, 229, 0.6);
+}
+@keyframes bs-letter {
+  0% { opacity: 0; transform: translateY(0.5em) rotateX(55deg) scale(1.35); filter: blur(10px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: none; }
+}
+.bs-word::after {
+  content: "";
+  position: absolute; top: -10%; bottom: -10%; left: -22%; width: 20%;
+  background: linear-gradient(100deg, transparent, rgba(158, 203, 255, 0.35), transparent);
+  transform: skewX(-18deg);
+  filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  animation: bs-sheen 0.85s ease 1.55s both;
+}
+@keyframes bs-sheen {
+  0% { left: -22%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: 118%; opacity: 0; }
+}
+
+.bs-sub {
+  margin-top: 12px;
+  font-size: 12px; letter-spacing: 0.42em; text-transform: uppercase;
+  color: var(--text-secondary);
+  animation: fade-in 0.8s ease 1.15s backwards;
+}
+.bs-status {
+  margin-top: 26px; min-height: 15px;
+  font-family: var(--mono); font-size: 11.5px; color: var(--text-muted);
+  animation: fade-in 0.5s ease 0.8s backwards;
+}
+.bs-status::before { content: "▸ "; color: var(--series-1); }
+.bs-status::after {
+  content: "acquiring catalog";
+  animation: bs-status-msgs 2.4s steps(1) 0.8s both;
+}
+@keyframes bs-status-msgs {
+  0% { content: "acquiring catalog"; }
+  38% { content: "propagating orbits"; }
+  72% { content: "screening conjunctions"; }
+  96% { content: "link established"; }
+}
+
+/* ---- 3D stage loading cover (same backdrop family as the splash) ---- */
+.orbit-stage { position: relative; }
+.stage-cover {
+  position: absolute; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(90% 70% at 50% 42%, rgba(19, 26, 37, 0.9), transparent 70%),
+    var(--page);
+}
+
+/* ---- encounter-plane reading guide ---- */
+.ep-guide {
+  margin-top: 10px;
+  display: grid; gap: 6px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px; line-height: 1.5; color: var(--text-secondary);
+}
+.ep-guide b { color: var(--text-primary); font-weight: 600; }
+.ep-guide .k { display: inline-block; width: 15px; }
+
+/* ---- historical replay: the archive surface ----
+   Replay must never read as live monitoring. Inside .replay-scope the
+   accent color everywhere the live UI uses blue becomes archive amber
+   (always paired with the chip/label text — color is never the only
+   signal), and every panel keeps the app's motion language. */
+
+.topbar nav a.nav-replay,
+.topbar nav a.nav-replay.active { color: var(--status-warning); }
+.topbar nav a.nav-replay::after { background: var(--status-warning); }
+
+.replay-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+  color: var(--status-warning);
+  border: 1px dashed rgba(250, 178, 25, 0.5);
+  border-radius: 999px; padding: 3px 10px;
+  background: rgba(250, 178, 25, 0.07);
+  white-space: nowrap;
+}
+.replay-chip.dim {
+  color: var(--text-muted);
+  border-color: var(--border);
+  background: transparent;
+}
+.replay-chip.beacon { animation: replay-pulse 3.2s ease-in-out infinite; }
+@keyframes replay-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(250, 178, 25, 0); }
+  50% { box-shadow: 0 0 12px rgba(250, 178, 25, 0.35); }
+}
+
+.replay-banner { border-left: 3px solid var(--status-warning); }
+.replay-banner h1 { margin: 12px 0 4px; font-size: 20px; }
+.replay-banner-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.replay-banner-head .spacer { flex: 1; }
+
+.replay-progress {
+  margin-top: 10px; font-size: 11.5px; color: var(--status-warning);
+  animation: fade-in 0.4s ease;
+}
+
+/* scenario picker cards are buttons — inherit the card look, reset the rest */
+button.replay-scenario {
+  font: inherit; text-align: left; color: var(--text-primary);
+  cursor: pointer; display: grid; gap: 6px; justify-items: start;
+}
+.replay-scenario .replay-scenario-title { font-weight: 650; font-size: 14px; }
+.replay-scenario.selected {
+  border-color: rgba(250, 178, 25, 0.55);
+  box-shadow: 0 0 0 1px rgba(250, 178, 25, 0.25), 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+.replay-outcome { margin-top: 4px; }
+
+/* archive-amber replaces live-blue for hover/accents inside the scope */
+.replay-scope .card:hover {
+  border-color: rgba(250, 178, 25, 0.4);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(250, 178, 25, 0.12);
+}
+.replay-scope .stat-tile::before {
+  background: linear-gradient(90deg, transparent 20%, var(--status-warning) 50%, transparent 80%);
+  background-size: 250% 100%;
+}
+.replay-scope table.data tbody tr:hover td:first-child {
+  box-shadow: inset 2px 0 0 var(--status-warning);
+}
+.replay-scope button.run-btn:hover:not(:disabled) {
+  border-color: var(--status-warning);
+  box-shadow: 0 0 12px rgba(250, 178, 25, 0.3);
+}
+
+/* the scope note reads as an annotated footnote, not another data panel */
+.replay-note { border-style: dashed; }
+
+/* ---- reduced motion: collapse everything ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  body::before, body::after, #root::before { animation: none; }
 }

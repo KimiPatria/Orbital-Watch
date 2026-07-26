@@ -6,6 +6,20 @@ export interface Series {
   points: { x: number; y: number }[];
 }
 
+/** Vertical event marker (e.g. "actual collision") — always labeled. */
+export interface XAnnotation {
+  x: number;
+  label: string;
+  color?: string;
+}
+
+/** Horizontal reference line (e.g. an alert threshold) — always labeled. */
+export interface YRefLine {
+  y: number;
+  label: string;
+  color?: string;
+}
+
 interface Hover {
   xPx: number;
   x: number;
@@ -23,6 +37,8 @@ export function LineChart(props: {
   xFmt?: (v: number) => string;
   yFmt?: (v: number) => string;
   showLegend?: boolean;
+  annotations?: XAnnotation[];
+  refLines?: YRefLine[];
 }) {
   const {
     series, height = 240, yLog = false,
@@ -38,8 +54,15 @@ export function LineChart(props: {
   const ih = height - margin.top - margin.bottom;
 
   const { xs, ys, xTicks, yTicks, tf } = useMemo(() => {
-    const allX = series.flatMap((s) => s.points.map((p) => p.x));
-    const allY = series.flatMap((s) => s.points.map((p) => p.y)).filter((v) => !yLog || v > 0);
+    // annotations/ref lines participate in the domain so they always land
+    // inside the plot (e.g. an event marker just past the last data point)
+    const allX = series
+      .flatMap((s) => s.points.map((p) => p.x))
+      .concat((props.annotations ?? []).map((a) => a.x));
+    const allY = series
+      .flatMap((s) => s.points.map((p) => p.y))
+      .concat((props.refLines ?? []).map((r) => r.y))
+      .filter((v) => !yLog || v > 0);
     const tf = (v: number) => (yLog ? Math.log10(Math.max(v, 1e-12)) : v);
     const x0 = Math.min(...allX), x1 = Math.max(...allX);
     let y0 = Math.min(...allY.map(tf)), y1 = Math.max(...allY.map(tf));
@@ -54,7 +77,7 @@ export function LineChart(props: {
       return yLog ? 10 ** t : t;
     });
     return { xs, ys, xTicks, yTicks, tf };
-  }, [series, iw, ih, yLog]);
+  }, [series, iw, ih, yLog, props.annotations, props.refLines]);
 
   const onMove = (e: React.MouseEvent<SVGRectElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -86,7 +109,7 @@ export function LineChart(props: {
         <g transform={`translate(${margin.left},${margin.top})`}>
           {/* hairline grid + tick labels */}
           {yTicks.map((t, i) => (
-            <g key={i}>
+            <g key={i} className="fade-in" style={{ animationDelay: `${i * 0.05}s` }}>
               <line x1={0} x2={iw} y1={ys(t)} y2={ys(t)} stroke="var(--grid)" strokeWidth={1} />
               <text x={-8} y={ys(t) + 4} textAnchor="end" fontSize={11}
                 fill="var(--text-muted)" style={{ fontVariantNumeric: "tabular-nums" }}>
@@ -102,8 +125,35 @@ export function LineChart(props: {
           ))}
           <line x1={0} x2={iw} y1={ih} y2={ih} stroke="var(--baseline)" strokeWidth={1} />
 
-          {/* series lines + direct end labels */}
-          {series.map((s) => {
+          {/* horizontal reference lines (thresholds) — labeled, recessive */}
+          {props.refLines?.map((r) => (
+            <g key={`ref-${r.label}`} className="fade-in" style={{ animationDelay: "0.5s" }}>
+              <line x1={0} x2={iw} y1={ys(r.y)} y2={ys(r.y)}
+                stroke={r.color ?? "var(--text-muted)"} strokeWidth={1}
+                strokeDasharray="6 4" opacity={0.75} />
+              {/* label on the left — series end labels own the right edge */}
+              <text x={4} y={ys(r.y) - 5} fontSize={10.5}
+                fill={r.color ?? "var(--text-muted)"}>
+                {r.label}
+              </text>
+            </g>
+          ))}
+
+          {/* vertical event markers — labeled, never color alone */}
+          {props.annotations?.map((a) => (
+            <g key={`ann-${a.label}`} className="fade-in" style={{ animationDelay: "0.65s" }}>
+              <line x1={xs(a.x)} x2={xs(a.x)} y1={0} y2={ih}
+                stroke={a.color ?? "var(--text-muted)"} strokeWidth={1.5}
+                strokeDasharray="2 3" />
+              <text x={xs(a.x) - 6} y={12} textAnchor="end" fontSize={10.5}
+                fill={a.color ?? "var(--text-muted)"}>
+                {a.label}
+              </text>
+            </g>
+          ))}
+
+          {/* series lines + direct end labels, drawn in with a stagger */}
+          {series.map((s, si) => {
             const pts = yLog ? s.points.filter((p) => p.y > 0) : s.points;
             if (!pts.length) return null;
             const d = pts
@@ -113,11 +163,15 @@ export function LineChart(props: {
             return (
               <g key={s.name}>
                 <path d={d} fill="none" stroke={s.color} strokeWidth={2}
-                  strokeLinecap="round" strokeLinejoin="round" />
+                  strokeLinecap="round" strokeLinejoin="round"
+                  pathLength={1} className="draw-in"
+                  style={{ animationDelay: `${si * 0.15}s` }} />
                 <circle cx={xs(end.x)} cy={ys(end.y)} r={3}
-                  fill={s.color} stroke="var(--surface-1)" strokeWidth={2} />
+                  fill={s.color} stroke="var(--surface-1)" strokeWidth={2}
+                  className="svg-pop" style={{ animationDelay: `${0.9 + si * 0.15}s` }} />
                 <text x={xs(end.x) + 8} y={ys(end.y) + 4} fontSize={11.5}
-                  fill="var(--text-secondary)">
+                  fill="var(--text-secondary)" className="fade-in"
+                  style={{ animationDelay: `${0.9 + si * 0.15}s` }}>
                   {s.name}
                 </text>
               </g>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, fmt, type BriefingSummary } from "../api";
 import { Markdown } from "../components/Markdown";
@@ -41,8 +41,8 @@ export function BriefingsView() {
           </thead>
           <tbody>
             {items.map((b) => (
-              <>
-                <tr key={b.id}>
+              <Fragment key={b.id}>
+                <tr>
                   <td>{fmt.date(b.created_at)}</td>
                   <td className="name">
                     {b.asset_name || "?"} vs {b.object_name || "?"}
@@ -67,13 +67,15 @@ export function BriefingsView() {
                   </td>
                 </tr>
                 {open === b.id && (
-                  <tr key={`${b.id}-body`}>
+                  <tr>
                     <td colSpan={7}>
-                      <Markdown text={content} />
+                      <div className="expand-in">
+                        <Markdown text={content} />
+                      </div>
                     </td>
                   </tr>
                 )}
-              </>
+              </Fragment>
             ))}
           </tbody>
         </table>

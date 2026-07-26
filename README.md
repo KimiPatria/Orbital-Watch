@@ -169,6 +169,45 @@ full precision on whatever covariance, learned or prior, it is handed.
   error, refusal, or missing key, a deterministic template renders the
   same memo structure at zero cost.
 
+### Historical replay (backtest)
+
+The **Replay** view reruns the exact live screening chain against archival
+TLEs to show what the pipeline would have reported ahead of a real, publicly
+known event. The first preset is the **Iridium 33 / Cosmos 2251 collision**
+(2009-02-10 16:56 UTC, NORAD 24946 / 22675): for every TLE update in the 30
+days before impact, the then-current TLE pair goes through the same
+refine → uncertainty → Pc code (imported from `screening.py`, unmodified)
+with the frozen ML artifacts as-is — replay is a new *ingestion source*,
+not new physics, and nothing is retrained on 2009-era data.
+
+Replayed against the real archive, the pipeline reproduces the event:
+predicted TCA within ~1 s of the actual collision time at 11.65 km/s, the
+miss estimate converging from ~50 km a month out to ~1 km on the final day,
+and the alert gate (Pc ≥ 1e-4 or miss ≤ 1 km) crossing days before impact.
+The frozen maneuver detector confirms neither object maneuvered in the
+lead-up.
+
+Mechanics and guardrails:
+
+- **Sources & caching:** archival TLEs come from Space-Track's `gp_history`
+  (free tier) on first run, then are cached as committed 3LE snapshots in
+  `data/replay/` and in the `replay_tles` SQLite table — the demo reproduces
+  offline without an account and never re-hits their rate limits.
+- **Training isolation:** `replay_tles` is deliberately separate from
+  `tle_history` (the training corpus), so historical replay data can never
+  leak into model training.
+- **Provenance:** every replay row and API response is tagged
+  `data_source: "historical_replay"` (mirroring the `prior` / `tle_history`
+  distinction), and the UI is styled as an archive surface so it cannot be
+  mistaken for live monitoring.
+- **Honest scope:** the view demonstrates the *methodology* on a known case.
+  It is not a claim the system existed in 2009 or that TLE-grade screening
+  is operationally decisive — real conjunction assessment uses
+  special-perturbation ephemerides and tracked covariances that public TLEs
+  don't carry.
+
+New scenarios are one `Scenario` entry in `backend/app/services/replay.py`.
+
 ## Limitations
 
 - **No public covariance exists** for TLEs. The Pc values here use modeled
@@ -198,7 +237,7 @@ cd backend
 python -m venv .venv && .venv/Scripts/activate   # or source .venv/bin/activate
 pip install -r requirements.txt
 python -m app.pipeline all        # seed + ingest + screen + detect + brief (~2-4 min)
-uvicorn app.main:app --port 8000
+uvicorn app.main:app --port 8010
 ```
 
 ### Frontend
@@ -206,13 +245,13 @@ uvicorn app.main:app --port 8000
 ```bash
 cd frontend
 npm install
-npm run dev                        # http://localhost:5173, proxies to :8000
+npm run dev                        # http://localhost:5173, proxies to :8010
 ```
 
 ### Tests
 
 ```bash
-cd backend && python -m pytest tests -q    # 20 tests: astro, Pc math, ML, briefing gate
+cd backend && python -m pytest tests -q    # astro, Pc math, ML, briefing gate, replay
 ```
 
 ### Training (offline)
@@ -220,7 +259,7 @@ cd backend && python -m pytest tests -q    # 20 tests: astro, Pc math, ML, brief
 ```bash
 # Option A: just run the pipeline daily; every ingest appends to tle_history
 # Option B: deep history now, with a free space-track.org account:
-python training/collect_history.py --days 90 --sample 300
+python training/collect_history.py --days 90 --sample 200
 
 python training/build_error_dataset.py     # TLE-vs-next-TLE error samples
 python training/train_uncertainty.py       # -> backend/ml_artifacts/uncertainty_model.json
@@ -230,9 +269,50 @@ python training/train_anomaly.py           # -> backend/ml_artifacts/anomaly_mod
 The live pipeline prefers trained artifacts over the shipped priors on the
 next start. No code changes or redeploy are required.
 
+`collect_history.py` follows Space-Track's usage policy for `gp_history`
+("download an object's history once; store it, don't re-download it"):
+it checks each target's newest already-stored Space-Track epoch and skips
+objects fetched within the last 20 h outright, fetches only the gap since
+the last stored epoch for the rest (a full `--days` backfill only ever
+happens the first time an object is seen), and batches up to 50 objects
+per request via `gp_history`'s comma-delimited `NORAD_CAT_ID` predicate
+instead of one request per object. `.github/workflows/train.yml` persists
+`data/ocw.sqlite3` (via the same rolling cache `pipeline.yml` uses) across
+runs specifically so this incremental logic has state to compare
+against — without that, every dispatch would look "first-time" and
+re-download everything, which is what caused a prior account suspension.
+
+**Post-incident safeguards** (added after that suspension, which was
+production Space-Track getting hammered with `gp_history` calls from a
+misbehaving GitHub Actions run):
+
+- **Test host by default.** `SpaceTrackClient` (`backend/app/services/spacetrack.py`)
+  talks to Space-Track's dedicated test environment
+  (`for-testing-only.space-track.org`) unless production is *deliberately*
+  opted into by setting **both** `OCW_SPACETRACK_BASE_URL=https://www.space-track.org`
+  and `OCW_SPACETRACK_ALLOW_PRODUCTION=true` — either alone is refused. A
+  local run, a forked CI job, or a copy-pasted `.env` can no longer point at
+  production by accident.
+- **Paced, non-bursty requests.** Every request (login, `gp`, `gp_history`,
+  including the batch/per-object fallback path in `collect_history.py`)
+  goes through the same client instance's `_get`, which enforces a ~3 s
+  floor between requests for the client's full lifetime — well under
+  Space-Track's ~30 req/min limit, and not resettable per-call.
+- **No retry-on-failure.** A failed request (rate limit, auth, timeout)
+  raises immediately instead of retrying; `collect_history.py` only reacts
+  to a failed batch by falling back to smaller/per-object requests (still
+  paced by the same client), never by re-hitting the same request in a
+  loop. There is no backoff logic because there is no retry loop for it to
+  guard.
+- **`train.yml` is dispatch-only.** No `schedule:` trigger — it only runs
+  when a human explicitly runs it via `workflow_dispatch`. (`pipeline.yml`
+  does run on a cron, but it only calls CelesTrak, never Space-Track
+  `gp_history` — confirmed via `backend/app/pipeline.py`, which imports
+  nothing from `spacetrack.py`.)
+
 ### LLM briefings (optional)
 
-Set `ANTHROPIC_API_KEY` (or `OCW_ANTHROPIC_API_KEY` in `backend/.env`).
+Set `GEMINI_API_KEY` (or `OCW_GEMINI_API_KEY` in `backend/.env`).
 Without a key the system produces template briefings and costs nothing.
 
 ### Scheduling
@@ -246,21 +326,25 @@ dispatch that trains and, optionally, commits fresh artifacts.
 
 Everything is `OCW_`-prefixed env vars (see `backend/.env.example`):
 screening horizon/step/thresholds, alert gates, LLM model and daily cap,
-CelesTrak group list, Space-Track credentials.
+CelesTrak group list, Space-Track credentials and base URL (test by
+default; production needs both `OCW_SPACETRACK_BASE_URL` and
+`OCW_SPACETRACK_ALLOW_PRODUCTION=true` — see above).
 
 ## Repo layout
 
 ```
 backend/
   app/astro/       TLE parsing, SGP4 batches, frames, ground tracks, Pc (Chan)
-  app/services/    CelesTrak/SATCAT ingest, Space-Track client, screening, anomaly scan
+  app/services/    CelesTrak/SATCAT ingest, Space-Track client, screening,
+                   anomaly scan, historical replay
   app/ml/          frozen-artifact loading + numpy-only inference (+ shared features)
   app/briefing/    threshold gate, context assembly, LLM call, template fallback
   app/api/         REST routes + WebSocket status bridge
   ml_artifacts/    committed model artifacts (priors ship; trained replace them)
   tests/           pytest suite
 training/          offline scripts: collect, build dataset, train, export
+data/replay/       committed archival TLE snapshots for replay scenarios
 frontend/          React + Vite: dashboard, 3D orbit view, encounter geometry,
-                   uncertainty-model explorer, briefings
+                   uncertainty-model explorer, briefings, historical replay
 .github/workflows/ scheduled pipeline, manual training, CI
 ```

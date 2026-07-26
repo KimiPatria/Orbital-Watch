@@ -42,52 +42,138 @@ export function EncounterPlane(props: {
   const gridLines: number[] = [];
   for (let v = gridStep; v < extent; v += gridStep) gridLines.push(v, -v);
 
+  // Annotation geometry: σ labels sit just outside each ring along the
+  // ellipse's rotated minor axis; skip inner labels when rings are too tight.
+  const theta = (geo.angleDeg * Math.PI) / 180;
+  const sigmaLabelPos = (k: number) => {
+    const r = k * geo.s2 * scale + 9;
+    return { x: missX + r * Math.sin(theta), y: cy - r * Math.cos(theta) };
+  };
+  const sigmaGapPx = geo.s2 * scale;
+  const missKm = Math.abs(mu[0]);
+  const fmtDist = (km: number) =>
+    km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(2)} km`;
+
   return (
     <div>
       <svg width="100%" viewBox={`0 0 ${size} ${size}`} style={{ maxWidth: 460 }}>
         {/* grid */}
-        {gridLines.map((v, i) => (
-          <g key={i}>
-            <line x1={cx + v * scale} x2={cx + v * scale} y1={0} y2={size}
-              stroke="var(--grid)" strokeWidth={1} />
-            <line y1={cy + v * scale} y2={cy + v * scale} x1={0} x2={size}
-              stroke="var(--grid)" strokeWidth={1} />
+        <g className="fade-in">
+          {gridLines.map((v, i) => (
+            <g key={i}>
+              <line x1={cx + v * scale} x2={cx + v * scale} y1={0} y2={size}
+                stroke="var(--grid)" strokeWidth={1} />
+              <line y1={cy + v * scale} y2={cy + v * scale} x1={0} x2={size}
+                stroke="var(--grid)" strokeWidth={1} />
+            </g>
+          ))}
+          <line x1={cx} x2={cx} y1={0} y2={size} stroke="var(--baseline)" strokeWidth={1} />
+          <line y1={cy} y2={cy} x1={0} x2={size} stroke="var(--baseline)" strokeWidth={1} />
+        </g>
+
+        {/* axis direction cues: arrowheads + names on the plot itself */}
+        <g className="fade-in" style={{ animationDelay: "0.45s" }}>
+          <polygon points={`${size - 14},${cy - 4} ${size - 5},${cy} ${size - 14},${cy + 4}`}
+            fill="var(--text-muted)" opacity={0.85} />
+          <text x={size - 8} y={cy - 8} fontSize={10} fill="var(--text-muted)" textAnchor="end">
+            miss direction
+          </text>
+          <polygon points={`${cx - 4},14 ${cx},5 ${cx + 4},14`}
+            fill="var(--text-muted)" opacity={0.85} />
+          <text x={cx + 8} y={16} fontSize={10} fill="var(--text-muted)">
+            out-of-plane
+          </text>
+        </g>
+
+        {/* miss vector, drawn from the asset out to the secondary, with
+            dimension ticks at both ends so it reads as a measured distance */}
+        <line x1={cx} y1={cy} x2={missX} y2={cy}
+          stroke="var(--text-muted)" strokeWidth={1} opacity={0.8}
+          pathLength={1} className="draw-in" style={{ animationDelay: "0.25s" }} />
+        <g className="fade-in" style={{ animationDelay: "0.4s" }}
+          stroke="var(--text-muted)" strokeWidth={1} opacity={0.8}>
+          <line x1={cx} y1={cy - 4} x2={cx} y2={cy + 4} />
+          <line x1={missX} y1={cy - 4} x2={missX} y2={cy + 4} />
+        </g>
+
+        {/* uncertainty ellipses centered on the miss point (combined cov);
+            the dashed 2-3 sigma rings march slowly, the 1 sigma pops in at
+            true scale — sizes are data, only opacity/phase animate. */}
+        {[3, 2, 1].map((k) => (
+          <g key={k} className={k === 1 ? undefined : "fade-in"}
+            style={k === 1 ? undefined : { animationDelay: `${0.3 + (3 - k) * 0.12}s` }}>
+            <ellipse
+              cx={missX} cy={cy}
+              rx={k * geo.s1 * scale} ry={k * geo.s2 * scale}
+              transform={`rotate(${geo.angleDeg} ${missX} ${cy})`}
+              fill={k === 1 ? "rgba(57,135,229,0.18)" : "none"}
+              stroke="var(--series-1)" strokeWidth={k === 1 ? 2 : 1}
+              strokeDasharray={k === 1 ? undefined : "4 4"}
+              opacity={k === 1 ? 1 : 0.55}
+              className={k === 1 ? "svg-pop" : "ep-march"}
+              style={k === 1 ? { animationDelay: "0.15s" } : undefined}
+            />
           </g>
         ))}
-        <line x1={cx} x2={cx} y1={0} y2={size} stroke="var(--baseline)" strokeWidth={1} />
-        <line y1={cy} y2={cy} x1={0} x2={size} stroke="var(--baseline)" strokeWidth={1} />
 
-        {/* uncertainty ellipses centered on the miss point (combined cov) */}
-        {[3, 2, 1].map((k) => (
-          <ellipse key={k}
-            cx={missX} cy={cy}
-            rx={k * geo.s1 * scale} ry={k * geo.s2 * scale}
-            transform={`rotate(${geo.angleDeg} ${missX} ${cy})`}
-            fill={k === 1 ? "rgba(57,135,229,0.18)" : "none"}
-            stroke="var(--series-1)" strokeWidth={k === 1 ? 2 : 1}
-            strokeDasharray={k === 1 ? undefined : "4 4"}
-            opacity={k === 1 ? 1 : 0.55}
-          />
-        ))}
+        {/* σ labels riding each ring (inner ones dropped when rings are tight) */}
+        {[1, 2, 3].map((k) => {
+          if (k < 3 && sigmaGapPx < 13) return null;
+          const p = sigmaLabelPos(k);
+          return (
+            <text key={k} x={p.x} y={p.y} fontSize={10} fill="var(--text-muted)"
+              textAnchor="middle" className="fade-in"
+              style={{ animationDelay: `${0.55 + k * 0.1}s` }}>
+              {k}σ
+            </text>
+          );
+        })}
 
-        {/* combined hard-body circle at the asset */}
+        {/* combined hard-body circle at the asset, with a radar ping */}
         <circle cx={cx} cy={cy} r={Math.max(hbrKm * scale, 4)}
-          fill="rgba(213,81,129,0.25)" stroke="var(--series-3)" strokeWidth={2} />
+          fill="rgba(213,81,129,0.25)" stroke="var(--series-3)" strokeWidth={2}
+          className="svg-pop" />
+        <circle cx={cx} cy={cy} r={Math.max(hbrKm * scale, 4)}
+          fill="none" stroke="var(--series-3)" strokeWidth={1.5}
+          className="svg-ping" />
 
-        {/* secondary at closest approach */}
+        {/* secondary at closest approach, with its own offset ping */}
         <circle cx={missX} cy={cy} r={4.5} fill="var(--series-1)"
-          stroke="var(--surface-1)" strokeWidth={2} />
+          stroke="var(--surface-1)" strokeWidth={2}
+          className="svg-pop" style={{ animationDelay: "0.35s" }} />
+        <circle cx={missX} cy={cy} r={4.5} fill="none"
+          stroke="var(--series-1)" strokeWidth={1.5}
+          className="svg-ping" style={{ animationDelay: "1.3s" }} />
 
         {/* labels — ink tokens, marks carry the color */}
-        <text x={cx + 6} y={cy - 8} fontSize={11} fill="var(--text-secondary)">asset + HBR</text>
-        <text x={missX + 8} y={cy + 16} fontSize={11} fill="var(--text-secondary)">secondary</text>
-        <text x={6} y={size - 8} fontSize={10.5} fill="var(--text-muted)">
-          grid {gridStep < 1 ? gridStep * 1000 + " m" : gridStep + " km"} · x = miss direction · y = out-of-plane
+        <text x={cx + 6} y={cy - 8} fontSize={11} fill="var(--text-secondary)"
+          className="fade-in" style={{ animationDelay: "0.5s" }}>asset + HBR</text>
+        <text x={missX + 8} y={cy + 16} fontSize={11} fill="var(--text-secondary)"
+          className="fade-in" style={{ animationDelay: "0.6s" }}>
+          secondary · {fmtDist(missKm)}
+        </text>
+        <text x={6} y={size - 8} fontSize={10.5} fill="var(--text-muted)"
+          className="fade-in" style={{ animationDelay: "0.7s" }}>
+          grid {gridStep < 1 ? gridStep * 1000 + " m" : gridStep + " km"} · plane ⊥ relative velocity at closest approach
         </text>
       </svg>
-      <div className="legend">
-        <div className="item"><span className="swatch" style={{ background: "var(--series-1)" }} />modeled 1–3σ uncertainty (combined)</div>
-        <div className="item"><span className="swatch" style={{ background: "var(--series-3)" }} />hard-body radius</div>
+      <div className="ep-guide fade-in" style={{ animationDelay: "0.75s" }}>
+        <div>
+          <span className="k" style={{ color: "var(--series-3)" }}>●</span>
+          <b>Hard-body circle</b> — both objects' combined size ({Math.round(hbrKm * 1000)} m),
+          centered on the asset. A hit means the true pass lands inside it.
+        </div>
+        <div>
+          <span className="k" style={{ color: "var(--series-1)" }}>●</span>
+          <b>Predicted pass</b> — the secondary crosses this plane {fmtDist(missKm)} from
+          the asset at closest approach.
+        </div>
+        <div>
+          <span className="k" style={{ color: "var(--series-1)" }}>◌</span>
+          <b>Uncertainty rings</b> — where the pass could actually be: the 1σ / 2σ / 3σ
+          ellipses contain ≈39% / 86% / 99% of outcomes. Pc is the slice of that
+          probability landing inside the hard-body circle.
+        </div>
       </div>
     </div>
   );

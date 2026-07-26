@@ -101,6 +101,40 @@ CREATE TABLE IF NOT EXISTS anomalies (
     UNIQUE (norad_id, epoch)
 );
 
+-- Archival TLEs for historical replay scenarios. Deliberately separate
+-- from tle_history: that table is the training corpus, and replay data
+-- (e.g. 2009-era TLEs) must never leak into model training.
+CREATE TABLE IF NOT EXISTS replay_tles (
+    scenario_id TEXT    NOT NULL,
+    norad_id    INTEGER NOT NULL,
+    epoch       TEXT    NOT NULL,
+    line1       TEXT    NOT NULL,
+    line2       TEXT    NOT NULL,
+    source      TEXT    NOT NULL DEFAULT 'spacetrack_gp_history',
+    fetched_at  TEXT    NOT NULL,
+    PRIMARY KEY (scenario_id, norad_id, epoch)
+);
+
+-- Computed replay time series: one row per as-of checkpoint (each time a
+-- new TLE became available in the lead-up window). Same fields the live
+-- screening path produces, tagged data_source='historical_replay'.
+CREATE TABLE IF NOT EXISTS replay_points (
+    scenario_id     TEXT NOT NULL,
+    as_of           TEXT NOT NULL,   -- epoch of the TLE update that triggered this point
+    tca             TEXT NOT NULL,
+    miss_km         REAL NOT NULL,
+    rel_speed_kms   REAL NOT NULL,
+    pc              REAL,
+    sigma_primary   TEXT,            -- JSON [sR, sS, sW] km
+    sigma_secondary TEXT,
+    primary_age_days   REAL,
+    secondary_age_days REAL,
+    geometry        TEXT,            -- JSON, same shape as conjunctions.geometry
+    data_source     TEXT NOT NULL DEFAULT 'historical_replay',
+    computed_at     TEXT NOT NULL,
+    PRIMARY KEY (scenario_id, as_of)
+);
+
 CREATE TABLE IF NOT EXISTS briefings (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     conjunction_id INTEGER REFERENCES conjunctions(id),

@@ -7,52 +7,16 @@ import {
   api, fmt, riskBand,
   type CatalogPositions, type Conjunction, type OrbitTracks, type WatchlistAsset,
 } from "../api";
-import { coastlineSegments, landMaskTexture } from "../coastlines";
-import { earthSphereGeometry } from "../earthSphere";
+import { BrandSplash } from "../components/BrandSplash";
+import { EncounterInspector } from "../components/EncounterInspector";
+import { Loader } from "../components/Loader";
+import {
+  Earth, KM, PREFERS_REDUCED, SimDriver, type SimRef,
+} from "../components/orbitScene";
 
-/** Scene scale: 1 unit = 1000 km (Earth radius ≈ 6.371). All positions come
- * from the backend in TEME km; we render TEME directly with z up. */
-const KM = 1 / 1000;
-const R_EARTH = 6371 * KM;
-
-function Earth(props: { gmstRad: number }) {
-  // No image assets to fetch (self-contained): a raster land/ocean fill drawn
-  // at runtime from bundled coastline data, a faint lat/long graticule,
-  // line-drawn coastline borders, and an additive atmosphere shell. All of it
-  // is built on earthSphereGeometry()'s Earth-fixed (ECEF, z-up) axes and
-  // spins together with GMST to align with the TEME frame the rest of the
-  // scene renders in — unlike three.js's default SphereGeometry, whose pole
-  // axis is Y and would leave the grid/fill misaligned with the true poles.
-  const gridGeo = useMemo(
-    () => new THREE.WireframeGeometry(earthSphereGeometry(R_EARTH * 1.001, 36, 24)),
-    [],
-  );
-  const oceanGeo = useMemo(() => earthSphereGeometry(R_EARTH, 96, 48), []);
-  const coastlines = useMemo(() => coastlineSegments(R_EARTH * 1.003), []);
-  const landTexture = useMemo(() => landMaskTexture(2048, 1024, "#25332a", "#0e2338"), []);
-
-  return (
-    <group>
-      <mesh geometry={oceanGeo} rotation={[0, 0, props.gmstRad]}>
-        <meshStandardMaterial map={landTexture} roughness={0.9} metalness={0.1} />
-      </mesh>
-      <lineSegments rotation={[0, 0, props.gmstRad]} geometry={gridGeo}>
-        <lineBasicMaterial color="#1d4d7d" transparent opacity={0.25} />
-      </lineSegments>
-      <lineSegments rotation={[0, 0, props.gmstRad]}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[coastlines, 3]} />
-        </bufferGeometry>
-        <lineBasicMaterial color="#5ecbff" transparent opacity={0.85} />
-      </lineSegments>
-      <mesh>
-        <sphereGeometry args={[R_EARTH * 1.03, 48, 32]} />
-        <meshBasicMaterial color="#2a6db5" transparent opacity={0.07}
-          side={THREE.BackSide} blending={THREE.AdditiveBlending} depthWrite={false} />
-      </mesh>
-    </group>
-  );
-}
+const SPEEDS: [string, number][] = [
+  ["⏸", 0], ["1×", 1], ["60×", 60], ["300×", 300], ["1200×", 1200],
+];
 
 function DebrisCloud(props: { data: CatalogPositions }) {
   const { positions, watchedPositions } = useMemo(() => {
@@ -87,16 +51,101 @@ function DebrisCloud(props: { data: CatalogPositions }) {
   );
 }
 
-function ConjunctionMarker(props: { position: [number, number, number]; color: string }) {
-  const ref = useRef<THREE.Mesh>(null);
+/** A satellite flying its propagated track on the shared sim clock:
+ * a bright core with a pulsing additive halo. */
+function MovingSat(props: {
+  points: [number, number, number][];
+  stepS: number;
+  sim: SimRef;
+}) {
+  const grp = useRef<THREE.Group>(null);
+  const halo = useRef<THREE.Mesh>(null);
+  const n = props.points.length;
   useFrame(({ clock }) => {
-    const s = 1 + 0.35 * Math.sin(clock.elapsedTime * 3.5);
+    if (!grp.current || n < 2) return;
+    const span = (n - 1) * props.stepS;
+    let t = props.sim.current % span;
+    if (t < 0) t += span;
+    const f = t / props.stepS;
+    const i = Math.min(Math.floor(f), n - 2);
+    const w = f - i;
+    const a = props.points[i];
+    const b = props.points[i + 1];
+    grp.current.position.set(
+      a[0] + (b[0] - a[0]) * w,
+      a[1] + (b[1] - a[1]) * w,
+      a[2] + (b[2] - a[2]) * w,
+    );
+    halo.current?.scale.setScalar(1 + 0.3 * Math.sin(clock.elapsedTime * 3));
+  });
+  if (n < 2) return null;
+  return (
+    <group ref={grp}>
+      <mesh>
+        <sphereGeometry args={[0.05, 12, 12]} />
+        <meshBasicMaterial color="#bfe0ff" />
+      </mesh>
+      <mesh ref={halo}>
+        <sphereGeometry args={[0.12, 12, 12]} />
+        <meshBasicMaterial color="#3987e5" transparent opacity={0.4}
+          blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function ConjunctionMarker(props: {
+  position: [number, number, number];
+  color: string;
+  onClick: () => void;
+}) {
+  const ref = useRef<THREE.Mesh>(null);
+  const [hover, setHover] = useState(false);
+  useFrame(({ clock }) => {
+    const s = (hover ? 1.6 : 1) + 0.35 * Math.sin(clock.elapsedTime * 3.5);
     ref.current?.scale.setScalar(s);
+  });
+  useEffect(() => {
+    document.body.style.cursor = hover ? "pointer" : "";
+    return () => { document.body.style.cursor = ""; };
+  }, [hover]);
+  return (
+    <group position={props.position}>
+      <mesh ref={ref}>
+        <sphereGeometry args={[0.05, 12, 12]} />
+        <meshBasicMaterial color={props.color} />
+      </mesh>
+      {/* generous invisible hit target — the visible dot is only ~4 px */}
+      <mesh
+        onClick={(e) => { console.log("DEBUG marker click"); e.stopPropagation(); props.onClick(); }}
+        onPointerOver={(e) => { e.stopPropagation(); setHover(true); }}
+        onPointerOut={() => setHover(false)}
+      >
+        <sphereGeometry args={[0.35, 8, 8]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Expanding, fading radar-ping shell around a marker. */
+function PingShell(props: {
+  position: [number, number, number];
+  color: string;
+  delay?: number;
+}) {
+  const ref = useRef<THREE.Mesh>(null);
+  const mat = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame(({ clock }) => {
+    const t = ((clock.elapsedTime + (props.delay ?? 0)) % 2.4) / 2.4;
+    ref.current?.scale.setScalar(1 + t * 7);
+    if (mat.current) mat.current.opacity = 0.45 * (1 - t);
   });
   return (
     <mesh ref={ref} position={props.position}>
-      <sphereGeometry args={[0.05, 12, 12]} />
-      <meshBasicMaterial color={props.color} />
+      <sphereGeometry args={[0.06, 16, 16]} />
+      <meshBasicMaterial ref={mat} color={props.color} transparent opacity={0.45}
+        blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
     </mesh>
   );
 }
@@ -107,63 +156,125 @@ export function OrbitView() {
   const [assets, setAssets] = useState<WatchlistAsset[]>([]);
   const [events, setEvents] = useState<Conjunction[]>([]);
   const [markers, setMarkers] = useState<{ pos: [number, number, number]; color: string; id: number }[]>([]);
+  const [inspectId, setInspectId] = useState<number | null>(null);
   const [showCloud, setShowCloud] = useState(true);
+  const [simSpeed, setSimSpeed] = useState(PREFERS_REDUCED ? 0 : 300);
+  const sim = useRef(0);
+
+  // Stage choreography: orbital loader while the scene warms up behind an
+  // opaque cover → ORBITALWATCH splash once GL + data are ready → reveal.
+  const [phase, setPhase] = useState<"loading" | "splash" | "live">("loading");
+  const [canvasOn, setCanvasOn] = useState(false);
+  const [glReady, setGlReady] = useState(false);
+  const [dataReady, setDataReady] = useState(false);
+
+  // Mount the Canvas a beat after the loader so its first paint isn't blocked
+  // by the synchronous scene build (land-mask raster, geometry).
+  useEffect(() => {
+    const t = setTimeout(() => setCanvasOn(true), 80);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
-    api.watchlist().then(async (w) => {
-      setAssets(w);
-      if (w.length) {
-        setTracks(await api.orbits(w.map((a) => a.norad_id), 100));
-      }
-    });
-    api.catalogPositions(6000).then(setCloud).catch(() => {});
-    api.conjunctions("upcoming=true&limit=12").then(async (evs) => {
-      setEvents(evs);
-      // Fetch geometry for the top events to place TCA markers
-      const top = evs.slice(0, 6);
-      const details = await Promise.all(top.map((e) => api.conjunction(e.id).catch(() => null)));
-      const mk: { pos: [number, number, number]; color: string; id: number }[] = [];
-      for (const d of details) {
-        if (!d?.geometry) continue;
-        const band = riskBand(d.pc, d.miss_km);
-        const r = d.geometry.asset_r_teme;
-        mk.push({
-          id: d.id,
-          pos: [r[0] * KM, r[1] * KM, r[2] * KM],
-          color: band.label === "ALERT" ? "#d03b3b" : band.label === "WATCH" ? "#ec835a" : "#c3c2b7",
-        });
-      }
-      setMarkers(mk);
-    });
+    const loads: Promise<unknown>[] = [
+      api.watchlist().then(async (w) => {
+        setAssets(w);
+        if (w.length) {
+          setTracks(await api.orbits(w.map((a) => a.norad_id), 100));
+        }
+      }),
+      api.catalogPositions(6000).then(setCloud).catch(() => {}),
+      api.conjunctions("upcoming=true&limit=12").then(async (evs) => {
+        setEvents(evs);
+        // Fetch geometry for the top events to place TCA markers
+        const top = evs.slice(0, 6);
+        const details = await Promise.all(top.map((e) => api.conjunction(e.id).catch(() => null)));
+        const mk: { pos: [number, number, number]; color: string; id: number }[] = [];
+        for (const d of details) {
+          if (!d?.geometry) continue;
+          const band = riskBand(d.pc, d.miss_km);
+          const r = d.geometry.asset_r_teme;
+          mk.push({
+            id: d.id,
+            pos: [r[0] * KM, r[1] * KM, r[2] * KM],
+            color: band.label === "ALERT" ? "#d03b3b" : band.label === "WATCH" ? "#ec835a" : "#c3c2b7",
+          });
+        }
+        setMarkers(mk);
+      }),
+    ];
+    let alive = true;
+    Promise.allSettled(loads).then(() => alive && setDataReady(true));
+    // safety valve: never trap the view behind the cover if the API hangs
+    const cap = setTimeout(() => setDataReady(true), 12000);
+    return () => {
+      alive = false;
+      clearTimeout(cap);
+    };
   }, []);
+
+  useEffect(() => {
+    if (phase === "loading" && glReady && dataReady) setPhase("splash");
+  }, [phase, glReady, dataReady]);
+
+  const scaledTracks = useMemo(
+    () =>
+      tracks?.tracks.map((t) => ({
+        id: t.norad_id,
+        pts: t.points_teme_km.map(
+          (p) => [p[0] * KM, p[1] * KM, p[2] * KM] as [number, number, number],
+        ),
+      })) ?? [],
+    [tracks],
+  );
 
   return (
     <div className="grid" style={{ gridTemplateColumns: "1fr 300px", gap: 14, height: "100%" }}>
-      <div className="card" style={{ padding: 0, overflow: "hidden", minHeight: 540 }}>
+      <div className="card orbit-stage" style={{ padding: 0, overflow: "hidden", minHeight: 540 }}>
+        {canvasOn && (
         <Canvas
           camera={{ position: [16, -20, 11], fov: 45, up: [0, 0, 1], near: 0.1, far: 500 }}
           style={{ background: "#050507" }}
+          onCreated={() => setGlReady(true)}
+          onPointerMissed={(e) => console.log("DEBUG pointer missed", e.clientX, e.clientY)}
         >
           <ambientLight intensity={0.55} />
           <directionalLight position={[50, -30, 20]} intensity={1.4} />
-          <Stars radius={200} depth={60} count={3000} factor={4} fade speed={0.4} />
-          <Earth gmstRad={tracks?.gmst_rad_t0 ?? cloud?.gmst_rad ?? 0} />
+          <Stars radius={200} depth={60} count={3000} factor={4} fade speed={0.6} />
+          <SimDriver sim={sim} speed={simSpeed} />
+          <Earth gmst0={tracks?.gmst_rad_t0 ?? cloud?.gmst_rad ?? 0} sim={sim} />
           {showCloud && cloud && <DebrisCloud data={cloud} />}
-          {tracks?.tracks.map((t) => (
+          {scaledTracks.map((t) => (
             <Line
-              key={t.norad_id}
-              points={t.points_teme_km.map((p) => [p[0] * KM, p[1] * KM, p[2] * KM] as [number, number, number])}
+              key={t.id}
+              points={t.pts}
               color="#3987e5"
               lineWidth={1.4}
               transparent
-              opacity={0.9}
+              opacity={0.55}
             />
           ))}
-          {markers.map((m) => (
-            <ConjunctionMarker key={m.id} position={m.pos} color={m.color} />
+          {tracks && scaledTracks.map((t) => (
+            <MovingSat key={t.id} points={t.pts} stepS={tracks.step_s} sim={sim} />
           ))}
-          <OrbitControls enableDamping dampingFactor={0.08} minDistance={7.5} maxDistance={120} />
+          {markers.map((m) => (
+            <group key={m.id}>
+              <ConjunctionMarker position={m.pos} color={m.color}
+                onClick={() => setInspectId(m.id)} />
+              <PingShell position={m.pos} color={m.color} />
+              <PingShell position={m.pos} color={m.color} delay={1.2} />
+            </group>
+          ))}
+          <OrbitControls enableDamping dampingFactor={0.08} minDistance={7.5} maxDistance={120}
+            autoRotate={!PREFERS_REDUCED} autoRotateSpeed={0.4} />
         </Canvas>
+        )}
+        {phase === "loading" && (
+          <div className="stage-cover">
+            <Loader label="loading 3D scene" />
+          </div>
+        )}
+        {phase === "splash" && <BrandSplash onDone={() => setPhase("live")} />}
       </div>
 
       <div className="grid" style={{ alignContent: "start" }}>
@@ -173,15 +284,38 @@ export function OrbitView() {
             <input type="checkbox" checked={showCloud} onChange={(e) => setShowCloud(e.target.checked)} />
             catalog cloud ({cloud ? cloud.count : "…"} objects)
           </label>
+          <div style={{ margin: "12px 0 4px" }}>
+            <div className="sub" style={{ marginBottom: 6 }}>time-lapse</div>
+            <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+              {SPEEDS.map(([label, v]) => (
+                <button key={label} className="run-btn"
+                  style={{
+                    padding: "3px 10px", fontSize: 12,
+                    ...(v === simSpeed
+                      ? { borderColor: "var(--series-1)", color: "var(--series-1)" }
+                      : {}),
+                  }}
+                  onClick={() => setSimSpeed(v)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="sub" style={{ marginTop: 8 }}>
+              Satellites fly their propagated tracks while the Earth spins at the
+              matched sidereal rate — same clock, just faster.
+            </p>
+          </div>
           <div className="legend" style={{ marginTop: 10, flexDirection: "column", gap: 6 }}>
             <div className="item"><span className="swatch" style={{ background: "#5ecbff" }} />coastlines (Earth-fixed, spins with GMST)</div>
+            <div className="item"><span className="swatch" style={{ background: "#bfe0ff" }} />watchlist satellite (time-lapse position)</div>
             <div className="item"><span className="swatch" style={{ background: "#3987e5" }} />watchlist orbits (next ~100 min)</div>
-            <div className="item"><span className="swatch" style={{ background: "#898781" }} />catalog objects (now)</div>
+            <div className="item"><span className="swatch" style={{ background: "#898781" }} />catalog objects (snapshot at t₀)</div>
             <div className="item"><span className="swatch" style={{ background: "#d03b3b" }} />conjunction TCA (alert)</div>
             <div className="item"><span className="swatch" style={{ background: "#ec835a" }} />conjunction TCA (watch)</div>
           </div>
           <p className="sub" style={{ marginTop: 10 }}>
             Inertial (TEME) frame · drag to orbit, scroll to zoom.
+            Click a TCA marker to inspect that encounter in 3D.
             {tracks && <> Snapshot {fmt.date(tracks.t0)}.</>}
           </p>
         </div>
@@ -206,7 +340,12 @@ export function OrbitView() {
                 <span className={band.cls}>{band.icon}</span>{" "}
                 <Link to={`/conjunctions/${e.id}`}>
                   {e.asset_name || e.asset_norad} · {fmt.km(e.miss_km)} km
-                </Link>
+                </Link>{" "}
+                <button className="run-btn" title="inspect encounter in 3D"
+                  style={{ padding: "0 6px", fontSize: 11 }}
+                  onClick={() => setInspectId(e.id)}>
+                  ◉ 3D
+                </button>
                 <div className="muted">{fmt.date(e.tca)}</div>
               </div>
             );
@@ -214,6 +353,10 @@ export function OrbitView() {
           {events.length === 0 && <div className="muted">none upcoming</div>}
         </div>
       </div>
+
+      {inspectId !== null && (
+        <EncounterInspector conjId={inspectId} onClose={() => setInspectId(null)} />
+      )}
     </div>
   );
 }

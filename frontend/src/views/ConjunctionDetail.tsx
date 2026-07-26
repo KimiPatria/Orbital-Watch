@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, fmt, riskBand, type ConjunctionDetail } from "../api";
 import { EncounterPlane } from "../components/EncounterPlane";
+import { Loader } from "../components/Loader";
 import { Markdown } from "../components/Markdown";
 
 export function ConjunctionDetailView() {
@@ -20,7 +21,7 @@ export function ConjunctionDetailView() {
     });
   }, [id]);
 
-  if (!ev) return <div className="empty">Loading…</div>;
+  if (!ev) return <Loader label="loading event geometry" />;
   const band = riskBand(ev.pc, ev.miss_km);
   const g = ev.geometry;
 
@@ -54,7 +55,7 @@ export function ConjunctionDetailView() {
               <p className="sub" style={{ marginTop: 10 }}>
                 The uncertainty ellipse is <b>modeled from TLE age</b> (source:{" "}
                 {g.uncertainty_provenance?.data_source}) — public TLEs carry no
-                covariance. Pc integrates this ellipse over the hard-body circle.
+                covariance, so the rings are honest estimates, not tracked truth.
               </p>
             </>
           ) : (
@@ -118,7 +119,7 @@ export function ConjunctionDetailView() {
       <div className="card">
         <h2>Briefing</h2>
         {briefingMd ? (
-          <>
+          <div className="expand-in">
             {ev.briefing && (
               <div className="sub" style={{ marginBottom: 8 }}>
                 mode: {ev.briefing.mode}
@@ -126,14 +127,16 @@ export function ConjunctionDetailView() {
               </div>
             )}
             <Markdown text={briefingMd} />
-          </>
+          </div>
+        ) : generating ? (
+          <Loader label="writing briefing" />
         ) : (
           <div>
             <span className="muted">
               No briefing yet — only threshold-crossing events get one automatically.{" "}
             </span>
-            <button className="run-btn" onClick={makeBriefing} disabled={generating}>
-              {generating ? "Generating…" : "Generate now"}
+            <button className="run-btn" onClick={makeBriefing}>
+              Generate now
             </button>
           </div>
         )}

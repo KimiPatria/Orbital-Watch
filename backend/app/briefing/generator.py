@@ -57,35 +57,33 @@ def _record_llm_call() -> None:
 def _generate_llm_briefing(ctx: dict) -> str | None:
     """One non-streaming call. Returns markdown, or None to trigger fallback.
 
-    Any failure — missing credentials (the SDK raises TypeError at client
-    construction), rate limits, server errors, network, refusal — resolves
-    to None so the pipeline degrades to the template instead of dying."""
+    Any failure — missing credentials, rate limits, server errors, network,
+    refusal — resolves to None so the pipeline degrades to the template
+    instead of dying."""
     try:
-        import anthropic
+        from google import genai
+        from google.genai import types
 
         kwargs = {}
-        if settings.anthropic_api_key:
-            kwargs["api_key"] = settings.anthropic_api_key
-        client = anthropic.Anthropic(**kwargs)
-        response = client.messages.create(
+        if settings.gemini_api_key:
+            kwargs["api_key"] = settings.gemini_api_key
+        client = genai.Client(**kwargs)
+        response = client.models.generate_content(
             model=settings.llm_model,
-            max_tokens=settings.llm_max_tokens,
-            thinking={"type": "adaptive"},
-            system=SYSTEM_PROMPT,
-            messages=[
-                {
-                    "role": "user",
-                    "content": "Write the briefing memo for this conjunction event:\n\n"
-                    + json.dumps(ctx, indent=2, default=str),
-                }
-            ],
+            contents="Write the briefing memo for this conjunction event:\n\n"
+            + json.dumps(ctx, indent=2, default=str),
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_PROMPT,
+                max_output_tokens=settings.llm_max_tokens,
+            ),
         )
     except Exception:
         return None
 
-    if response.stop_reason == "refusal":
+    candidates = response.candidates or []
+    if not candidates or candidates[0].finish_reason not in ("STOP", None):
         return None
-    text = "".join(b.text for b in response.content if b.type == "text").strip()
+    text = (response.text or "").strip()
     return text or None
 
 

@@ -1,0 +1,8 @@
+{
+  "films": [
+    {"name": "detumble", "label": "Detumble from 15 deg/s"},
+    {"name": "acquisition", "label": "Cold acquisition, starting in eclipse"},
+    {"name": "campaign-nominal", "label": "Three-day drag campaign, ratio 0.997 (on_plan)"},
+    {"name": "campaign-degraded", "label": "Undersized wheels: 9600 degraded cycles"}
+  ]
+}

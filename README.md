@@ -3,7 +3,8 @@
 Conjunction screening for a watchlist of satellites against the full public
 tracked-object catalog. The system combines a learned TLE-uncertainty model
 that feeds the collision-probability math, a maneuver detector trained on
-TLE history, a React + Three.js operations UI, and a thin, threshold-gated
+TLE history, a differential-drag avoidance planner for propulsion-less
+CubeSats, a React + Three.js operations UI, and a thin, threshold-gated
 LLM briefing layer that degrades gracefully to $0.
 
 **Stack:** FastAPI + SQLite + numpy/SGP4 backend, offline training scripts
@@ -30,9 +31,18 @@ Space-Track (opt.) ───┘             │  tle_history │   SGP4 batches 
                                     threshold gate (Pc or miss) ────────────┤
                                     ┌───────────────────────────┐           │
                                     │ briefing: ONE LLM call,   │◄──────────┘
-                                    │ daily cap, template       │
-                                    │ fallback                  │
-                                    └───────────────────────────┘
+                                    │ daily cap, template       │           │
+                                    │ fallback                  │           │
+                                    └───────────────────────────┘           │
+CelesTrak space weather ──► F10.7 / Ap ──┐                                  │
+(observed + 45-day forecast)             ▼                                  │
+                              ┌──────────────────────┐   drag schedule      │
+                              │ drag-campaign planner│◄─────────────────────┘
+                              │ (steerable assets)   │   re-scored through
+                              └──────────┬───────────┘   the SAME chain
+                                         ▼
+                              uplink command (DRGC v1) ──► flight software
+                                                           (another repo)
 ```
 
 ### Screening
@@ -208,6 +218,250 @@ Mechanics and guardrails:
 
 New scenarios are one `Scenario` entry in `backend/app/services/replay.py`.
 
+### Differential-drag avoidance planning
+
+Everything above stops at advisory: the briefing prompt is explicitly
+forbidden from recommending a maneuver. This is the half that comes after,
+for the one class of asset that can act without propulsion.
+
+Atmospheric drag scales with frontal area, so a spacecraft that can change
+its attitude can change its drag, and therefore its along-track position.
+It is slow and weak, but conjunction screening gives *days* of warning and
+along-track displacement grows with the square of lead time. Planet Labs
+phases its entire Dove constellation this way. Given a flagged event against
+a steerable asset, the **Avoidance** view searches for a drag-area schedule
+that pushes the recomputed Pc back below the alert gate — and refuses,
+with a reason, when none exists.
+
+**The seam is the same one replay uses.** A candidate schedule becomes a
+phase-shifted `ParsedTLE`, and that goes straight into
+`screening._refine_window` and `screening._build_event`, imported unmodified.
+Replay was a new *ingestion source* for the screening chain; a campaign is a
+new *trajectory input* to it. No Pc math is reimplemented — if it were, the
+planned and live numbers could drift apart, which is exactly what the seam
+prevents. The campaign's own uncertainty enters by *decorating* the frozen
+uncertainty model (the asset's along-track sigma gains the campaign's
+prediction error in quadrature), so `_build_event` computes the covariance
+and probability without knowing anything happened.
+
+#### Propagation: what was chosen, and what was rejected
+
+This is the technically contestable part, so here is the whole argument.
+
+SGP4 takes a TLE in and gives a state out; there is no obvious place to
+inject "hold twice the drag area for the next eighteen hours". The natural
+candidate — and the one evaluated first — is that SGP4 already carries a
+drag term: B\* is proportional to the ballistic coefficient, so a campaign
+is a piecewise time-varying B\*. Measuring what a B\*-scaled propagation
+actually does (archived ISS TLE, 3-day span, area ratio 2) gives:
+
+| Measurement | Result |
+| --- | --- |
+| `sgp4init` at ratio 1 vs `twoline2rv` | 0.13 m over 3 days |
+| Perturbation, decomposed in RSW | S = **9.029 km**, R = −0.057 km, W = 0.004 km |
+| Growth exponent, `log s` vs `log t` | **2.001** (analytic expectation: 2) |
+| Linearity in area ratio, 1.1× → 5.0× | linear to **0.07 %** |
+
+So the B\* drag perturbation is, to 0.6 %, a **pure along-track phase shift
+that grows as t² and superposes linearly**. Those three properties are
+exactly what is needed to generalise a single constant-B\* result to an
+arbitrary piecewise schedule, so the campaign trajectory is the *unmodified*
+nominal ephemeris evaluated at a shifted time:
+
+```
+r_plan(t) = r_nom(t + s(t)/|v|)
+
+  rate(t) = 3 * INT_0^t da(tau) dtau      drift rate accumulates
+  s(t)    =     INT_0^t rate(tau) dtau    displacement integrates the rate
+  da      = a_nominal * (A(t)/A_nom - 1)
+```
+
+Note what the second integral says: when a segment ends the accumulated rate
+does **not** go away — the vehicle keeps drifting. That is physically right,
+and it is why acting early is worth so much more than acting late.
+
+**Rejected: piecewise B\* directly.** It is exact for a *constant* area (one
+`sgp4init`, no inversion), but a piecewise schedule needs the propagated
+state converted back to SGP4 *mean* elements at every segment boundary — an
+iterative differential correction. That injects fit noise into every planner
+output, and it breaks the cleanest available test: a zero-modulation
+campaign would only recover the nominal trajectory to fit tolerance. The
+phase-shift form recovers it *identically*, because zero displacement means
+zero time shift and the shim is never installed.
+
+**Also considered and rejected:** full numerical propagation of the
+perturbed trajectory, which would mean carrying a force model and an
+integrator this repo has no other use for, to chase a correction smaller
+than the uncertainty already dominating every number downstream.
+
+**How it was validated** (`backend/tests/test_campaign.py`):
+
+- a null schedule returns the object unchanged — nominal reproduced exactly,
+  not approximately;
+- displacement follows t² (doubling the time quadruples the shift) with the
+  correct sign: more drag lowers the orbit, which *raises* mean motion, so a
+  high-drag attitude moves the vehicle **ahead**, not behind;
+- the analytic piecewise double integral matches a 200,000-step brute-force
+  numerical one to 0.2 %;
+- and the resulting trajectory matches a B\*-scaled SGP4 propagation — the
+  rejected alternative, used here as an independent reference — to **43 m on
+  a 9 km displacement over 3 days**, i.e. under 1 %.
+
+That residual is the radial decay term the phase shift does not model. It is
+not hidden: it is 0.7 % of the along-track displacement, and every plan
+reports it as `model_validity.radial_term_neglected_km`.
+
+#### Drag authority, and why B\* is used but never converted
+
+Displacement scales with the object's nominal drag acceleration, so that
+number has to be right. It is **measured from SGP4 itself**, by finite
+differencing in B\*: propagate the object with its own B\* and with B\*
+scaled, fit `s = 1.5·a·t²` to the divergence, and divide out the ratio. The
+fit converges by a 12 h arc with under 0.5 % residual.
+
+This works because of an asymmetry worth stating plainly. B\* is *not* the
+physical ballistic coefficient — for the archived ISS TLE the textbook `rho0`
+conversion returns 3.33 m²/kg against a true value near 0.008, off by a
+factor of ~400, because B\* absorbs the error in SGP4's own crude density
+model. But the *acceleration* it produces is fitted to the object's real
+observed decay, and back-solves to 3.9e-13 kg/m³ at 416 km in December 2019 —
+squarely in the accepted range for deep solar minimum. So: scaling B\* by an
+area **ratio** is legitimate (the absorbed model error is common to both and
+cancels); converting B\* *into* a ballistic coefficient is not. The code does
+the first and never the second.
+
+The atmosphere model (`backend/app/astro/atmosphere.py`) then plays three
+roles rather than being the primary source: it supplies the *time variation*
+across the campaign window from the F10.7/Ap forecast, an *independent
+cross-check* on the B\* measurement, and — where the two disagree — a direct
+per-object input to the error bars. When B\* is unusable (zero or negative,
+which happens on bad fits and high orbits) the physical model takes over and
+the provenance says so.
+
+**Why not NRLMSISE-00.** It is ~1500 lines of coefficient tables needing
+local solar time and geodetic latitude, buying accuracy this pipeline cannot
+use — the solar-flux *forecast* driving any multi-day plan is itself good
+only to tens of percent. A layered exponential whose scale height responds to
+solar and geomagnetic activity is enough. Activity is applied in *altitude*,
+not as a density multiplier, because heating inflates the thermosphere rather
+than scaling it uniformly; that costs the same and gets the asymmetry right
+for free (at 400 km the model gives ~3× the reference density at solar
+maximum but ~1/8 at minimum, matching the observed lopsidedness that a
+symmetric exponential-in-flux correction cannot reproduce). Checked against
+the tracking-derived anchor above, it agrees to 3 %.
+
+#### When it refuses
+
+A refusal is a first-class result, and for this feature it is the *common*
+one. A plan is certified only when, in the worst case at ±2σ of the predicted
+displacement in **both** directions:
+
+1. the displacement exceeds its own error bar;
+2. the displacement exceeds the pair's combined **along-track position
+   uncertainty**;
+3. the event no longer crosses the alert gate;
+4. and Pc is not *worse* than doing nothing.
+
+Test 2 is the one that matters, and it replaces what would otherwise be an
+arbitrary "Pc must fall by N×" constant with a physical statement. Below that
+threshold the asset is only being slid around inside its own error ellipse:
+Pc is approximately `HBR² / (2·σx·σy)` in that regime and barely depends on
+where the predicted miss sits, so a schedule can raise the miss well past the
+gate while the actual risk is unchanged. An early version of this planner
+certified exactly such a plan — miss 0.95 km → 22.8 km, Pc 9.5e-7 → 7.7e-7 —
+which is what motivated the test.
+
+Test 4 catches the opposite failure. Adding the campaign's own displacement
+uncertainty *widens* the combined covariance, and in the near-deterministic
+tail a wider covariance **raises** Pc. Some plans displace the asset by
+kilometres and still make the event worse; the planner says so and declines.
+
+Note also test 1's structure: because the displacement error is
+multiplicative (`sigma = frac · displacement`), "displacement > k·sigma"
+reduces to `frac < 1/k` — a gate on how well drag is *predicted*, not on how
+big the plan is. At k = 2 that demands better than 50 % fractional accuracy.
+
+**There is a ceiling, and it is worth knowing.** Both displacement and
+uncertainty grow with lead time, so waiting does not monotonically help. As
+lead time grows the campaign's own uncertainty comes to dominate, and the
+achievable displacement-to-uncertainty ratio asymptotes to `1/frac` ≈ 2.2 —
+peaking around **3 days** and declining slowly after. For the assets here
+that ceiling sits just above what a meaningful Pc reduction needs, which is
+why certification is possible but never comfortable.
+
+#### The command and telemetry contract
+
+`backend/app/campaign/contract.py` defines the interface to the flight
+software that would execute a schedule. That software lives in a separate
+repository (Rust, `no_std`, Renode-emulated) and does not exist yet, so this
+is designed as a public API and versioned from the first byte.
+
+Fixed-size little-endian records, naturally aligned, CRC32 over the whole
+message: a 4-segment uplink is 100 bytes. `MAX_SEGMENTS` is part of the
+contract so flight software can declare `[Segment; 16]` and never allocate,
+and `header_bytes` rides on the wire so a v1 decoder meeting a longer v2
+header rejects it cleanly instead of reading fields at the wrong offsets.
+
+Four safety properties are enforced by the format rather than by convention:
+
+- **A malformed uplink cannot command something physically impossible.** The
+  vehicle's own area bounds ride in the header and every segment is checked
+  against them at decode time; areas are unsigned centimetres squared, so
+  `u16` caps the value at 6.55 m² by construction.
+- **Replay and stale plans are rejected.** `plan_id` is strictly increasing
+  per satellite.
+- **A lost link cannot strand the vehicle in a high-drag attitude.**
+  `valid_until_s` is a deadman — past it, flight software reverts to
+  `safe_area_cm2` without being told, so an uncancelled campaign expires
+  safely on its own.
+- **Cancellation is a plan, not a special case** — an ordinary uplink with
+  zero segments and the CANCEL flag, subject to the same CRC and ordering
+  checks. There is no unauthenticated "stop" path.
+
+Telemetry reports the *integral* of achieved area over time, not just the
+instantaneous value, because displacement depends on that integral and
+nothing else. The ground differences consecutive `u32` counters (correct
+across wraparound) and compares against the planned integral; past a
+tolerance the campaign is marked diverged and must be re-planned from the
+current state. Partial execution is not silently accepted — a campaign that
+achieved 60 % of its area-time achieved roughly 60 % of its displacement.
+
+#### A worked example
+
+**FLOCK 4G-15** (NORAD 62678, a real Planet Labs SuperDove at 472 × 479 km)
+approaching **STARLINK-6194** at 10.8 km/s, 52 h out. Both objects, their
+TLEs and the encounter are real; planning is pinned to
+`2026-07-27T12:00:00Z` so the numbers below reproduce exactly — this is the
+same case `test_end_to_end_plan_against_a_real_screened_event` asserts on:
+
+```
+drag authority      4.54e-07 m/s^2   (SGP4 B* finite difference, 476 km)
+                    4.99e-07 m/s^2   (density-model cross-check, 9% apart)
+schedule            4 x 13.1 h at 0.100 m^2  (2.63x nominal frontal area)
+displacement        +39.4 km along-track, 1-sigma 14.0 km
+                    vs 26.2 km combined along-track position uncertainty
+miss distance       1.23 km  ->  29.00 km      (9.23 km at -2 sigma)
+Pc                  4.06e-06 ->  1.01e-06      (3.04e-06 worst case)
+decision deadline   2026-07-27T20:42Z          (43.6 h before TCA)
+model validity      orbit lowered 0.24 km, against a 62.5 km scale height;
+                    radial term not modelled: 0.28 km
+uplink              100 bytes, DRGC v1, 4 segments + CRC32
+```
+
+Both the before and after figures are recomputed from the TLEs current at
+planning time through the same chain — never taken from the stored screening
+row, which was scored against whatever TLEs were current when the event was
+found. Comparing a stale `pc_before` against a fresh `pc_after` produces
+spectacular-looking improvements that are really just a TLE update; the plan
+reports `baseline.miss_drift_km` so the difference is visible rather than
+hidden.
+
+The decision deadline is the operationally interesting number, and because
+displacement grows as t² the window shuts abruptly rather than gradually:
+this plan certifies at 52.3 h, 47.9 h and 43.6 h of lead, and fails at
+39.2 h. Four hours of hesitation is the difference between a certified plan
+and no plan at all.
+
 ## Limitations
 
 - **No public covariance exists** for TLEs. The Pc values here use modeled
@@ -228,6 +482,79 @@ New scenarios are one `Scenario` entry in `backend/app/services/replay.py`.
 - **GitHub Actions cache is best-effort.** Deep TLE history can be evicted;
   a free Space-Track account restores 90+ days on demand.
 
+Specific to differential-drag avoidance planning:
+
+- **The flight software exists, but nothing has ever flown it.** `fsw/` is a
+  `no_std` Rust implementation for an STM32F4-class MCU that decodes the
+  contract in `campaign/contract.py`, and the two decoders are checked against
+  shared golden vectors — including agreeing on which messages to *reject*, and
+  why. Its attitude determination and control meet their targets both natively
+  and running on the emulated MCU under Renode, driven by a host physics model
+  over a virtual UART, and it flies a real three-day plan from this repository
+  end to end at 99.7 % of the planned area-time — `on_plan` by
+  `evaluate_divergence`'s own arithmetic. But it runs only in emulation against
+  a modelled atmosphere and modelled sensors, and no hardware has ever run it.
+  **Every campaign here remains a counterfactual**, tagged `campaign_plan` and
+  styled as such throughout the UI. See [`fsw/README.md`](fsw/README.md) for
+  what is and is not verified.
+- **The atmosphere docstring overstates its own agreement.**
+  `astro/atmosphere.py` says the model "returns 4.1e-13" at its 416 km ISS
+  calibration anchor; it returns 4.80e-13, so it is 23 % high against the
+  tracking-derived 3.9e-13 rather than 5 % high. That is still inside the
+  25–35 % this module already charges itself via `density_uncertainty_factor`,
+  and the calibration argument survives — only the number in the prose is
+  stale. The Rust port in `fsw-sim` reproduces the *code* to better than
+  1e-12 relative across an 80-point grid.
+- **The vehicle properties are assumed, not measured.** The orbits, TLE
+  history and screened encounters are real catalogue data; the mass, frontal
+  area range and drag coefficient in `vehicles.json` are order-of-magnitude
+  estimates for the vehicle class. They are chosen to be consistent with the
+  ballistic coefficient implied by each object's own fitted B\*, and
+  deliberately not fitted more tightly than that — B\* moves by tens of
+  percent between consecutive TLEs, so a closer match would be chasing fit
+  noise. No operator publishes these numbers.
+- **The density model is approximate and the solar forecast more so.** The
+  layered exponential is good to perhaps 25 % in the well-tabulated
+  300–600 km band, and a plan days out runs on *predicted* F10.7, which
+  cannot anticipate a geomagnetic storm at all — an Ap spike can double
+  thermospheric density for a day or two. Both terms are in the reported
+  error budget, and both feed the certification margin.
+- **Drag authority collapses near solar minimum.** The same attitude change
+  at 500 km buys roughly an eighth of the displacement at F10.7 = 70 that it
+  does at 140. A feature that certifies plans comfortably in 2026 would
+  refuse nearly everything in 2019.
+- **B\* modulation approximates a process SGP4 was never designed to
+  represent.** SGP4's drag term is a fitted parameter in a simplified
+  density model, not a physical ballistic coefficient responding to
+  attitude. Using it as the *measurement* of drag authority is defensible
+  because it is calibrated to observed decay; treating the result as a
+  high-fidelity maneuver prediction is not.
+- **The linearised model has a stated domain.** Nominal drag acceleration is
+  treated as constant, which stops being true once a campaign has changed
+  the orbit by an appreciable fraction of a density scale height. The
+  planner charges an uncertainty term proportional to that fraction and
+  refuses outright past one scale height.
+- **The axis this feature controls is the axis the uncertainty model
+  predicts worst.** Differential drag moves an asset along-track, and
+  along-track is where the trained model has documented 2σ undercoverage:
+  holdout coverage 0.772 against a 0.954 target, the worst of the three
+  components, because drag error is heavy-tailed. The two are the same
+  physics — along-track error grows as t² for the same reason displacement
+  does — and the model's fitted growth exponent (2.281 on `log1p(age)`) is
+  *steeper* than the t² the campaign delivers. So the uncertainty a campaign
+  must beat grows at least as fast as its own authority, which is precisely
+  why the achievable displacement-to-uncertainty ratio has a ceiling instead
+  of improving with lead time. This is a real limitation of the feature, not
+  a tuning problem.
+- **Lead time is capped by the screening horizon.** `horizon_days` defaults
+  to 2.0, and displacement grows as t², so the shipped default finds events
+  too late for most campaigns to certify. Planning is materially more useful
+  at `OCW_HORIZON_DAYS=5`, at the cost of a longer screening pass.
+- **The planner assumes the secondary does not maneuver**, and models only
+  the asset. A maneuvering secondary invalidates the plan exactly as it
+  invalidates the screening; the frozen maneuver detector flags this
+  separately but the planner does not consume it yet.
+
 ## Running it
 
 ### Backend
@@ -236,8 +563,17 @@ New scenarios are one `Scenario` entry in `backend/app/services/replay.py`.
 cd backend
 python -m venv .venv && .venv/Scripts/activate   # or source .venv/bin/activate
 pip install -r requirements.txt
-python -m app.pipeline all        # seed + ingest + screen + detect + brief (~2-4 min)
+python -m app.pipeline all        # seed + ingest + screen + detect + brief + plan
 uvicorn app.main:app --port 8010
+```
+
+`all` runs seed → ingest → (satcat) → spaceweather → screen → anomalies →
+briefings → campaigns, and takes ~2–4 min at the default 2-day screening
+horizon. Differential-drag campaigns need days of lead time, so if you want
+the **Avoidance** view to have something to certify, screen further ahead:
+
+```bash
+OCW_HORIZON_DAYS=5 python -m app.pipeline all    # ~6-8 min
 ```
 
 ### Frontend
@@ -251,7 +587,8 @@ npm run dev                        # http://localhost:5173, proxies to :8010
 ### Tests
 
 ```bash
-cd backend && python -m pytest tests -q    # astro, Pc math, ML, briefing gate, replay
+cd backend && python -m pytest tests -q    # astro, Pc math, ML, briefing gate,
+                                           # replay, drag campaigns + contract
 ```
 
 ### Training (offline)
@@ -328,23 +665,34 @@ Everything is `OCW_`-prefixed env vars (see `backend/.env.example`):
 screening horizon/step/thresholds, alert gates, LLM model and daily cap,
 CelesTrak group list, Space-Track credentials and base URL (test by
 default; production needs both `OCW_SPACETRACK_BASE_URL` and
-`OCW_SPACETRACK_ALLOW_PRODUCTION=true` — see above).
+`OCW_SPACETRACK_ALLOW_PRODUCTION=true` — see above), and the drag-campaign
+knobs (`OCW_CAMPAIGN_*`: segment count and minimum length, drag levels
+searched, certification margin, execution error).
+
+Vehicle properties are deliberately *not* env vars — they are data, in
+`backend/vehicles.json`. An asset becomes steerable by acquiring an entry
+there; assets without one are reported as not-steerable with a reason rather
+than silently skipped.
 
 ## Repo layout
 
 ```
 backend/
-  app/astro/       TLE parsing, SGP4 batches, frames, ground tracks, Pc (Chan)
+  app/astro/       TLE parsing, SGP4 batches, frames, ground tracks, Pc (Chan),
+                   atmosphere model, drag authority + campaign trajectories
   app/services/    CelesTrak/SATCAT ingest, Space-Track client, screening,
-                   anomaly scan, historical replay
+                   anomaly scan, historical replay, space weather
   app/ml/          frozen-artifact loading + numpy-only inference (+ shared features)
   app/briefing/    threshold gate, context assembly, LLM call, template fallback
+  app/campaign/    drag-schedule planner, vehicle properties, flight contract
   app/api/         REST routes + WebSocket status bridge
   ml_artifacts/    committed model artifacts (priors ship; trained replace them)
+  vehicles.json    vehicle properties: which assets are steerable, and by how much
   tests/           pytest suite
 training/          offline scripts: collect, build dataset, train, export
 data/replay/       committed archival TLE snapshots for replay scenarios
 frontend/          React + Vite: dashboard, 3D orbit view, encounter geometry,
-                   uncertainty-model explorer, briefings, historical replay
+                   uncertainty-model explorer, briefings, historical replay,
+                   drag-avoidance planning
 .github/workflows/ scheduled pipeline, manual training, CI
 ```

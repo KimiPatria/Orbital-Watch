@@ -738,6 +738,83 @@ button.replay-scenario {
 /* the scope note reads as an annotated footnote, not another data panel */
 .replay-note { border-style: dashed; }
 
+/* ---- differential-drag campaigns: the planning surface ----
+   Replay is styled as an amber archive so it can't read as live monitoring.
+   Campaigns need the same separation for a different reason: they are
+   *counterfactual*. Nothing here has happened, and no flight software exists
+   to make it happen. So the accent is magenta (--series-3) and the rule is
+   simple and applied everywhere: planned quantities are DASHED. */
+.topbar nav a.nav-campaign,
+.topbar nav a.nav-campaign.active { color: var(--series-3); }
+.topbar nav a.nav-campaign::after { background: var(--series-3); }
+
+.campaign-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 9px; border-radius: 999px;
+  border: 1px dashed var(--series-3); color: var(--series-3);
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.3px;
+  font-family: var(--mono);
+}
+.campaign-chip.dim {
+  border-color: var(--border); color: var(--text-muted);
+  font-weight: 400; letter-spacing: 0;
+}
+.campaign-chip.ok { border-color: var(--status-good); color: var(--status-good); }
+.campaign-chip.no { border-color: var(--status-serious); color: var(--status-serious); }
+.campaign-chip.beacon { animation: campaign-pulse 3.2s ease-in-out infinite; }
+@keyframes campaign-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.campaign-banner { border-left: 3px dashed var(--series-3); }
+.campaign-banner h1 { margin: 12px 0 4px; font-size: 20px; }
+.campaign-banner-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.campaign-banner-head .spacer { flex: 1; }
+
+.campaign-progress {
+  margin-top: 10px; font-size: 12.5px; color: var(--series-3);
+}
+
+button.campaign-pick {
+  text-align: left; cursor: pointer; border-style: dashed;
+}
+.campaign-pick .campaign-pick-title { font-weight: 650; font-size: 14px; }
+.campaign-pick.selected {
+  border-color: var(--series-3);
+  box-shadow: 0 0 0 1px var(--series-3) inset;
+}
+
+.campaign-verdict { border-left: 3px solid var(--status-serious); }
+.campaign-verdict.ok { border-left-color: var(--status-good); }
+
+/* the assumption note is a warning about the data, not a data panel */
+.campaign-assumption {
+  margin-top: 10px; padding: 8px 10px; line-height: 1.5;
+  border: 1px dashed var(--border); border-radius: 6px;
+  color: var(--text-muted);
+}
+
+.campaign-hex {
+  margin-top: 10px; padding: 8px 10px;
+  background: var(--surface-2); border: 1px dashed var(--border);
+  border-radius: 6px; font-size: 11px; line-height: 1.6;
+  word-break: break-all; color: var(--text-secondary);
+  max-height: 120px; overflow-y: auto;
+}
+
+/* every card in the scope is dashed — the visual invariant for "planned" */
+.campaign-scope .card { border-style: dashed; }
+.campaign-scope .stat-tile::before { background: var(--series-3); }
+.campaign-scope table.data tbody tr:hover td:first-child {
+  box-shadow: inset 2px 0 0 var(--series-3);
+}
+.campaign-scope button.run-btn:hover:not(:disabled) {
+  border-color: var(--series-3);
+  box-shadow: 0 0 12px rgba(213, 81, 129, 0.3);
+}
+.campaign-note { border-style: dashed; }
+
 /* ---- reduced motion: collapse everything ---- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -746,4 +823,160 @@ button.replay-scenario {
     transition-duration: 0.01ms !important;
   }
   body::before, body::after, #root::before { animation: none; }
+}
+
+/* ---- flight software: the executed surface ----
+   The campaign scope is dashed because a plan has not happened. These runs
+   *did* happen, so nothing here is dashed except a commanded quantity plotted
+   against an achieved one — same rule, applied to the same distinction one
+   level down. The accent is the live blue rather than the planning magenta,
+   with a standing caveat in the banner because "happened" here means happened
+   in an emulator. */
+.topbar nav a.nav-fsw,
+.topbar nav a.nav-fsw.active { color: var(--series-1); }
+
+.fsw-scope { display: flex; flex-direction: column; gap: 14px; }
+
+.fsw-banner { border-left: 3px solid var(--series-1); }
+.fsw-banner h1 { margin: 10px 0 6px; font-size: 20px; }
+.fsw-banner-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fsw-banner-head .spacer { flex: 1; }
+.fsw-note {
+  margin: 0; max-width: 92ch; font-size: 13px; line-height: 1.65;
+  color: var(--text-secondary);
+}
+.fsw-chip {
+  font-size: 11px; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--series-1); color: var(--series-1);
+  font-family: var(--mono); letter-spacing: 0.3px;
+}
+.fsw-chip.dim { border-color: var(--border); color: var(--text-muted); }
+.fsw-caveat {
+  font-size: 11.5px; color: var(--status-warning);
+  border: 1px solid rgba(250, 178, 25, 0.4); border-radius: 6px;
+  padding: 3px 9px;
+}
+
+/* film picker */
+.fsw-films { display: flex; gap: 8px; flex-wrap: wrap; }
+button.fsw-pick {
+  display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
+  background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 12px; cursor: pointer; color: inherit;
+  font-family: inherit; text-align: left; transition: border-color 0.16s ease;
+}
+button.fsw-pick:hover { border-color: var(--text-muted); }
+.fsw-pick-title { font-weight: 600; font-size: 13px; }
+.fsw-pick-name { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+.fsw-pick.selected {
+  border-color: var(--series-1);
+  box-shadow: inset 0 0 0 1px rgba(57, 135, 229, 0.35);
+}
+
+/* stage */
+.fsw-stage-row {
+  display: grid; grid-template-columns: 1fr 260px; gap: 14px; align-items: stretch;
+}
+@media (max-width: 1080px) { .fsw-stage-row { grid-template-columns: 1fr; } }
+
+.fsw-stage { position: relative; padding: 0; overflow: hidden; min-height: 420px; }
+.fsw-stage canvas { display: block; border-radius: 10px; }
+.fsw-stage > div:first-of-type { height: 420px; }
+
+.fsw-stage-legend {
+  position: absolute; left: 12px; bottom: 12px;
+  display: flex; flex-wrap: wrap; gap: 10px;
+  font-size: 11px; color: var(--text-secondary);
+  background: rgba(13, 13, 13, 0.72); border-radius: 6px; padding: 6px 9px;
+  pointer-events: none;
+}
+.fsw-stage-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.fsw-stage-legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+.fsw-stage-controls {
+  position: absolute; right: 12px; top: 12px; display: flex; gap: 6px;
+}
+.fsw-stage-controls button,
+.fsw-rates button {
+  background: rgba(13, 13, 13, 0.72); border: 1px solid var(--border);
+  color: var(--text-muted); border-radius: 6px; padding: 4px 9px;
+  font-size: 11px; cursor: pointer; font-family: var(--mono);
+}
+.fsw-stage-controls button.on,
+.fsw-rates button.on { border-color: var(--series-1); color: var(--series-1); }
+
+/* readouts */
+.fsw-readouts {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.fsw-readout {
+  background: var(--surface-1); border: 1px solid var(--border);
+  border-left: 2px solid var(--baseline);
+  border-radius: 8px; padding: 7px 11px;
+}
+.fsw-readout .label {
+  font-size: 11px; color: var(--text-muted); text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.fsw-readout .value {
+  font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.fsw-readout .hint { font-size: 11px; color: var(--text-muted); }
+.fsw-readout.good { border-left-color: var(--status-good); }
+.fsw-readout.warn { border-left-color: var(--status-warning); }
+.fsw-readout.bad { border-left-color: var(--status-critical); }
+.fsw-readout.warn .value { color: var(--status-warning); }
+.fsw-readout.bad .value { color: var(--status-critical); }
+
+/* transport */
+.fsw-transport { display: flex; align-items: center; gap: 14px; }
+button.fsw-play {
+  width: 36px; height: 36px; border-radius: 50%; flex: none;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text-primary); cursor: pointer; font-size: 12px;
+}
+button.fsw-play:hover { border-color: var(--series-1); }
+.fsw-scrub { flex: 1; accent-color: var(--series-1); cursor: col-resize; }
+.fsw-clock {
+  font-family: var(--mono); font-size: 12px; color: var(--text-muted);
+  display: flex; gap: 5px; white-space: nowrap;
+}
+.fsw-clock b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.fsw-rates { display: flex; align-items: center; gap: 5px; }
+.fsw-realtime {
+  font-size: 11px; color: var(--text-muted); font-family: var(--mono);
+  margin-left: 4px; white-space: nowrap;
+}
+
+/* charts */
+.fsw-charts { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.fsw-chart-card h3 {
+  margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px;
+  color: var(--text-secondary); text-transform: uppercase;
+}
+.fsw-chart-card .hint {
+  margin: 6px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--text-muted);
+  max-width: 100ch;
+}
+.film-chart svg { overflow: visible; }
+.film-chart-legend {
+  display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+  font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;
+}
+.film-chart-legend .unit { color: var(--text-muted); font-family: var(--mono); }
+.film-chart-legend .item { display: inline-flex; align-items: center; gap: 5px; }
+.film-chart-legend i { width: 9px; height: 3px; border-radius: 1px; display: inline-block; }
+.film-chart-legend b { font-variant-numeric: tabular-nums; }
+
+/* verdict */
+.fsw-verdict-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px;
+}
+.fsw-verdict .hint { font-size: 12px; color: var(--text-muted); margin: -4px 0 10px; }
+
+.fsw-empty { text-align: center; padding: 40px 20px; }
+.fsw-empty .hint { color: var(--text-muted); font-size: 12.5px; }
+.fsw-empty code {
+  font-family: var(--mono); background: var(--surface-2);
+  padding: 1px 5px; border-radius: 4px;
 }

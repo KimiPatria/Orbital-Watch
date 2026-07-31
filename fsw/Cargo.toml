@@ -1,0 +1,50 @@
+[workspace]
+resolver = "2"
+members = [
+    "fsw-core",
+    "fsw-proto",
+    "fsw-sim",
+    "fsw-app",
+    "xtask",
+]
+
+# fsw-app is a Cortex-M binary and cannot be built for the host, so when it is
+# added it is a member (shared lockfile, shared target dir) but NOT a default
+# member. Build it explicitly:
+#   cargo build -p fsw-app --target thumbv7em-none-eabihf
+default-members = [
+    "fsw-core",
+    "fsw-proto",
+    "fsw-sim",
+    "xtask",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+
+[workspace.dependencies]
+# no_std numerics. `libm` supplies the transcendentals that would otherwise
+# come from std, which is what lets fsw-core be generic over f32/f64 and
+# still build for thumbv7em-none-eabihf.
+num-traits = { version = "0.2", default-features = false, features = ["libm"] }
+libm = "0.2"
+
+fsw-core = { path = "fsw-core" }
+fsw-proto = { path = "fsw-proto" }
+
+# Flight code is built with overflow checks on even in release: a silent wrap
+# in the control path is worse than a reset into safe mode.
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+debug = 2           # keep symbols; Renode reads them and they cost no flash
+overflow-checks = true
+
+# Tier 1 runs multi-day campaigns natively, so the host sim needs real
+# optimisation, but assertions stay on because that is the point of tier 1.
+[profile.test]
+opt-level = 2

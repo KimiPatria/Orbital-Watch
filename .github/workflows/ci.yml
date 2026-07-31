@@ -34,3 +34,91 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
+
+  # Flight software (fsw/). Tier 0 only -- the Renode tiers are not run here;
+  # see fsw/docs/gate-a.md for what they would cost.
+  fsw-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv7em-none-eabihf
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fsw
+      # fsw-core compiling for BOTH the host and the MCU is load-bearing, not
+      # stylistic: it is what lets a 72-hour campaign run natively in seconds
+      # during development and on the emulated part for acceptance, with any
+      # divergence being a finding rather than an ambiguity. If a hardware type
+      # leaks into fsw-core that property disappears silently, so it is checked
+      # on every push.
+      - name: fsw-core and fsw-proto build for both targets
+        run: cargo xtask dual-target
+        working-directory: fsw
+      - name: Tier 0 - unit and property tests
+        run: cargo xtask t0
+        working-directory: fsw
+      # Tier 1 runs the closed loop over orbits and asserts the phase 1
+      # acceptance criteria: detumble, pointing accuracy, estimator
+      # convergence. Seconds in release, so it belongs on every push.
+      - name: Tier 1 - closed-loop scenarios and phase 1 acceptance
+        run: cargo xtask t1
+        working-directory: fsw
+      - name: Firmware links for the real target
+        run: cargo build -p fsw-app --release --target thumbv7em-none-eabihf
+        working-directory: fsw
+      - run: cargo fmt --all --check
+        working-directory: fsw
+      - run: cargo clippy --all-targets -- -D warnings
+        working-directory: fsw
+
+  # Tier 2: the flight software running on the emulated MCU, driven by the host
+  # physics over a virtual UART. Short windows around the transients where
+  # emulated and native behaviour would diverge first.
+  #
+  # Tier 3 (full multi-day campaigns) is deliberately NOT here: Gate A puts a
+  # 72-hour campaign at several wall-hours, which needs the sharding that is a
+  # phase 4 deliverable.
+  fsw-renode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv7em-none-eabihf
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fsw
+      - name: Install Renode
+        run: |
+          wget -q https://github.com/renode/renode/releases/download/v1.16.0/renode_1.16.0_amd64.deb
+          sudo apt-get update
+          sudo apt-get install -y ./renode_1.16.0_amd64.deb
+          renode --version
+      - name: Tier 2 - short Renode windows
+        run: cargo xtask t2 --duration 120
+        working-directory: fsw
+
+  # The golden wire vectors are decoded independently by the Python ground
+  # segment and the Rust flight software. Neither is generated from the other,
+  # so this job is what proves the two hand-written implementations agree --
+  # including agreeing on which messages to REJECT, and why.
+  contract-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fsw
+      - name: Vectors are reproducible and decode on the ground side
+        run: python -m pytest tests/test_vectors.py -q
+        working-directory: backend
+      - name: The same bytes decode on the flight side
+        run: cargo test -p fsw-proto
+        working-directory: fsw

@@ -1,0 +1,43 @@
+// STM32F407VG as this project needs it.
+//
+// Two deliberate changes to Renode's stock STM32F4 description. Both are
+// load-bearing; without them the emulated part is not the part this project
+// is about.
+
+using "platforms/cpus/stm32f4.repl"
+
+// 1. THE FPU.
+//
+// Renode's stock platform declares "cortex-m4" -- an M4 with NO floating
+// point unit. This project targets the M4F specifically: the whole premise is
+// that a single-precision FPU forces the estimator into f32, and that whether
+// the resulting error sits above or below the TLE uncertainty floor is an
+// open empirical question (Gate B).
+//
+// Running Gate B against a CPU model without an FPU would measure nothing at
+// all. Verified against this Renode build: "cortex-m4f" loads, and a bogus
+// value is rejected, so the field is validated rather than ignored.
+cpu:
+    cpuType: "cortex-m4f"
+
+// 2. SYSTICK FREQUENCY.
+//
+// The stock file says 72 MHz, which is an STM32F1-era number. The F407 runs
+// at 168 MHz, and the firmware tells RTIC's monotonic exactly that.
+//
+// If these two disagree, nothing fails visibly: the control loop simply runs
+// at the wrong rate in virtual time, and every timing measurement -- Gate A
+// included -- is silently scaled by the ratio. This value and SYSCLK_HZ in
+// the firmware must move together.
+nvic:
+    systickFrequency: 168000000
+
+// 3. THE CYCLE COUNTER.
+//
+// Renode's stock STM32F4 description has no DWT, so `DWT_CYCCNT` reads back a
+// constant. That would not fail visibly -- it would report a control loop
+// costing zero cycles, which is the most flattering possible deadline margin
+// and an entirely fictional one. The firmware checks that the counter actually
+// counts and refuses to run if it does not, but it is cheaper to give it one.
+dwt: Miscellaneous.DWT @ sysbus 0xE0001000
+    frequency: 168000000

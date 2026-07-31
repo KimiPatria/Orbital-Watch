@@ -1,0 +1,40 @@
+: GATE A -- measure emulated seconds per wall second.
+:
+: Parameters, all overridable with -e on the command line:
+:   $bin     path to the firmware ELF
+:   $runfor  virtual seconds to simulate
+:   $mips    CPU speed model, millions of instructions per second
+:
+: Reports the completed-cycle counter so the harness can confirm the firmware
+: actually ran, and derive per-cycle cost.
+
+$bin?=@fsw/target/thumbv7em-none-eabihf/release/gate-a-busy
+$runfor?="10"
+
+: STM32F407 at 168 MHz. Renode's PerformanceInMips is instructions per second,
+: so this assumes IPC ~ 1, which is a fair proxy for Cortex-M4 on straight-line
+: FPU code and is stated as an assumption in the Gate A write-up rather than
+: buried here.
+$mips?=168
+
+mach create "fsw"
+machine LoadPlatformDescription $ORIGIN/../platforms/fsw_stm32f407.repl
+
+sysbus LoadELF $bin
+cpu PerformanceInMips $mips
+
+: Quiet: log lines are host I/O inside the measured region.
+logLevel 3
+
+echo "GATE_A_BEGIN"
+emulation RunFor $runfor
+echo "GATE_A_END"
+
+echo "GATE_A_CYCLES:"
+sysbus ReadDoubleWord `sysbus GetSymbolAddress "GATE_A_CYCLES"`
+echo "GATE_A_CHECKSUM:"
+sysbus ReadDoubleWord `sysbus GetSymbolAddress "GATE_A_CHECKSUM"`
+echo "GATE_A_VIRTUAL_ELAPSED:"
+machine ElapsedVirtualTime
+
+quit

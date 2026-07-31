@@ -1,0 +1,26 @@
+[alias]
+# The test-tier runner. `cargo xtask help` lists the tiers.
+xtask = "run --quiet --package xtask --"
+
+# Deliberately NO [build] target = ... here.
+#
+# fsw-core must build for the host AND for the MCU, and pinning a default
+# target in the workspace config makes the host build the awkward one. Both
+# are first-class:
+#
+#   cargo test                                          # host
+#   cargo build -p fsw-core --target thumbv7em-none-eabihf
+#
+# The flags below only apply when the embedded target is actually selected,
+# so they cannot leak into host builds.
+
+[target.thumbv7em-none-eabihf]
+runner = "echo 'no probe: run under Renode via `cargo xtask`'"
+rustflags = [
+    "-C", "link-arg=-Tlink.x",        # cortex-m-rt linker script
+    # Cortex-M4F: hard-float ABI with the single-precision FPU, which the
+    # target triple already implies. This is the constraint the whole project
+    # is built around -- f64 here is software-emulated at ~50-100x, which is
+    # what Gate B measures.
+    "-C", "target-cpu=cortex-m4",
+]

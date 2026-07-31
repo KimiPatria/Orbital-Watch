@@ -14,12 +14,15 @@ from .. import pipeline
 from ..astro.propagate import ground_track, propagate_one, time_grid
 from ..astro.frames import gmst_rad
 from ..astro.tle import parse_tle
+from ..campaign import contract, planner
+from ..campaign import vehicles as campaign_vehicles
 from ..core.config import settings
 from ..core.db import get_conn, tx
 from ..briefing.generator import generate_briefing
 from ..ml.anomaly import ManeuverDetector
 from ..ml.uncertainty import UncertaintyModel
 from ..services import replay as replay_svc
+from ..services import spaceweather
 
 router = APIRouter(prefix="/api")
 
@@ -64,6 +67,15 @@ def status() -> dict:
             "pc_alert": settings.pc_alert_threshold,
             "miss_alert_km": settings.miss_alert_km,
             "horizon_days": settings.horizon_days,
+        },
+        "campaigns": {
+            "steerable_assets": campaign_vehicles.steerable_ids(),
+            "planning": planner.is_running(),
+            "certified": conn.execute(
+                "SELECT COUNT(*) c FROM campaigns WHERE status='certified'"
+            ).fetchone()["c"],
+            "margin_sigma": settings.campaign_margin_sigma,
+            "space_weather": spaceweather.coverage(conn),
         },
     }
 
@@ -576,6 +588,170 @@ def replay_detail(scenario_id: str) -> dict:
         "final": final,
         "first_flagged": first_flagged,
         "anomaly_scan": replay_svc.anomaly_summary(conn, sc) if rows else [],
+    }
+
+
+# ------------------------------------------- differential-drag campaigns ---
+# Planned counterfactual trajectories, tagged data_source="campaign_plan"
+# everywhere so they can never be confused with measured screening output.
+# The plan is what the asset *would* do, not what it has done.
+
+@router.get("/vehicles")
+def vehicles_list() -> dict:
+    """Vehicle properties, and which watchlist assets are therefore
+    steerable. Assets without properties are listed with the reason, not
+    silently omitted."""
+    conn = get_conn()
+    props = campaign_vehicles.load_vehicles()
+    out = []
+    for row in conn.execute("SELECT norad_id, label FROM watchlist ORDER BY norad_id"):
+        v = props.get(row["norad_id"])
+        out.append({
+            "norad_id": row["norad_id"],
+            "label": row["label"],
+            "steerable": v is not None,
+            "vehicle": v.to_dict() if v else None,
+            "reason": None if v else campaign_vehicles.reason_not_steerable(row["norad_id"]),
+        })
+    return {"assets": out, "data_source": planner.DATA_SOURCE}
+
+
+@router.get("/spaceweather")
+def space_weather(days_back: int = Query(default=45, le=400),
+                  days_ahead: int = Query(default=45, le=400)) -> dict:
+    """Daily F10.7 / Ap around now, with the observed-vs-forecast tag that
+    drives the campaign planner's uncertainty budget."""
+    conn = get_conn()
+    lo = (_now() - timedelta(days=days_back)).date().isoformat()
+    hi = (_now() + timedelta(days=days_ahead)).date().isoformat()
+    rows = conn.execute(
+        "SELECT * FROM space_weather WHERE day BETWEEN ? AND ? ORDER BY day", (lo, hi)
+    ).fetchall()
+    return {
+        "coverage": spaceweather.coverage(conn),
+        "points": [
+            {"day": r["day"], "f107": r["f107_obs"], "f107_81": r["f107_c81"],
+             "ap": r["ap_avg"], "data_type": r["data_type"],
+             "observed": r["data_type"] in spaceweather.OBSERVED_TYPES}
+            for r in rows
+        ],
+    }
+
+
+def _campaign_row(row) -> dict:
+    d = dict(row)
+    for key in ("schedule", "detail"):
+        d[key] = json.loads(d[key]) if d[key] else None
+    return d
+
+
+@router.get("/campaigns")
+def campaigns(limit: int = Query(default=50, le=500)) -> list[dict]:
+    conn = get_conn()
+    rows = conn.execute(
+        """SELECT ca.id, ca.conjunction_id, ca.asset_norad, ca.plan_id, ca.status,
+                  ca.reason, ca.planned_at, ca.decision_by, ca.lead_hours,
+                  ca.displacement_km, ca.displacement_sigma_km, ca.pc_before,
+                  ca.pc_after, ca.miss_before_km, ca.miss_after_km, ca.data_source,
+                  cj.tca, cj.object_norad, cj.rel_speed_kms,
+                  a.name AS asset_name, o.name AS object_name
+           FROM campaigns ca
+           JOIN conjunctions cj ON cj.id = ca.conjunction_id
+           LEFT JOIN objects a ON a.norad_id = ca.asset_norad
+           LEFT JOIN objects o ON o.norad_id = cj.object_norad
+           ORDER BY ca.id DESC LIMIT ?""",
+        (limit,),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+@router.get("/conjunctions/{conj_id}/campaign")
+def campaign_for_conjunction(conj_id: int) -> dict:
+    """Latest campaign plan for one event, or a null plan with the reason
+    why none exists. Never a 404 for a real conjunction: "not steerable" and
+    "no plan yet" are answers, not errors."""
+    conn = get_conn()
+    ev = conn.execute("SELECT id, asset_norad FROM conjunctions WHERE id=?",
+                      (conj_id,)).fetchone()
+    if ev is None:
+        raise HTTPException(404, "conjunction not found")
+    row = conn.execute(
+        "SELECT * FROM campaigns WHERE conjunction_id=? ORDER BY plan_id DESC LIMIT 1",
+        (conj_id,),
+    ).fetchone()
+    vehicle = campaign_vehicles.for_asset(ev["asset_norad"])
+    return {
+        "conjunction_id": conj_id,
+        "data_source": planner.DATA_SOURCE,
+        "steerable": vehicle is not None,
+        "vehicle": vehicle.to_dict() if vehicle else None,
+        "reason_not_steerable": (
+            None if vehicle else campaign_vehicles.reason_not_steerable(ev["asset_norad"])
+        ),
+        "planning": planner.is_running(),
+        "campaign": _campaign_row(row) if row else None,
+    }
+
+
+@router.post("/conjunctions/{conj_id}/campaign/plan")
+def campaign_plan(conj_id: int) -> dict:
+    conn = get_conn()
+    if conn.execute("SELECT 1 FROM conjunctions WHERE id=?", (conj_id,)).fetchone() is None:
+        raise HTTPException(404, "conjunction not found")
+    if planner.is_running():
+        raise HTTPException(409, "a campaign plan is already running")
+    thread = threading.Thread(
+        target=planner.run_campaign_published, args=(conj_id,), daemon=True
+    )
+    thread.start()
+    return {"started": True, "conjunction_id": conj_id}
+
+
+@router.get("/campaigns/{campaign_id}/uplink")
+def campaign_uplink(campaign_id: int) -> dict:
+    """The wire-format command a flight system would receive, as hex plus a
+    decoded view. Regenerated from the stored plan and verified by decoding
+    it back, so what is shown is provably what the bytes say."""
+    conn = get_conn()
+    row = conn.execute("SELECT * FROM campaigns WHERE id=?", (campaign_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "campaign not found")
+    if row["status"] != "certified" or not row["schedule"]:
+        raise HTTPException(
+            409, f"campaign is '{row['status']}' — only a certified plan has an uplink"
+        )
+    plan = planner.build_uplink(_campaign_row(row), row["plan_id"])
+    raw = plan.encode()
+    decoded = contract.decode_uplink(raw)
+    return {
+        "campaign_id": campaign_id,
+        "format": {
+            "magic": contract.UPLINK_MAGIC.decode(),
+            "version": contract.FORMAT_VERSION,
+            "bytes": len(raw),
+            "header_bytes": contract.UPLINK_HEADER_BYTES,
+            "segment_bytes": contract.UPLINK_SEGMENT_BYTES,
+            "max_segments": contract.MAX_SEGMENTS,
+        },
+        "hex": raw.hex(),
+        "decoded": {
+            "satellite_id": decoded.satellite_id,
+            "plan_id": decoded.plan_id,
+            "supersedes": decoded.supersedes,
+            "epoch": decoded.epoch.isoformat(),
+            "valid_from_s": decoded.valid_from_s,
+            "valid_until_s": decoded.valid_until_s,
+            "area_min_m2": decoded.area_min_m2,
+            "area_max_m2": decoded.area_max_m2,
+            "safe_area_m2": decoded.safe_area_m2,
+            "planned_area_time_m2_s": decoded.planned_area_time_m2_s,
+            "segments": [
+                {"start_s": s.start_s, "duration_s": s.duration_s,
+                 "area_m2": s.area_m2, "mode": s.mode}
+                for s in decoded.segments
+            ],
+        },
+        "data_source": planner.DATA_SOURCE,
     }
 
 

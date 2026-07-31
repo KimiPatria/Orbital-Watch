@@ -1,0 +1,36 @@
+: Hardware-in-the-loop: the flight software driven by the host simulator.
+:
+: Renode exposes the emulated USART2 as a TCP server; `hil-sim` connects to it
+: as a client and answers the firmware's queries. Neither side can run ahead of
+: the other, so determinism falls out of message ordering.
+:
+: Parameters, overridable with -e before including this file:
+:   $bin      firmware ELF
+:   $repl     platform description
+:   $port     TCP port for the socket terminal
+:   $mips     CPU speed model
+:   $quantum  emulator global quantum
+
+$port?=3333
+$mips?=168
+$quantum?="0.010"
+
+mach create "fsw"
+machine LoadPlatformDescription $repl
+sysbus LoadELF $bin
+
+cpu PerformanceInMips $mips
+
+: Both of these are Gate A findings and both are load-bearing. Without
+: AdvanceImmediately a halted CPU still advances at 1.0x real time; without a
+: 10 ms quantum the per-quantum synchronisation cost dominates everything else.
+: Together they are worth about 16x. See docs/gate-a.md.
+emulation SetGlobalAdvanceImmediately true
+emulation SetGlobalQuantum $quantum
+
+: The virtual UART, as a TCP server. The firmware blocks on reads from it.
+emulation CreateServerSocketTerminal $port "hil" false
+connector Connect sysbus.usart2 hil
+
+logLevel 3
+start

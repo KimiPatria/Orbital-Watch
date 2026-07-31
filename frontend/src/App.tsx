@@ -7,6 +7,7 @@ import { ConjunctionDetailView } from "./views/ConjunctionDetail";
 import { ModelExplorer } from "./views/ModelExplorer";
 import { BriefingsView } from "./views/Briefings";
 import { ReplayView } from "./views/Replay";
+import { CampaignView } from "./views/Campaign";
 import { BrandSplash } from "./components/BrandSplash";
 import { Loader } from "./components/Loader";
 
@@ -14,6 +15,12 @@ import { Loader } from "./components/Loader";
  * the orbit stage's loading cover masks the chunk fetch when first opened. */
 const OrbitView = lazy(() =>
   import("./views/OrbitView").then((m) => ({ default: m.OrbitView })),
+);
+
+/* Also code-split: the flight-software view pulls three.js and a multi-megabyte
+ * telemetry film, neither of which belongs in the boot bundle. */
+const FlightSoftwareView = lazy(() =>
+  import("./views/FlightSoftware").then((m) => ({ default: m.FlightSoftwareView })),
 );
 
 export function App() {
@@ -43,6 +50,8 @@ export function App() {
           <NavLink to="/orbits">3D Orbits</NavLink>
           <NavLink to="/model">Uncertainty Model</NavLink>
           <NavLink to="/briefings">Briefings</NavLink>
+          <NavLink to="/campaign" className="nav-campaign">Avoidance</NavLink>
+          <NavLink to="/flight" className="nav-fsw">Flight Software</NavLink>
           <NavLink to="/replay" className="nav-replay">Replay</NavLink>
         </nav>
         <div className="spacer" />
@@ -67,6 +76,8 @@ export function App() {
                 <Route path="/conjunctions/:id" element={<ConjunctionDetailView />} />
                 <Route path="/model" element={<ModelExplorer />} />
                 <Route path="/briefings" element={<BriefingsView />} />
+                <Route path="/campaign" element={<CampaignView />} />
+                <Route path="/flight" element={<FlightSoftwareView />} />
                 <Route path="/replay" element={<ReplayView />} />
               </Routes>
             </Suspense>

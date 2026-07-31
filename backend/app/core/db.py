@@ -135,6 +135,52 @@ CREATE TABLE IF NOT EXISTS replay_points (
     PRIMARY KEY (scenario_id, as_of)
 );
 
+-- Daily space weather (CelesTrak). Observed history plus their 45-day
+-- forecast, distinguished by data_type. Two consumers by design: the
+-- atmosphere model behind drag-campaign planning, and (on the roadmap)
+-- drag-error features for the uncertainty model — hence a shared table
+-- rather than something buried in the planner.
+CREATE TABLE IF NOT EXISTS space_weather (
+    day         TEXT PRIMARY KEY,   -- YYYY-MM-DD (UTC)
+    f107_obs    REAL,               -- daily 10.7 cm solar flux, sfu
+    f107_adj    REAL,               -- adjusted to 1 AU
+    f107_c81    REAL,               -- 81-day centered mean (the smoothed driver)
+    ap_avg      REAL,               -- daily average planetary Ap index
+    kp_sum      REAL,
+    data_type   TEXT,               -- OBS / INT / PRD / PRM  (measured vs forecast)
+    fetched_at  TEXT NOT NULL
+);
+
+-- Differential-drag avoidance campaigns. One row per planning attempt
+-- against one conjunction. A refusal ("no feasible plan") is a normal,
+-- persisted result, not an error — status says which.
+-- Everything here is data_source='campaign_plan': a planned counterfactual
+-- trajectory, never a measured one.
+CREATE TABLE IF NOT EXISTS campaigns (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    conjunction_id   INTEGER NOT NULL REFERENCES conjunctions(id),
+    asset_norad      INTEGER NOT NULL,
+    plan_id          INTEGER NOT NULL,   -- monotonic per asset; uplink replay protection
+    status           TEXT NOT NULL,      -- certified / infeasible / not_steerable
+    reason           TEXT,               -- why, when not certified
+    planned_at       TEXT NOT NULL,
+    decision_by      TEXT,               -- latest start that still certifies (UTC)
+    lead_hours       REAL,               -- lead time from planning to TCA
+    schedule         TEXT,               -- JSON: segments [{start,end,area_m2,...}]
+    displacement_km  REAL,               -- predicted along-track shift at TCA
+    displacement_sigma_km REAL,          -- 1-sigma on that prediction
+    pc_before        REAL,
+    pc_after         REAL,               -- nominal recomputed Pc
+    pc_after_pessimistic REAL,           -- Pc at (displacement - k*sigma)
+    miss_before_km   REAL,
+    miss_after_km    REAL,
+    tca_after        TEXT,               -- shifting the asset moves TCA too
+    detail           TEXT,               -- JSON: timeline, drag authority, provenance
+    data_source      TEXT NOT NULL DEFAULT 'campaign_plan',
+    UNIQUE (conjunction_id, plan_id)
+);
+CREATE INDEX IF NOT EXISTS idx_campaign_conj ON campaigns (conjunction_id);
+
 CREATE TABLE IF NOT EXISTS briefings (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     conjunction_id INTEGER REFERENCES conjunctions(id),

@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     ]
     celestrak_base: str = "https://celestrak.org/NORAD/elements/gp.php"
     satcat_url: str = "https://celestrak.org/pub/satcat.csv"
+    # Daily F10.7 solar flux + Ap geomagnetic index, observed history plus a
+    # 45-day forecast. Drives the atmosphere model behind drag-campaign
+    # planning; also the intended source of drag-error features for the
+    # uncertainty model, so it lives in its own table rather than in the planner.
+    space_weather_url: str = "https://celestrak.org/SpaceData/SW-Last5Years.csv"
+    space_weather_max_age_h: float = 12.0   # skip refetch if cached this recently
     http_timeout_s: float = 120.0
 
     # Optional Space-Track credentials (free account) unlock the full
@@ -80,6 +86,42 @@ class Settings(BaseSettings):
     llm_daily_cap: int = 5             # hard cap; template fallback beyond it
     llm_max_tokens: int = 1200
     gemini_api_key: str = ""           # falls back to GEMINI_API_KEY env
+
+    # --- differential-drag avoidance campaigns ---
+    # Vehicle properties (mass, area range, Cd) are data, not code: see
+    # backend/vehicles.json. Assets without an entry are not steerable and
+    # the planner says so explicitly rather than skipping them.
+    vehicles_file: Path = Path(__file__).resolve().parents[2] / "vehicles.json"
+    campaign_max_segments: int = 4         # schedule segments searched
+    campaign_min_segment_h: float = 6.0    # no segment shorter than this
+    campaign_max_lead_days: float = 7.0    # ignore lead time beyond this
+    # Discrete drag settings the planner may command, as a fraction of the
+    # span between the vehicle's min and max frontal area (0 = min drag /
+    # runs ahead, 1 = max drag / falls behind). Coarse on purpose — an
+    # exhaustive search over a small grid is defensible; an optimiser whose
+    # behaviour can't be explained is not.
+    campaign_area_levels: list[float] = [0.0, 0.5, 1.0]
+    # Certification margin. Two things are tested at this many sigma: the
+    # recomputed Pc must clear the alert gate at both +k and -k sigma of the
+    # predicted displacement, and the displacement must exceed its own k-sigma
+    # error bar. Note the second test is degenerate in a useful way: the
+    # displacement error is multiplicative (sigma = frac * displacement), so
+    # "displacement > k*sigma" reduces to "frac < 1/k" — a gate on how well
+    # the drag prediction is known, not on how big the plan is. At k=2 that
+    # demands better than 50% fractional accuracy, which the density model
+    # (25%) plus execution error (15%) can meet; k=3 would demand better than
+    # 33% and reject essentially everything. See README.
+    campaign_margin_sigma: float = 2.0
+    # Note there is deliberately no "Pc must fall by N times" knob. The test
+    # that stops a plan from "succeeding" while the real risk is unchanged is
+    # physical, not a tuned constant: the displacement must exceed the pair's
+    # combined along-track position uncertainty. See
+    # planner._certification_failure and README, "When it refuses".
+    # Fractional 1-sigma on displacement from attitude/Cd/area execution
+    # error. The density-model and solar-forecast terms are not knobs — they
+    # come from atmosphere.density_uncertainty_factor, which owns them — and
+    # the SGP4-vs-physical model disagreement is measured per object.
+    campaign_sigma_execution: float = 0.15
 
     # --- API ---
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]

@@ -209,6 +209,161 @@ export interface ReplayDetail {
   anomaly_scan: ReplayAnomalyScan[];
 }
 
+/* ---- differential-drag avoidance campaigns ----
+ * Everything under /api/campaigns is a PLANNED COUNTERFACTUAL trajectory,
+ * tagged data_source="campaign_plan" by the backend. It describes what the
+ * asset would do if a drag schedule were flown — no flight software exists
+ * to fly one, and the UI is styled (dashed, magenta) so it can never read as
+ * measured monitoring output. */
+
+export interface VehicleProperties {
+  norad_id: number;
+  label: string;
+  vehicle_class: string;
+  mass_kg: number;
+  area_min_m2: number;
+  area_nominal_m2: number;
+  area_max_m2: number;
+  safe_area_m2: number;
+  drag_coefficient: number;
+  slew_time_s: number;
+  cd_area_over_mass_nominal: number;
+  area_ratio_min: number;
+  area_ratio_max: number;
+  source: string;
+  assumption_note: string;
+}
+
+export interface SteerableAsset {
+  norad_id: number;
+  label: string | null;
+  steerable: boolean;
+  vehicle: VehicleProperties | null;
+  reason: string | null;
+}
+
+export interface SpaceWeatherPoint {
+  day: string;
+  f107: number | null;
+  f107_81: number | null;
+  ap: number | null;
+  data_type: string;
+  observed: boolean;
+}
+
+export interface SpaceWeather {
+  coverage: {
+    days: number; first: string | null; last: string | null;
+    last_observed: string | null; fetched_at: string | null;
+    today: { f107: number; f107_81: number; ap: number; data_type: string } | null;
+  };
+  points: SpaceWeatherPoint[];
+}
+
+export interface CampaignSegment {
+  start_s: number; end_s: number;
+  start_utc: string; end_utc: string;
+  duration_h: number; area_m2: number; area_ratio: number; density_scale: number;
+}
+
+/** Columns stored on every campaign row. */
+export interface CampaignRow {
+  id: number;
+  conjunction_id: number;
+  asset_norad: number;
+  plan_id: number;
+  status: "certified" | "infeasible" | "not_steerable";
+  reason: string;
+  planned_at: string;
+  decision_by: string | null;
+  lead_hours: number | null;
+  displacement_km: number | null;
+  displacement_sigma_km: number | null;
+  pc_before: number | null;
+  pc_after: number | null;
+  miss_before_km: number | null;
+  miss_after_km: number | null;
+  data_source: string;
+}
+
+/** List rows join the conjunction and object names; the detail endpoint
+ * returns the campaign row alone, so those fields live only here. */
+export interface CampaignSummary extends CampaignRow {
+  tca: string;
+  object_norad: number;
+  rel_speed_kms: number;
+  asset_name: string | null;
+  object_name: string | null;
+}
+
+export interface CampaignDetail extends CampaignRow {
+  schedule: { t0: string; nominal_area_m2: number; segments: CampaignSegment[] } | null;
+  tca_after: string | null;
+  pc_after_pessimistic: number | null;
+  detail: {
+    decision_curve?: {
+      start_utc: string; lead_hours: number; certified: boolean;
+      pc: number | null; displacement_km: number | null;
+    }[];
+    timeline?: {
+      t_utc: string; hours: number; displacement_km: number;
+      final_displacement_km: number; pc_if_stopped_here: number | null;
+      miss_if_stopped_here_km: number | null; sigma_km: number;
+    }[];
+    uncertainty_budget?: Record<string, number>;
+    drag_authority?: {
+      accel_nominal_m_s2: number; source: string;
+      sgp4_accel_m_s2: number | null; physical_accel_m_s2: number | null;
+      model_disagreement: number | null; fit_residual: number; note: string;
+    };
+    vehicle?: VehicleProperties;
+    space_weather?: { at_start: SpaceWeatherPoint; forecast_days_in_window: number };
+    model_validity?: {
+      altitude_change_km: number; scale_height_km: number;
+      radial_term_neglected_km: number; note: string;
+    };
+    geometry_after?: NonNullable<ConjunctionDetail["geometry"]>;
+    geometry_before?: NonNullable<ConjunctionDetail["geometry"]>;
+    baseline?: {
+      source: string; pc: number; miss_km: number;
+      sigma_alongtrack_combined_km: number; miss_drift_km: number; stale: boolean;
+      screening_row: { pc: number | null; miss_km: number; tca: string };
+    };
+    sigma_alongtrack_combined_km?: number;
+    best_displacement_km?: number;
+    displacement_sigma_km?: number;
+    failing_test?: string;
+    thresholds?: { pc_alert: number; miss_alert_km: number; margin_sigma: number };
+  } | null;
+}
+
+export interface CampaignForConjunction {
+  conjunction_id: number;
+  data_source: string;
+  steerable: boolean;
+  vehicle: VehicleProperties | null;
+  reason_not_steerable: string | null;
+  planning: boolean;
+  campaign: CampaignDetail | null;
+}
+
+export interface CampaignUplink {
+  campaign_id: number;
+  format: {
+    magic: string; version: number; bytes: number;
+    header_bytes: number; segment_bytes: number; max_segments: number;
+  };
+  hex: string;
+  decoded: {
+    satellite_id: number; plan_id: number; supersedes: number; epoch: string;
+    valid_from_s: number; valid_until_s: number;
+    area_min_m2: number; area_max_m2: number; safe_area_m2: number;
+    planned_area_time_m2_s: number;
+    segments: { start_s: number; duration_s: number; area_m2: number; mode: number }[];
+  };
+  data_source: string;
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(path);
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
@@ -236,6 +391,14 @@ export const api = {
   replayDetail: (id: string) => get<ReplayDetail>(`/api/replay/${id}`),
   runReplay: (id: string) =>
     fetch(`/api/replay/${id}/run`, { method: "POST" }),
+  vehicles: () => get<{ assets: SteerableAsset[] }>("/api/vehicles"),
+  spaceWeather: () => get<SpaceWeather>("/api/spaceweather?days_back=30&days_ahead=21"),
+  campaigns: () => get<CampaignSummary[]>("/api/campaigns"),
+  campaignFor: (conjId: number) =>
+    get<CampaignForConjunction>(`/api/conjunctions/${conjId}/campaign`),
+  campaignUplink: (id: number) => get<CampaignUplink>(`/api/campaigns/${id}/uplink`),
+  planCampaign: (conjId: number) =>
+    fetch(`/api/conjunctions/${conjId}/campaign/plan`, { method: "POST" }),
   runPipeline: (stages?: string[]) =>
     fetch("/api/pipeline/run", {
       method: "POST",

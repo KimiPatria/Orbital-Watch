@@ -1,0 +1,19 @@
+[package]
+name = "fsw-core"
+description = "Attitude, estimation, control and campaign logic. No std, no alloc, no hardware."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+num-traits.workspace = true
+libm.workspace = true
+# The campaign manager executes the ground segment's wire contract directly,
+# rather than through a translation layer that could drift from it.
+fsw-proto.workspace = true
+
+[dev-dependencies]
+# Property tests run host-side only; they never enter the firmware image.
+proptest = "1"
+approx = "0.5"

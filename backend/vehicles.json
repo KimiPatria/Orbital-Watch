@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "note": [
+    "Vehicle properties for differential-drag campaign planning. Data, not code:",
+    "an asset becomes steerable by acquiring an entry here, and assets without one",
+    "are reported as not-steerable with a reason rather than silently skipped.",
+    "",
+    "THE ORBITS ARE REAL, THE VEHICLES ARE ASSUMED. Each norad_id is a genuine",
+    "tracked catalogue object with genuine TLE history, so every orbit, screening",
+    "result and drag measurement below comes from real data. The mass, area range",
+    "and drag coefficient are NOT published figures — no operator publishes them —",
+    "they are order-of-magnitude estimates for the vehicle class, chosen to be",
+    "consistent with the ballistic coefficient implied by the object's own fitted",
+    "B*. Treat any specific number here as an assumption, and see README",
+    "'Limitations'."
+  ],
+  "vehicles": [
+    {
+      "norad_id": 66725,
+      "label": "FLOCK 4H-22",
+      "vehicle_class": "3U SuperDove (Planet Labs)",
+      "mass_kg": 5.0,
+      "area_min_m2": 0.020,
+      "area_nominal_m2": 0.038,
+      "area_max_m2": 0.100,
+      "safe_area_m2": 0.038,
+      "drag_coefficient": 2.2,
+      "slew_time_s": 300,
+      "source": "assumed",
+      "assumption_note": [
+        "Planet Labs phases its Dove/SuperDove constellation with differential drag,",
+        "so the technique is documented flight practice for this vehicle class — but",
+        "the numbers below are estimates, not Planet's figures.",
+        "Mass ~5 kg and Cd 2.2 (standard free-molecular value) are class-typical.",
+        "Areas: 3U body is 0.1 x 0.3 m (0.03 m^2 broadside, 0.01 m^2 end-on) plus two",
+        "deployed solar wings. area_min is a knife-edge attitude, area_max is",
+        "broadside with the wings normal to the velocity vector, and area_nominal is",
+        "the imaging/tumble-average configuration that the fitted B* corresponds to.",
+        "area_nominal is a CLASS value, not tuned per object: 2.2 * 0.038 / 5.0 =",
+        "0.0167 m^2/kg, against 0.0161 and 0.0152 m^2/kg implied by the two objects'",
+        "own fitted B*. Deliberately not fitted more tightly than that — B* moves by",
+        "tens of percent between consecutive TLEs, so a closer match would be",
+        "chasing fit noise. The residual gap is real drag-prediction uncertainty and",
+        "the planner charges for it (drag_authority.model_disagreement)."
+      ]
+    },
+    {
+      "norad_id": 62678,
+      "label": "FLOCK 4G-15",
+      "vehicle_class": "3U SuperDove (Planet Labs)",
+      "mass_kg": 5.0,
+      "area_min_m2": 0.020,
+      "area_nominal_m2": 0.038,
+      "area_max_m2": 0.100,
+      "safe_area_m2": 0.038,
+      "drag_coefficient": 2.2,
+      "slew_time_s": 300,
+      "source": "assumed",
+      "assumption_note": [
+        "Same vehicle class and therefore the same class-level properties as",
+        "FLOCK 4H-22, but ~30 km lower, so it carries noticeably more drag",
+        "authority — useful for showing how the decision deadline moves with",
+        "altitude."
+      ]
+    }
+  ]
+}

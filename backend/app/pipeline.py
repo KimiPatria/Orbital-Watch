@@ -9,6 +9,8 @@ event bus so the UI can watch. Run from backend/:
     python -m app.pipeline screen      # conjunction screening
     python -m app.pipeline anomalies   # maneuver detector over history
     python -m app.pipeline briefings   # threshold-gated briefings
+    python -m app.pipeline spaceweather # F10.7 / Ap (cached, skipped if fresh)
+    python -m app.pipeline campaigns   # drag-avoidance plans for steerable assets
     python -m app.pipeline all
 """
 from __future__ import annotations
@@ -18,14 +20,19 @@ import threading
 from datetime import datetime, timedelta, timezone
 
 from .briefing.generator import run_briefings
+from .campaign.planner import run_campaigns
 from .core import events
 from .core.db import get_conn, tx
 from .services.anomaly_scan import run_anomaly_scan
 from .services.ingest import ingest_catalog, ingest_satcat
 from .services.screening import run_screening
+from .services.spaceweather import ingest_space_weather
 
 # NORAD IDs for the default watchlist: ISS + a set of flagship EO/science
-# satellites sitting in the crowded 500-800 km band.
+# satellites sitting in the crowded 500-800 km band, plus two real 3U
+# CubeSats that carry vehicle properties in vehicles.json and are therefore
+# the only assets differential-drag campaigns can be planned for. Everything
+# else here is either too massive to steer with drag or has thrusters.
 DEFAULT_WATCHLIST = [
     (25544, "ISS (ZARYA)"),
     (20580, "HUBBLE SPACE TELESCOPE"),
@@ -35,6 +42,8 @@ DEFAULT_WATCHLIST = [
     (49260, "LANDSAT 9"),
     (43013, "NOAA-20 (JPSS-1)"),
     (40697, "SENTINEL-2A"),
+    (66725, "FLOCK 4H-22"),
+    (62678, "FLOCK 4G-15"),
 ]
 
 _run_lock = threading.Lock()
@@ -90,6 +99,15 @@ def run_stage(stage: str) -> dict:
         result = run_briefings(progress=lambda m: pub(m))
         pub(f"briefings done: {result['generated']} generated", result=result)
         return result
+    if stage == "spaceweather":
+        result = ingest_space_weather(progress=lambda m: pub(m))
+        pub(f"space weather: {result['rows']} days cached", result=result)
+        return result
+    if stage == "campaigns":
+        result = run_campaigns(progress=lambda m: pub(m))
+        pub(f"campaigns done: {result['certified']} certified, "
+            f"{result['infeasible']} infeasible", result=result)
+        return result
     raise ValueError(f"unknown stage: {stage}")
 
 
@@ -99,7 +117,9 @@ def run_pipeline(stages: list[str] | None = None) -> dict:
         stages = ["seed", "ingest"]
         if _satcat_stale():
             stages.append("satcat")
-        stages += ["screen", "anomalies", "briefings"]
+        # spaceweather before screening so campaign planning has current
+        # flux; it self-skips when the cached copy is still fresh.
+        stages += ["spaceweather", "screen", "anomalies", "briefings", "campaigns"]
 
     if not _run_lock.acquire(blocking=False):
         raise RuntimeError("pipeline already running")

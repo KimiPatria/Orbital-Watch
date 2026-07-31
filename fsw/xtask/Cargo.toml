@@ -1,0 +1,10 @@
+[package]
+name = "xtask"
+description = "Test-tier runner. Makes the tier obvious from the command."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]

@@ -5,13 +5,24 @@ import { useMemo } from "react";
  * miss vector. Axes: x = miss direction, y = out-of-plane. This is the
  * honest picture behind the Pc number — the ellipse is *modeled* from TLE
  * age, and the caption says so. */
+/** A planned (counterfactual) outcome drawn over the unmitigated one. Always
+ * dashed, always in the campaign accent — a plan is not a measurement, and
+ * the picture has to say so without a caption. */
+export interface PlannedOverlay {
+  cov: number[][]; // 2x2 covariance including the campaign's own uncertainty
+  mu: number[]; // projected miss vector after the campaign, km
+  displacementKm: number;
+  displacementSigmaKm: number;
+}
+
 export function EncounterPlane(props: {
   cov: number[][]; // 2x2 covariance, km^2
   mu: number[]; // projected miss vector [d, 0], km
   hbrKm: number;
   size?: number;
+  planned?: PlannedOverlay;
 }) {
-  const { cov, mu, hbrKm, size = 380 } = props;
+  const { cov, mu, hbrKm, size = 380, planned } = props;
 
   const geo = useMemo(() => {
     // Eigen-decomposition of the symmetric 2x2 covariance
@@ -30,8 +41,31 @@ export function EncounterPlane(props: {
     };
   }, [cov]);
 
-  // Fit 3-sigma ellipse + miss point + HBR into the viewport
-  const extent = Math.max(3 * geo.s1, Math.abs(mu[0]) + geo.s1, hbrKm * 2, 0.5) * 1.25;
+  // Same eigen-decomposition for the planned outcome, when one is supplied
+  const plannedGeo = useMemo(() => {
+    if (!planned) return null;
+    const [a, b] = [planned.cov[0][0], planned.cov[0][1]];
+    const d = planned.cov[1][1];
+    const tr = a + d;
+    const det = a * d - b * b;
+    const disc = Math.sqrt(Math.max((tr * tr) / 4 - det, 0));
+    const l1 = tr / 2 + disc;
+    const l2 = tr / 2 - disc;
+    return {
+      s1: Math.sqrt(Math.max(l1, 1e-12)),
+      s2: Math.sqrt(Math.max(l2, 1e-12)),
+      angleDeg: (Math.atan2(l1 - a, b || 1e-12) * 180) / Math.PI,
+    };
+  }, [planned]);
+
+  // Fit 3-sigma ellipse + miss point + HBR into the viewport. With a plan
+  // overlaid the frame has to hold the shifted position too, which is the
+  // whole point of the picture.
+  const plannedReach = planned && plannedGeo
+    ? Math.abs(planned.mu[0]) + plannedGeo.s1
+    : 0;
+  const extent = Math.max(3 * geo.s1, Math.abs(mu[0]) + geo.s1, hbrKm * 2, 0.5,
+    plannedReach) * 1.25;
   const scale = size / 2 / extent;
   const cx = size / 2;
   const cy = size / 2;
@@ -145,6 +179,42 @@ export function EncounterPlane(props: {
           stroke="var(--series-1)" strokeWidth={1.5}
           className="svg-ping" style={{ animationDelay: "1.3s" }} />
 
+        {/* ---- planned (counterfactual) outcome, if a campaign is shown ----
+            Everything here is dashed and in the campaign accent: the shifted
+            crossing point, its own 1σ/2σ band (which includes the campaign's
+            displacement uncertainty), and the displacement arrow between the
+            two positions. This is the whole argument in one picture — where
+            the secondary would cross instead, and how well that is known. */}
+        {planned && plannedGeo && (
+          <g className="ep-planned">
+            <line x1={missX} y1={cy} x2={cx + planned.mu[0] * scale} y2={cy}
+              stroke="var(--series-3)" strokeWidth={1.5} strokeDasharray="5 3"
+              opacity={0.9} pathLength={1} className="draw-in"
+              style={{ animationDelay: "0.8s" }} />
+            {[2, 1].map((k) => (
+              <ellipse key={k}
+                cx={cx + planned.mu[0] * scale} cy={cy}
+                rx={k * plannedGeo.s1 * scale} ry={k * plannedGeo.s2 * scale}
+                transform={`rotate(${plannedGeo.angleDeg} ${cx + planned.mu[0] * scale} ${cy})`}
+                fill={k === 1 ? "rgba(213,81,129,0.14)" : "none"}
+                stroke="var(--series-3)" strokeWidth={k === 1 ? 2 : 1}
+                strokeDasharray={k === 1 ? "6 3" : "3 4"}
+                opacity={k === 1 ? 0.95 : 0.5}
+                className="fade-in"
+                style={{ animationDelay: `${0.85 + (2 - k) * 0.1}s` }} />
+            ))}
+            <circle cx={cx + planned.mu[0] * scale} cy={cy} r={4.5}
+              fill="none" stroke="var(--series-3)" strokeWidth={2}
+              strokeDasharray="3 2" className="svg-pop"
+              style={{ animationDelay: "0.9s" }} />
+            <text x={cx + planned.mu[0] * scale} y={cy - 14} fontSize={10.5}
+              fill="var(--series-3)" textAnchor="middle" className="fade-in"
+              style={{ animationDelay: "1s" }}>
+              planned · {fmtDist(Math.abs(planned.mu[0]))}
+            </text>
+          </g>
+        )}
+
         {/* labels — ink tokens, marks carry the color */}
         <text x={cx + 6} y={cy - 8} fontSize={11} fill="var(--text-secondary)"
           className="fade-in" style={{ animationDelay: "0.5s" }}>asset + HBR</text>
@@ -174,6 +244,17 @@ export function EncounterPlane(props: {
           ellipses contain ≈39% / 86% / 99% of outcomes. Pc is the slice of that
           probability landing inside the hard-body circle.
         </div>
+        {planned && (
+          <div>
+            <span className="k" style={{ color: "var(--series-3)" }}>◌</span>
+            <b>Planned outcome</b> (dashed) — where the pass would be after a{" "}
+            {planned.displacementKm >= 0 ? "+" : ""}
+            {planned.displacementKm.toFixed(1)} km along-track shift, with its own
+            band widened by the ±{planned.displacementSigmaKm.toFixed(1)} km
+            uncertainty on that shift. Dashed because it is a prediction about a
+            maneuver nothing has flown, not a measurement.
+          </div>
+        )}
       </div>
     </div>
   );

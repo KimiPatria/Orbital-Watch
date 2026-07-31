@@ -1,0 +1,51 @@
+[package]
+name = "fsw-app"
+description = "Firmware binary: RTIC tasks, peripherals, telemetry. Cortex-M4F only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+fsw-core.workspace = true
+fsw-proto.workspace = true
+libm.workspace = true
+
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7"
+rtic = { version = "2", features = ["thumbv7-backend"] }
+rtic-monotonics = { version = "2", features = ["cortex-m-systick"] }
+stm32f4xx-hal = { version = "0.22", features = ["stm32f407"] }
+panic-halt = "1"
+
+# GATE A, case 1: a realistic 10 Hz control loop under RTIC that idles in WFI
+# between cycles. This is the shape phase 2's HIL firmware will have.
+[[bin]]
+name = "gate-a-loop"
+path = "src/bin/gate_a_loop.rs"
+test = false
+bench = false
+
+# GATE A, case 2: the same arithmetic with the CPU never idle. Bounds the
+# worst case -- what a compute-heavy cycle (phase 3's pointing solver) costs
+# when Renode has no idle to skip.
+[[bin]]
+name = "gate-a-busy"
+path = "src/bin/gate_a_busy.rs"
+test = false
+bench = false
+
+# GATE A, control: WFI forever with no wakeup source. Isolates whether the
+# emulator fast-forwards idle time or paces itself against the host clock.
+[[bin]]
+name = "gate-a-idle"
+path = "src/bin/gate_a_idle.rs"
+test = false
+bench = false
+
+# The flight software: phase 1's control loop, driven over the HIL link.
+[[bin]]
+name = "fsw"
+path = "src/bin/fsw.rs"
+test = false
+bench = false

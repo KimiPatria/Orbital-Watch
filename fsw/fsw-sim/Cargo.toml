@@ -1,0 +1,30 @@
+[package]
+name = "fsw-sim"
+description = "Host-side physics simulator. std, f64, free to be slow and accurate."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+fsw-core.workspace = true
+fsw-proto.workspace = true
+# Real SGP4, so the flight side flies the orbit the ground segment screens.
+sgp4 = "2"
+
+# The simulator half of the HIL loop. Connects to Renode's socket terminal.
+[[bin]]
+name = "hil-sim"
+path = "src/bin/hil_sim.rs"
+
+# Gate B: what single precision costs, against the TLE uncertainty floor.
+[[bin]]
+name = "gate-b"
+path = "src/bin/gate_b.rs"
+
+# Telemetry films for the viewer: the acceptance scenarios, run with their
+# per-cycle record kept instead of discarded.
+[[bin]]
+name = "telemetry-export"
+path = "src/bin/telemetry_export.rs"

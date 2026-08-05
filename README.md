@@ -76,15 +76,15 @@ first version of this model got it wrong in a way worth describing.
 
 *What the first version did.* It fitted `log σ = coef · features(age,
 perigee alt, ecc, B*)` by OLS on `log|err|` with a half-normal intercept
-correction — a correction that is only valid if the errors are Gaussian.
+correction - a correction that is only valid if the errors are Gaussian.
 Holdout 2σ coverage came out at **0.81 / 0.77 / 0.84** against a 0.954
 target. It also trimmed the top 0.1% of errors before fitting, discarding
 exactly the tail whose under-coverage was the defect.
 
 *Where the tail actually came from.* Debris and spent rocket bodies have no
 propulsion. Split the same dataset by SATCAT object type and the along-track
-|z| at the 95.4th percentile is **2.38 for debris** — against a Gaussian
-ideal of 2.0 — but **10.2 for payloads**. The heavy tail was overwhelmingly
+|z| at the 95.4th percentile is **2.38 for debris** - against a Gaussian
+ideal of 2.0 - but **10.2 for payloads**. The heavy tail was overwhelmingly
 unmodelled maneuvers, not propagation physics. The model was learning "SGP4
 error plus unmodelled burns" and reporting it as "SGP4 error".
 
@@ -99,17 +99,17 @@ error plus unmodelled burns" and reporting it as "SGP4 error".
   (1−α) empirical quantile taken per regime; adding it back gives
   finite-sample, distribution-free coverage *whether or not layer 1 is any
   good*. Per-regime rather than global because conditional coverage is not
-  implied by marginal coverage, and measurably so — a single global
+  implied by marginal coverage, and measurably so - a single global
   multiplier tuned to fix GEO over-inflates high LEO by an order of
   magnitude.
 
 The training set is also maneuver-screened first, using the frozen detector
 below: a TLE pair that brackets a burn measures the burn, not propagation.
 So the model is explicitly conditional on *no detected maneuver*, which
-matches what the system already claims elsewhere — a flagged secondary
+matches what the system already claims elsewhere - a flagged secondary
 invalidates its screening.
 
-Measured on held-out **objects** (not rows — rows from one object are
+Measured on held-out **objects** (not rows - rows from one object are
 heavily correlated):
 
 | component | 1σ | 2σ | 3σ | 2σ before |
@@ -126,7 +126,7 @@ artifact under `rejected_models` rather than quietly dropped.
 Training exports a frozen JSON artifact; live inference is a numpy dot
 product plus an additive log-space offset. Until trained, a clearly-labeled
 physics prior ships in-repo, and every API response carries both the
-provenance (`prior` vs `tle_history`) and the calibration status — because
+provenance (`prior` vs `tle_history`) and the calibration status - because
 "modeled uncertainty" and "modeled uncertainty with a measured coverage
 guarantee" are different claims.
 
@@ -134,20 +134,20 @@ guarantee" are different claims.
 element rates (mean motion, eccentricity, inclination, RAAN/argp residuals
 after subtracting the analytic J2 secular drift) are scored against robust
 per-regime statistics (median and MAD) learned offline from the same
-history. Element rates do not move independently — a genuine in-plane burn
-changes mean motion and eccentricity together — so the decision score is the
+history. Element rates do not move independently - a genuine in-plane burn
+changes mean motion and eccentricity together - so the decision score is the
 robust **Mahalanobis** distance over the z vector, while the per-feature z
 vector is still what names which element moved.
 
 The threshold is **measured, not assumed**. There is no public maneuver log
 to score against, but debris and rocket bodies cannot maneuver, so their flag
 rate *is* a false-positive rate. That gives a labeled-negative set and an
-unlabeled mixture — a positive-unlabeled setting — and the operating point is
+unlabeled mixture - a positive-unlabeled setting - and the operating point is
 chosen at a target FPR on the population that physically cannot fire:
 
 | | threshold | FPR (no propulsion) | flagged (payloads) | implied prevalence |
 |---|---|---|---|---|
-| previous | 419.5 | **0.000%** | 0.76% | — |
+| previous | 419.5 | **0.000%** | 0.76% | - |
 | current | 21.9 | 1.01% | 15.5% | **14.6%** |
 
 The previous threshold came from an assumed contamination rate applied to a
@@ -243,8 +243,8 @@ formulation above needs a covariance, but the calibrated model predicts
 *quantiles* of a distribution that is measurably not Gaussian. No single
 Gaussian matches a heavy-tailed distribution at every level, so the choice of
 where to match it is a real one, and it is not free: for a hard-body radius
-much smaller than σ and a miss small compared with σ — the usual case here,
-a few km against tens of km — Pc goes as `R²/(2 σ_x σ_y)`, so Pc scales as
+much smaller than σ and a miss small compared with σ - the usual case here,
+a few km against tens of km - Pc goes as `R²/(2 σ_x σ_y)`, so Pc scales as
 1/σ² and the anchor level directly scales the reported probability.
 
 Matching at a high quantile would inflate σ several-fold, spread the
@@ -253,7 +253,7 @@ direction for a warning system. The integral has its mass in the body of the
 error distribution, so the equivalent Gaussian is matched there: σ is the
 value with 68.3% coverage, which is exactly what 1σ means for a Gaussian.
 
-The tail is not thereby ignored — it is reported. Every event carries
+The tail is not thereby ignored - it is reported. Every event carries
 `pc_lo`/`pc_hi` from re-running the same integral at the calibrated median
 and 99.7% equivalent-Gaussians (three deterministic evaluations, no Monte
 Carlo). The endpoints are taken as the min and max of what those produce
@@ -281,7 +281,7 @@ known event. The first preset is the **Iridium 33 / Cosmos 2251 collision**
 (2009-02-10 16:56 UTC, NORAD 24946 / 22675): for every TLE update in the 30
 days before impact, the then-current TLE pair goes through the same
 refine → uncertainty → Pc code (imported from `screening.py`, unmodified)
-with the frozen ML artifacts as-is — replay is a new *ingestion source*,
+with the frozen ML artifacts as-is - replay is a new *ingestion source*,
 not new physics, and nothing is retrained on 2009-era data.
 
 Replayed against the real archive, the pipeline reproduces the event:
@@ -295,7 +295,7 @@ Mechanics and guardrails:
 
 - **Sources & caching:** archival TLEs come from Space-Track's `gp_history`
   (free tier) on first run, then are cached as committed 3LE snapshots in
-  `data/replay/` and in the `replay_tles` SQLite table — the demo reproduces
+  `data/replay/` and in the `replay_tles` SQLite table - the demo reproduces
   offline without an account and never re-hits their rate limits.
 - **Training isolation:** `replay_tles` is deliberately separate from
   `tle_history` (the training corpus), so historical replay data can never
@@ -306,7 +306,7 @@ Mechanics and guardrails:
   mistaken for live monitoring.
 - **Honest scope:** the view demonstrates the *methodology* on a known case.
   It is not a claim the system existed in 2009 or that TLE-grade screening
-  is operationally decisive — real conjunction assessment uses
+  is operationally decisive - real conjunction assessment uses
   special-perturbation ephemerides and tracked covariances that public TLEs
   don't carry.
 
@@ -324,14 +324,14 @@ It is slow and weak, but conjunction screening gives *days* of warning and
 along-track displacement grows with the square of lead time. Planet Labs
 phases its entire Dove constellation this way. Given a flagged event against
 a steerable asset, the **Avoidance** view searches for a drag-area schedule
-that pushes the recomputed Pc back below the alert gate — and refuses,
+that pushes the recomputed Pc back below the alert gate - and refuses,
 with a reason, when none exists.
 
 **The seam is the same one replay uses.** A candidate schedule becomes a
 phase-shifted `ParsedTLE`, and that goes straight into
 `screening._refine_window` and `screening._build_event`, imported unmodified.
 Replay was a new *ingestion source* for the screening chain; a campaign is a
-new *trajectory input* to it. No Pc math is reimplemented — if it were, the
+new *trajectory input* to it. No Pc math is reimplemented - if it were, the
 planned and live numbers could drift apart, which is exactly what the seam
 prevents. The campaign's own uncertainty enters by *decorating* the frozen
 uncertainty model (the asset's along-track sigma gains the campaign's
@@ -344,7 +344,7 @@ This is the technically contestable part, so here is the whole argument.
 
 SGP4 takes a TLE in and gives a state out; there is no obvious place to
 inject "hold twice the drag area for the next eighteen hours". The natural
-candidate — and the one evaluated first — is that SGP4 already carries a
+candidate - and the one evaluated first - is that SGP4 already carries a
 drag term: B\* is proportional to the ballistic coefficient, so a campaign
 is a piecewise time-varying B\*. Measuring what a B\*-scaled propagation
 actually does (archived ISS TLE, 3-day span, area ratio 2) gives:
@@ -371,12 +371,12 @@ r_plan(t) = r_nom(t + s(t)/|v|)
 ```
 
 Note what the second integral says: when a segment ends the accumulated rate
-does **not** go away — the vehicle keeps drifting. That is physically right,
+does **not** go away - the vehicle keeps drifting. That is physically right,
 and it is why acting early is worth so much more than acting late.
 
 **Rejected: piecewise B\* directly.** It is exact for a *constant* area (one
 `sgp4init`, no inversion), but a piecewise schedule needs the propagated
-state converted back to SGP4 *mean* elements at every segment boundary — an
+state converted back to SGP4 *mean* elements at every segment boundary - an
 iterative differential correction. That injects fit noise into every planner
 output, and it breaks the cleanest available test: a zero-modulation
 campaign would only recover the nominal trajectory to fit tolerance. The
@@ -390,15 +390,15 @@ than the uncertainty already dominating every number downstream.
 
 **How it was validated** (`backend/tests/test_campaign.py`):
 
-- a null schedule returns the object unchanged — nominal reproduced exactly,
+- a null schedule returns the object unchanged - nominal reproduced exactly,
   not approximately;
 - displacement follows t² (doubling the time quadruples the shift) with the
   correct sign: more drag lowers the orbit, which *raises* mean motion, so a
   high-drag attitude moves the vehicle **ahead**, not behind;
 - the analytic piecewise double integral matches a 200,000-step brute-force
   numerical one to 0.2 %;
-- and the resulting trajectory matches a B\*-scaled SGP4 propagation — the
-  rejected alternative, used here as an independent reference — to **43 m on
+- and the resulting trajectory matches a B\*-scaled SGP4 propagation - the
+  rejected alternative, used here as an independent reference - to **43 m on
   a 9 km displacement over 3 days**, i.e. under 1 %.
 
 That residual is the radial decay term the phase shift does not model. It is
@@ -414,11 +414,11 @@ scaled, fit `s = 1.5·a·t²` to the divergence, and divide out the ratio. The
 fit converges by a 12 h arc with under 0.5 % residual.
 
 This works because of an asymmetry worth stating plainly. B\* is *not* the
-physical ballistic coefficient — for the archived ISS TLE the textbook `rho0`
+physical ballistic coefficient - for the archived ISS TLE the textbook `rho0`
 conversion returns 3.33 m²/kg against a true value near 0.008, off by a
 factor of ~400, because B\* absorbs the error in SGP4's own crude density
 model. But the *acceleration* it produces is fitted to the object's real
-observed decay, and back-solves to 3.9e-13 kg/m³ at 416 km in December 2019 —
+observed decay, and back-solves to 3.9e-13 kg/m³ at 416 km in December 2019 -
 squarely in the accepted range for deep solar minimum. So: scaling B\* by an
 area **ratio** is legitimate (the absorbed model error is common to both and
 cancels); converting B\* *into* a ballistic coefficient is not. The code does
@@ -427,14 +427,14 @@ the first and never the second.
 The atmosphere model (`backend/app/astro/atmosphere.py`) then plays three
 roles rather than being the primary source: it supplies the *time variation*
 across the campaign window from the F10.7/Ap forecast, an *independent
-cross-check* on the B\* measurement, and — where the two disagree — a direct
+cross-check* on the B\* measurement, and - where the two disagree - a direct
 per-object input to the error bars. When B\* is unusable (zero or negative,
 which happens on bad fits and high orbits) the physical model takes over and
 the provenance says so.
 
 **Why not NRLMSISE-00.** It is ~1500 lines of coefficient tables needing
 local solar time and geodetic latitude, buying accuracy this pipeline cannot
-use — the solar-flux *forecast* driving any multi-day plan is itself good
+use - the solar-flux *forecast* driving any multi-day plan is itself good
 only to tens of percent. A layered exponential whose scale height responds to
 solar and geomagnetic activity is enough. Activity is applied in *altitude*,
 not as a density multiplier, because heating inflates the thermosphere rather
@@ -462,7 +462,7 @@ threshold the asset is only being slid around inside its own error ellipse:
 Pc is approximately `HBR² / (2·σx·σy)` in that regime and barely depends on
 where the predicted miss sits, so a schedule can raise the miss well past the
 gate while the actual risk is unchanged. An early version of this planner
-certified exactly such a plan — miss 0.95 km → 22.8 km, Pc 9.5e-7 → 7.7e-7 —
+certified exactly such a plan - miss 0.95 km → 22.8 km, Pc 9.5e-7 → 7.7e-7 -
 which is what motivated the test.
 
 Test 4 catches the opposite failure. Adding the campaign's own displacement
@@ -472,13 +472,13 @@ kilometres and still make the event worse; the planner says so and declines.
 
 Note also test 1's structure: because the displacement error is
 multiplicative (`sigma = frac · displacement`), "displacement > k·sigma"
-reduces to `frac < 1/k` — a gate on how well drag is *predicted*, not on how
+reduces to `frac < 1/k` - a gate on how well drag is *predicted*, not on how
 big the plan is. At k = 2 that demands better than 50 % fractional accuracy.
 
 **There is a ceiling, and it is worth knowing.** Both displacement and
 uncertainty grow with lead time, so waiting does not monotonically help. As
 lead time grows the campaign's own uncertainty comes to dominate, and the
-achievable displacement-to-uncertainty ratio asymptotes to `1/frac` ≈ 2.2 —
+achievable displacement-to-uncertainty ratio asymptotes to `1/frac` ≈ 2.2 -
 peaking around **3 days** and declining slowly after. For the assets here
 that ceiling sits just above what a meaningful Pc reduction needs, which is
 why certification is possible but never comfortable.
@@ -505,10 +505,10 @@ Four safety properties are enforced by the format rather than by convention:
 - **Replay and stale plans are rejected.** `plan_id` is strictly increasing
   per satellite.
 - **A lost link cannot strand the vehicle in a high-drag attitude.**
-  `valid_until_s` is a deadman — past it, flight software reverts to
+  `valid_until_s` is a deadman - past it, flight software reverts to
   `safe_area_cm2` without being told, so an uncancelled campaign expires
   safely on its own.
-- **Cancellation is a plan, not a special case** — an ordinary uplink with
+- **Cancellation is a plan, not a special case** - an ordinary uplink with
   zero segments and the CANCEL flag, subject to the same CRC and ordering
   checks. There is no unauthenticated "stop" path.
 
@@ -517,7 +517,7 @@ instantaneous value, because displacement depends on that integral and
 nothing else. The ground differences consecutive `u32` counters (correct
 across wraparound) and compares against the planned integral; past a
 tolerance the campaign is marked diverged and must be re-planned from the
-current state. Partial execution is not silently accepted — a campaign that
+current state. Partial execution is not silently accepted - a campaign that
 achieved 60 % of its area-time achieved roughly 60 % of its displacement.
 
 #### A worked example
@@ -525,7 +525,7 @@ achieved 60 % of its area-time achieved roughly 60 % of its displacement.
 **FLOCK 4G-15** (NORAD 62678, a real Planet Labs SuperDove at 472 × 479 km)
 approaching **STARLINK-6194** at 10.8 km/s, 52 h out. Both objects, their
 TLEs and the encounter are real; planning is pinned to
-`2026-07-27T12:00:00Z` so the numbers below reproduce exactly — this is the
+`2026-07-27T12:00:00Z` so the numbers below reproduce exactly - this is the
 same case `test_end_to_end_plan_against_a_real_screened_event` asserts on:
 
 ```
@@ -552,7 +552,7 @@ refuses it in one sentence:
 > needs.
 
 Under the previous, uncalibrated uncertainty model the same event certified
-comfortably — combined along-track σ came out at 26.2 km, and a 39.4 km
+comfortably - combined along-track σ came out at 26.2 km, and a 39.4 km
 displacement cleared it. That σ was too small: its stated 2σ interval
 contained the true along-track error only 69.6% of the time. Calibrating the
 model raised the σ this feature has to beat by roughly 3×, and the worked
@@ -561,13 +561,13 @@ changing.
 
 That is the most useful thing in this section. A refusal that is *correct* is
 worth more than a certification that rests on an under-stated error bar, and
-the arithmetic that produced the old answer was never wrong — only the
+the arithmetic that produced the old answer was never wrong - only the
 uncertainty it was handed. The feature still certifies plans where the
 tracking supports it: a 39 km displacement clears the combined σ when both
 TLEs are younger than about 0.9 days.
 
 Both the before and after figures are recomputed from the TLEs current at
-planning time through the same chain — never taken from the stored screening
+planning time through the same chain - never taken from the stored screening
 row, which was scored against whatever TLEs were current when the event was
 found. Comparing a stale `pc_before` against a fresh `pc_after` produces
 spectacular-looking improvements that are really just a TLE update; the plan
@@ -601,7 +601,7 @@ this outcome is recorded by the suite rather than hidden by it.
 - **The uncertainty model is conditional on "no detected maneuver."** Pairs
   spanning a flagged burn (11.0% of them) are excluded from fitting and
   calibration. For an object that is actively maneuvering, the honest answer
-  is not a wider σ — it is that the screening is invalid, which the detector
+  is not a wider σ - it is that the screening is invalid, which the detector
   reports separately.
 - **The maneuver labels are weak, not ground truth.** The false-positive rate
   is measured against debris and rocket bodies, which genuinely cannot
@@ -617,7 +617,7 @@ this outcome is recorded by the suite rather than hidden by it.
   Conformal calibration still delivers coverage there by widening the
   interval a long way, but a very wide certified interval is not the same as
   a useful one. MEO has too few calibration samples to express a 99.7% level
-  at all and falls back to the global offset — recorded in the artifact under
+  at all and falls back to the global offset - recorded in the artifact under
   `conformal_fallbacks` rather than hidden. The catalogue this system watches
   is LEO; that is where the model is competent.
 - **No debris exists in the low-LEO, MEO or GEO regimes of the detector's
@@ -638,11 +638,11 @@ Specific to differential-drag avoidance planning:
 - **The flight software exists, but nothing has ever flown it.** `fsw/` is a
   `no_std` Rust implementation for an STM32F4-class MCU that decodes the
   contract in `campaign/contract.py`, and the two decoders are checked against
-  shared golden vectors — including agreeing on which messages to *reject*, and
+  shared golden vectors - including agreeing on which messages to *reject*, and
   why. Its attitude determination and control meet their targets both natively
   and running on the emulated MCU under Renode, driven by a host physics model
   over a virtual UART, and it flies a real three-day plan from this repository
-  end to end at 99.7 % of the planned area-time — `on_plan` by
+  end to end at 99.7 % of the planned area-time - `on_plan` by
   `evaluate_divergence`'s own arithmetic. But it runs only in emulation against
   a modelled atmosphere and modelled sensors, and no hardware has ever run it.
   **Every campaign here remains a counterfactual**, tagged `campaign_plan` and
@@ -653,7 +653,7 @@ Specific to differential-drag avoidance planning:
   calibration anchor; it returns 4.80e-13, so it is 23 % high against the
   tracking-derived 3.9e-13 rather than 5 % high. That is still inside the
   25–35 % this module already charges itself via `density_uncertainty_factor`,
-  and the calibration argument survives — only the number in the prose is
+  and the calibration argument survives - only the number in the prose is
   stale. The Rust port in `fsw-sim` reproduces the *code* to better than
   1e-12 relative across an 80-point grid.
 - **The vehicle properties are assumed, not measured.** The orbits, TLE
@@ -661,13 +661,13 @@ Specific to differential-drag avoidance planning:
   area range and drag coefficient in `vehicles.json` are order-of-magnitude
   estimates for the vehicle class. They are chosen to be consistent with the
   ballistic coefficient implied by each object's own fitted B\*, and
-  deliberately not fitted more tightly than that — B\* moves by tens of
+  deliberately not fitted more tightly than that - B\* moves by tens of
   percent between consecutive TLEs, so a closer match would be chasing fit
   noise. No operator publishes these numbers.
 - **The density model is approximate and the solar forecast more so.** The
   layered exponential is good to perhaps 25 % in the well-tabulated
   300–600 km band, and a plan days out runs on *predicted* F10.7, which
-  cannot anticipate a geomagnetic storm at all — an Ap spike can double
+  cannot anticipate a geomagnetic storm at all - an Ap spike can double
   thermospheric density for a day or two. Both terms are in the reported
   error budget, and both feed the certification margin.
 - **Drag authority collapses near solar minimum.** The same attitude change
@@ -686,7 +686,7 @@ Specific to differential-drag avoidance planning:
   planner charges an uncertainty term proportional to that fraction and
   refuses outright past one scale height.
 - **The axis this feature controls is the axis the uncertainty model
-  predicts worst — and calibrating that model made the feature harder, not
+  predicts worst - and calibrating that model made the feature harder, not
   easier.** Differential drag moves an asset along-track, and along-track was
   where the previous model had its documented 2σ undercoverage (0.696 against
   a 0.954 target, the worst of the three components). That undercoverage was
@@ -694,16 +694,16 @@ Specific to differential-drag avoidance planning:
   uncertainty that was roughly **3× too small**.
 
   With the calibrated model the σ it must beat is the honest one, and the
-  consequence is concrete. The worked example below — a real screened event
-  with 3.2-day-old TLEs — no longer certifies: the best schedule displaces
+  consequence is concrete. The worked example below - a real screened event
+  with 3.2-day-old TLEs - no longer certifies: the best schedule displaces
   the asset 39.4 km against a combined along-track uncertainty of 63.4 km,
   and moving an asset less far than its own position is known to does not
   reduce collision probability. The feature still certifies plans on fresher
   tracking data (a 39 km displacement clears the combined σ for TLEs younger
   than about 0.9 days), but the window is narrower than it looked.
 
-  This is the same physics from both ends — along-track error grows as t² for
-  the same reason displacement does — which is why the achievable
+  This is the same physics from both ends - along-track error grows as t² for
+  the same reason displacement does - which is why the achievable
   displacement-to-uncertainty ratio has a ceiling rather than improving with
   lead time. The previous version of this README predicted that ceiling; the
   calibration is what made it bite. It is a real limitation of the feature,
@@ -779,7 +779,7 @@ per request via `gp_history`'s comma-delimited `NORAD_CAT_ID` predicate
 instead of one request per object. `.github/workflows/train.yml` persists
 `data/ocw.sqlite3` (via the same rolling cache `pipeline.yml` uses) across
 runs specifically so this incremental logic has state to compare
-against — without that, every dispatch would look "first-time" and
+against - without that, every dispatch would look "first-time" and
 re-download everything, which is what caused a prior account suspension.
 
 **Post-incident safeguards** (added after that suspension, which was
@@ -790,13 +790,13 @@ misbehaving GitHub Actions run):
   talks to Space-Track's dedicated test environment
   (`for-testing-only.space-track.org`) unless production is *deliberately*
   opted into by setting **both** `OCW_SPACETRACK_BASE_URL=https://www.space-track.org`
-  and `OCW_SPACETRACK_ALLOW_PRODUCTION=true` — either alone is refused. A
+  and `OCW_SPACETRACK_ALLOW_PRODUCTION=true` - either alone is refused. A
   local run, a forked CI job, or a copy-pasted `.env` can no longer point at
   production by accident.
 - **Paced, non-bursty requests.** Every request (login, `gp`, `gp_history`,
   including the batch/per-object fallback path in `collect_history.py`)
   goes through the same client instance's `_get`, which enforces a ~3 s
-  floor between requests for the client's full lifetime — well under
+  floor between requests for the client's full lifetime - well under
   Space-Track's ~30 req/min limit, and not resettable per-call.
 - **No retry-on-failure.** A failed request (rate limit, auth, timeout)
   raises immediately instead of retrying; `collect_history.py` only reacts
@@ -804,10 +804,10 @@ misbehaving GitHub Actions run):
   paced by the same client), never by re-hitting the same request in a
   loop. There is no backoff logic because there is no retry loop for it to
   guard.
-- **`train.yml` is dispatch-only.** No `schedule:` trigger — it only runs
+- **`train.yml` is dispatch-only.** No `schedule:` trigger - it only runs
   when a human explicitly runs it via `workflow_dispatch`. (`pipeline.yml`
   does run on a cron, but it only calls CelesTrak, never Space-Track
-  `gp_history` — confirmed via `backend/app/pipeline.py`, which imports
+  `gp_history` - confirmed via `backend/app/pipeline.py`, which imports
   nothing from `spacetrack.py`.)
 
 ### LLM briefings (optional)
@@ -828,11 +828,11 @@ Everything is `OCW_`-prefixed env vars (see `backend/.env.example`):
 screening horizon/step/thresholds, alert gates, LLM model and daily cap,
 CelesTrak group list, Space-Track credentials and base URL (test by
 default; production needs both `OCW_SPACETRACK_BASE_URL` and
-`OCW_SPACETRACK_ALLOW_PRODUCTION=true` — see above), and the drag-campaign
+`OCW_SPACETRACK_ALLOW_PRODUCTION=true` - see above), and the drag-campaign
 knobs (`OCW_CAMPAIGN_*`: segment count and minimum length, drag levels
 searched, certification margin, execution error).
 
-Vehicle properties are deliberately *not* env vars — they are data, in
+Vehicle properties are deliberately *not* env vars - they are data, in
 `backend/vehicles.json`. An asset becomes steerable by acquiring an entry
 there; assets without one are reported as not-steerable with a reason rather
 than silently skipped.

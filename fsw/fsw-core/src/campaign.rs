@@ -79,6 +79,17 @@ pub struct CampaignConfig<T> {
     /// Area to fall back to while degraded, as a fraction of the way from the
     /// commanded area toward the vehicle's minimum.
     pub degrade_fraction: T,
+    /// How far ahead to project momentum before deciding, seconds. Zero
+    /// disables the projection entirely and restores the purely reactive
+    /// behaviour, which is what the phase 3 acceptance numbers were measured
+    /// against.
+    ///
+    /// See [`MomentumForecast`] for why looking ahead is worth the trouble.
+    pub lookahead_s: T,
+    /// Ignore a projection built from less accumulated evidence than this.
+    /// A rate estimated from two samples is noise, and acting on it would
+    /// degrade a plan that was never in trouble.
+    pub forecast_min_samples: u32,
 }
 
 impl<T: Real> Default for CampaignConfig<T> {
@@ -87,7 +98,114 @@ impl<T: Real> Default for CampaignConfig<T> {
             degrade_above: T::lit(0.75),
             resume_below: T::lit(0.55),
             degrade_fraction: T::lit(0.7),
+            // One segment of a typical drag plan is hours long, but the
+            // useful question is whether the wheels survive the next several
+            // minutes, because that is the timescale a degrade can still
+            // change the outcome on.
+            lookahead_s: T::lit(600.0),
+            forecast_min_samples: 5,
         }
+    }
+}
+
+/// Projects wheel momentum forward so a segment can be refused *before* it
+/// saturates rather than after.
+///
+/// # Why reactive degradation is not enough
+///
+/// The manager's original rule was: if momentum is above 75% of storage,
+/// degrade. That is a thermostat, and it works when the disturbance is slow
+/// relative to the response. Here it is not always. Holding a high-drag
+/// attitude loads the wheels through gravity-gradient and aerodynamic torque,
+/// and once they saturate the vehicle stops holding the commanded area
+/// *whatever* the manager then decides — the authority is gone. By the time
+/// 75% has been crossed the remaining margin may be less than one solve
+/// interval.
+///
+/// So this tracks the rate momentum is actually accumulating at and asks a
+/// different question: at this rate, will the wheels still have authority in
+/// `lookahead_s`? If not, degrade now, while degrading still helps.
+///
+/// # Why a measured rate and not a model
+///
+/// The honest input is the vehicle's own recent behaviour. Predicting the
+/// torque would need the attitude, the density, the field geometry and the
+/// dumping opportunity over the horizon — every one of which is modelled with
+/// error the flight software cannot check. The observed rate of change already
+/// contains all of it, including whatever dumping has actually been achieving,
+/// which is the term a geometric prediction would get most wrong.
+///
+/// The cost is that it cannot see a change coming that has not started yet.
+/// That is stated rather than engineered around: this turns a late reaction
+/// into an early one, not a prediction into a certainty.
+#[derive(Debug, Clone, Copy)]
+pub struct MomentumForecast<T> {
+    /// Exponentially weighted rate of change of momentum fraction, per second.
+    rate_per_s: T,
+    last_fraction: Option<T>,
+    last_t_ms: Option<u64>,
+    samples: u32,
+    /// Smoothing factor. Long enough that a single noisy cycle cannot trigger
+    /// a degrade, short enough to catch a real trend inside one solve budget.
+    alpha: T,
+}
+
+impl<T: Real> Default for MomentumForecast<T> {
+    fn default() -> Self {
+        Self {
+            rate_per_s: T::zero(),
+            last_fraction: None,
+            last_t_ms: None,
+            samples: 0,
+            alpha: T::lit(0.05),
+        }
+    }
+}
+
+impl<T: Real> MomentumForecast<T> {
+    /// Fold in this cycle's momentum fraction.
+    pub fn observe(&mut self, t_ms: u64, fraction: T) {
+        if let (Some(prev_f), Some(prev_t)) = (self.last_fraction, self.last_t_ms) {
+            let dt_s = T::lit((t_ms.saturating_sub(prev_t)) as f64 / 1000.0);
+            if dt_s > T::zero() {
+                let instantaneous = (fraction - prev_f) / dt_s;
+                self.rate_per_s = self.rate_per_s + (instantaneous - self.rate_per_s) * self.alpha;
+                self.samples = self.samples.saturating_add(1);
+            }
+        }
+        self.last_fraction = Some(fraction);
+        self.last_t_ms = Some(t_ms);
+    }
+
+    /// Momentum fraction expected after `horizon_s`, at the current rate.
+    pub fn project(&self, horizon_s: T) -> T {
+        match self.last_fraction {
+            Some(f) => f + self.rate_per_s * horizon_s,
+            None => T::zero(),
+        }
+    }
+
+    /// Seconds until saturation at the current rate, if it is rising.
+    pub fn seconds_to_saturation(&self, limit_fraction: T) -> Option<T> {
+        let f = self.last_fraction?;
+        if self.rate_per_s <= T::zero() || f >= limit_fraction {
+            return None;
+        }
+        Some((limit_fraction - f) / self.rate_per_s)
+    }
+
+    pub fn rate_per_s(&self) -> T {
+        self.rate_per_s
+    }
+
+    pub fn samples(&self) -> u32 {
+        self.samples
+    }
+
+    /// Discard the trend. Called when the plan changes, because a rate
+    /// measured while flying one segment says nothing about the next.
+    pub fn reset(&mut self) {
+        *self = Self::default();
     }
 }
 
@@ -114,6 +232,14 @@ pub struct CampaignOutput<T> {
     pub area_time_cm2_s: u32,
     /// True while the manager is deliberately not flying the plan.
     pub degraded: bool,
+    /// True when the degrade was decided from the *projection* rather than
+    /// from momentum already being high. Reported separately because "we ran
+    /// out of wheels" and "we could see we were going to" are different
+    /// operational stories, and the ground segment should be able to tell
+    /// them apart in the downlink.
+    pub degraded_predictively: bool,
+    /// Momentum fraction expected at the end of the lookahead horizon.
+    pub projected_momentum_fraction: T,
 }
 
 /// Executes one campaign at a time.
@@ -127,6 +253,8 @@ pub struct CampaignManager<T: Real> {
     area_time_cm2_s: u32,
     last_t_ms: Option<u64>,
     degraded: bool,
+    degraded_predictively: bool,
+    forecast: MomentumForecast<T>,
     /// Safe area, held when there is no plan or the deadman has fired.
     safe_area_m2: T,
 }
@@ -143,6 +271,8 @@ impl<T: Real> CampaignManager<T> {
             area_time_cm2_s: 0,
             last_t_ms: None,
             degraded: false,
+            degraded_predictively: false,
+            forecast: MomentumForecast::default(),
             safe_area_m2,
         }
     }
@@ -205,11 +335,17 @@ impl<T: Real> CampaignManager<T> {
         self.plan = Some(plan);
         self.last_rejection = None;
         self.degraded = false;
+        self.degraded_predictively = false;
+        // A momentum trend measured while flying the previous plan says
+        // nothing about this one, and carrying it over would let an old
+        // segment's disturbance degrade a new segment's first minutes.
+        self.forecast.reset();
         Ok(())
     }
 
     /// Cancel whatever is running and revert to the safe area.
     pub fn cancel(&mut self) {
+        self.forecast.reset();
         self.plan = None;
         self.degraded = false;
     }
@@ -272,11 +408,33 @@ impl<T: Real> CampaignManager<T> {
             }
         };
 
-        // --- degradation, with hysteresis ---------------------------------
+        // --- degradation, with hysteresis and a look ahead -----------------
+        self.forecast.observe(t_ms, momentum_fraction);
+        let projected = self.forecast.project(self.config.lookahead_s);
+
+        // Only trust a projection built from enough evidence, and only when a
+        // lookahead was asked for. Both guards matter: a rate estimated from a
+        // couple of cycles is noise, and acting on noise degrades plans that
+        // were never in trouble, which costs area-time for nothing.
+        let forecast_usable = self.config.lookahead_s > T::zero()
+            && self.forecast.samples() >= self.config.forecast_min_samples;
+        let predicted_trouble = forecast_usable && projected > self.config.degrade_above;
+
         if momentum_fraction > self.config.degrade_above {
             self.degraded = true;
-        } else if momentum_fraction < self.config.resume_below {
+            self.degraded_predictively = false;
+        } else if predicted_trouble {
+            // Still inside budget, but not for long enough to matter. Degrade
+            // while degrading can still change the outcome.
+            self.degraded = true;
+            self.degraded_predictively = true;
+        } else if momentum_fraction < self.config.resume_below && !predicted_trouble {
+            // Resume needs *both*: low now and not heading back up. Without the
+            // second condition a vehicle whose momentum is falling through the
+            // resume threshold on its way to saturating again would resume,
+            // re-load the wheels, and oscillate.
             self.degraded = false;
+            self.degraded_predictively = false;
         }
 
         let commanded_area = if self.degraded && segment_index != 0xFF {
@@ -321,7 +479,14 @@ impl<T: Real> CampaignManager<T> {
             pointing: solution.outcome,
             area_time_cm2_s: self.area_time_cm2_s,
             degraded: self.degraded,
+            degraded_predictively: self.degraded_predictively,
+            projected_momentum_fraction: projected,
         }
+    }
+
+    /// Read-only view of the momentum trend, for telemetry and tests.
+    pub fn forecast(&self) -> &MomentumForecast<T> {
+        &self.forecast
     }
 
     /// Planned area-time over the whole campaign, cm^2 s — what the ground

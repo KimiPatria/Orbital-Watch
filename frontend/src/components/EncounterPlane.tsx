@@ -15,14 +15,23 @@ export interface PlannedOverlay {
   displacementSigmaKm: number;
 }
 
+/** The same encounter under the uncertainty model's calibrated low and high
+ * quantiles. Drawn because a Pc quoted as a range with only one ellipse on
+ * screen is a picture of one number out of three. */
+export interface CovBand {
+  lo: number[][];
+  hi: number[][];
+}
+
 export function EncounterPlane(props: {
   cov: number[][]; // 2x2 covariance, km^2
   mu: number[]; // projected miss vector [d, 0], km
   hbrKm: number;
   size?: number;
   planned?: PlannedOverlay;
+  covBand?: CovBand | null;
 }) {
-  const { cov, mu, hbrKm, size = 380, planned } = props;
+  const { cov, mu, hbrKm, size = 380, planned, covBand } = props;
 
   const geo = useMemo(() => {
     // Eigen-decomposition of the symmetric 2x2 covariance
@@ -40,6 +49,24 @@ export function EncounterPlane(props: {
       angleDeg: (angle * 180) / Math.PI,
     };
   }, [cov]);
+
+  // The band ends, decomposed the same way as the nominal covariance
+  const bandGeo = useMemo(() => {
+    if (!covBand) return null;
+    const decomp = (m: number[][]) => {
+      const [a, b] = [m[0][0], m[0][1]];
+      const d = m[1][1];
+      const tr = a + d;
+      const disc = Math.sqrt(Math.max((tr * tr) / 4 - (a * d - b * b), 0));
+      const l1 = tr / 2 + disc;
+      return {
+        s1: Math.sqrt(Math.max(l1, 1e-12)),
+        s2: Math.sqrt(Math.max(tr / 2 - disc, 1e-12)),
+        angleDeg: (Math.atan2(l1 - a, b || 1e-12) * 180) / Math.PI,
+      };
+    };
+    return { lo: decomp(covBand.lo), hi: decomp(covBand.hi) };
+  }, [covBand]);
 
   // Same eigen-decomposition for the planned outcome, when one is supplied
   const plannedGeo = useMemo(() => {
@@ -65,7 +92,7 @@ export function EncounterPlane(props: {
     ? Math.abs(planned.mu[0]) + plannedGeo.s1
     : 0;
   const extent = Math.max(3 * geo.s1, Math.abs(mu[0]) + geo.s1, hbrKm * 2, 0.5,
-    plannedReach) * 1.25;
+    plannedReach, bandGeo ? bandGeo.hi.s1 : 0) * 1.25;
   const scale = size / 2 / extent;
   const cx = size / 2;
   const cy = size / 2;
@@ -129,6 +156,19 @@ export function EncounterPlane(props: {
           <line x1={cx} y1={cy - 4} x2={cx} y2={cy + 4} />
           <line x1={missX} y1={cy - 4} x2={missX} y2={cy + 4} />
         </g>
+
+        {/* the calibrated band: the same encounter if the model's error sits
+            at its median (tight) or its 99.7% quantile (wide). Hairlines, so
+            the nominal rings stay the primary reading. */}
+        {bandGeo && (["hi", "lo"] as const).map((end, i) => (
+          <ellipse key={end}
+            cx={missX} cy={cy}
+            rx={bandGeo[end].s1 * scale} ry={bandGeo[end].s2 * scale}
+            transform={`rotate(${bandGeo[end].angleDeg} ${missX} ${cy})`}
+            fill="none" stroke="var(--series-1)" strokeWidth={1}
+            strokeDasharray="1 3" opacity={0.45}
+            className="fade-in" style={{ animationDelay: `${0.7 + i * 0.1}s` }} />
+        ))}
 
         {/* uncertainty ellipses centered on the miss point (combined cov);
             the dashed 2-3 sigma rings march slowly, the 1 sigma pops in at
@@ -240,10 +280,21 @@ export function EncounterPlane(props: {
         </div>
         <div>
           <span className="k" style={{ color: "var(--series-1)" }}>◌</span>
-          <b>Uncertainty rings</b> — where the pass could actually be: the 1σ / 2σ / 3σ
-          ellipses contain ≈39% / 86% / 99% of outcomes. Pc is the slice of that
+          <b>Uncertainty rings</b> — where the pass could actually be. The solid
+          ring is the modeled error at its measured 68.3% level; the outer rings
+          are 2× and 3× that. They are <i>not</i> Gaussian 86%/99% contours: the
+          real error is heavy-tailed, which is exactly why the model predicts
+          calibrated quantiles instead of one width. Pc is the slice of this
           probability landing inside the hard-body circle.
         </div>
+        {covBand && (
+          <div>
+            <span className="k" style={{ color: "var(--series-1)" }}>⋯</span>
+            <b>Calibrated band</b> (dotted) — the same encounter at the model's
+            median and 99.7% error quantiles. The Pc range quoted above is this
+            picture, integrated.
+          </div>
+        )}
         {planned && (
           <div>
             <span className="k" style={{ color: "var(--series-3)" }}>◌</span>

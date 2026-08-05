@@ -400,3 +400,87 @@ fn the_pointing_solver_runs_within_its_budget() {
     );
     assert!((sol.area_m2 - 0.075).abs() < 1e-3);
 }
+
+/// Looking ahead must beat reacting, in the regime where it can.
+///
+/// This is the measurement behind `CampaignConfig::lookahead_s`. The same run
+/// is flown twice, changing nothing but the lookahead, and the predictive
+/// configuration has to hold the wheels further from saturation.
+///
+/// Wheel size matters to this test and 0.0025 Nms is not arbitrary. Below about
+/// 0.002 the gravity-gradient torque simply exceeds the wheels' authority and
+/// *no* policy keeps them empty — both configurations pin at 100% and the
+/// comparison measures nothing. Above about 0.004 the campaign never approaches
+/// the threshold and the lookahead correctly does nothing at all. The band
+/// where acting early changes the outcome is narrow, and
+/// `examples/momentum_lookahead_sweep.rs` is where it was found.
+///
+/// Peak momentum is the metric, not degraded-cycle count: degrading *more* is
+/// not the goal, it is the cost. The goal is keeping actuator authority, and a
+/// configuration that degrades earlier but saturates just as hard has bought
+/// nothing and given up area-time for it.
+#[test]
+fn looking_ahead_keeps_more_wheel_authority_than_reacting() {
+    let run = |lookahead_s: f64| {
+        let plan = load_ground_plan("uplink_nominal.bin").expect("decodes");
+        let mut sc = CampaignScenario::new(777, 0.0);
+        sc.t_ms = plan.epoch_ms;
+        sc.controller.wheels.max_momentum = 0.0025;
+        let mut mgr = sc.manager::<f64>(SAT, 0.038);
+        mgr.config.lookahead_s = lookahead_s;
+        mgr.accept(plan, sc.t_ms).expect("accepted");
+        sc.run(&mut mgr, 3.0 * 3600.0)
+    };
+
+    let reactive = run(0.0);
+    let predictive = run(600.0);
+
+    println!(
+        "reactive  : worst momentum {:5.1}%, degraded {:6} of {}, ratio {:.3}",
+        reactive.worst_momentum_fraction * 100.0,
+        reactive.degraded_cycles,
+        reactive.cycles,
+        reactive.ratio()
+    );
+    println!(
+        "predictive: worst momentum {:5.1}%, degraded {:6} of {}, ratio {:.3}",
+        predictive.worst_momentum_fraction * 100.0,
+        predictive.degraded_cycles,
+        predictive.cycles,
+        predictive.ratio()
+    );
+
+    assert!(
+        predictive.worst_momentum_fraction < reactive.worst_momentum_fraction - 0.05,
+        "looking ahead did not meaningfully reduce peak momentum: {:.1}% vs {:.1}%",
+        predictive.worst_momentum_fraction * 100.0,
+        reactive.worst_momentum_fraction * 100.0
+    );
+    // And it has to actually be using the predictive path, or the comparison
+    // above is just two identical runs agreeing with each other.
+    assert!(
+        predictive.samples.iter().any(|s| s.degraded_predictively),
+        "no cycle degraded predictively - the lookahead never fired"
+    );
+}
+
+/// The lookahead must not fire on a campaign that was never in trouble.
+///
+/// A predictor that degrades healthy plans costs area-time for nothing, which
+/// is a worse failure than reacting late: the campaign under-delivers and the
+/// telemetry says it was deliberate.
+#[test]
+fn looking_ahead_does_not_degrade_a_healthy_campaign() {
+    let plan = load_ground_plan("uplink_nominal.bin").expect("decodes");
+    let mut sc = CampaignScenario::new(1, 0.0);
+    sc.t_ms = plan.epoch_ms;
+    let mut mgr = sc.manager::<f64>(SAT, 0.038);
+    mgr.accept(plan, sc.t_ms).expect("accepted");
+    let report = sc.run(&mut mgr, 3.0 * 3600.0);
+    assert_eq!(
+        report.degraded_cycles,
+        0,
+        "the lookahead degraded a campaign whose worst momentum was {:.1}%",
+        report.worst_momentum_fraction * 100.0
+    );
+}

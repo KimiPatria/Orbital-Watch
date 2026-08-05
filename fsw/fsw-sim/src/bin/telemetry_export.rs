@@ -18,10 +18,13 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Instant;
 
+type Film = (&'static str, fn() -> Result<(String, String), String>);
+
 use fsw_core::attitude::Quat;
 use fsw_core::linalg::Vec3;
 use fsw_core::modes::FlightComputer;
 use fsw_sim::campaign_run::{load_ground_plan, CampaignScenario};
+use fsw_sim::faults::{FaultInjector, FaultKind, FaultWindow};
 use fsw_sim::telemetry::{campaign_film, scenario_film, FilmMeta};
 use fsw_sim::{Battery, PowerModel, Scenario};
 
@@ -57,11 +60,12 @@ fn main() -> ExitCode {
     }
 
     println!("writing films to {}", out_dir.display());
-    let films: Vec<(&str, fn() -> Result<(String, String), String>)> = vec![
+    let films: Vec<Film> = vec![
         ("detumble", detumble),
         ("acquisition", acquisition),
         ("campaign-nominal", campaign_nominal),
         ("campaign-degraded", campaign_degraded),
+        ("fault-recovery", fault_recovery),
     ];
 
     let mut wrote = 0usize;
@@ -202,6 +206,60 @@ fn acquisition() -> Result<(String, String), String> {
                drops out of Nominal and back several times before settling. \
                Neither is a failure; both are invisible in the acceptance \
                tables. Flight computer in f32.",
+        cadence_s: 1.0,
+    };
+    let json = scenario_film(&meta, &sc, &report);
+    Ok((label, json))
+}
+
+/// Phase 4: a gyro that develops a hard bias, and what the filter does about it.
+///
+/// The same run as `phase4_faults.rs::gyro_bias_step_is_absorbed_by_the_bias_state`,
+/// with its per-cycle record kept instead of discarded — so a change to the
+/// recovery logic changes this film and that test objects first.
+///
+/// This one is worth watching rather than reading, because the interesting part
+/// is a *sequence*, not a number. At 600 s the gyro picks up 0.3 deg/s on every
+/// axis. The estimator propagates on it, walks away from truth, and then starts
+/// rejecting the magnetometer and sun sensor as outliers — its innovation gate
+/// defending a state that is itself the problem. Watch `ee` climb while `sg`
+/// stays small: the filter is getting more wrong and no less confident, which is
+/// this project's recurring failure mode and the reason the two-vector mode gate
+/// exists. Then `rq` ticks: sustained rejection is read as evidence against the
+/// propagation, the fix is dropped, the wheels idle, and the vehicle re-acquires.
+fn fault_recovery() -> Result<(String, String), String> {
+    let mut sc = Scenario::starting_at(Vec3::new(0.002, -0.001, 0.0015), 4004, 1000.0);
+    sc.sample_every = 10; // every 1 s
+    sc.faults = FaultInjector::new(vec![FaultWindow {
+        kind: FaultKind::GyroBiasStep { rad_s: 0.3 * DEG },
+        start_s: 600.0,
+        end_s: 2400.0,
+    }]);
+
+    let mut fc = FlightComputer::<f32>::new();
+    let report = sc.run(&mut fc, 2_400.0);
+
+    let worst = report
+        .samples
+        .iter()
+        .map(|s| s.estimator_error_rad / DEG)
+        .fold(0.0_f64, f64::max);
+    let settled = report
+        .samples
+        .iter()
+        .rev()
+        .take(300)
+        .map(|s| s.estimator_error_rad / DEG)
+        .fold(0.0_f64, f64::max);
+    let reacquisitions = report.samples.last().map(|s| s.reacquisitions).unwrap_or(0);
+
+    let label = format!(
+        "Gyro bias step: {worst:.0} deg lost, {reacquisitions} re-acquisition, back to {settled:.2} deg"
+    );
+    let meta = FilmMeta {
+        name: "fault-recovery",
+        label: &label,
+        note: "At 600 s the gyro gains a hard 0.3 deg/s bias on every axis - a                step, not the slow random walk the filter is tuned for. The                estimator propagates on the corrupted rate, drifts, and then                begins rejecting good magnetometer and sun measurements as                outliers: the innovation gate that protects a correct state from                a bad sensor is now protecting a bad state from correct sensors.                Watch the estimator error climb while the reported sigma stays                small - confident and wrong, the same failure the two-vector mode                gate exists to prevent at acquisition. Recovery is not automatic                in the filter: sustained rejection is treated as evidence against                the propagation, so the flight computer drops its attitude fix,                falls back to Acquire with the wheels idle, and re-acquires from                geometry. Before that logic existed this run ended 180 deg out                and stayed there. Flight computer in f32.",
         cadence_s: 1.0,
     };
     let json = scenario_film(&meta, &sc, &report);

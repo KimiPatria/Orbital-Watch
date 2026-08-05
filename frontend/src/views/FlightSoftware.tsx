@@ -117,6 +117,10 @@ export function FlightSoftwareView() {
   if (!index || !film) return <Loader label="loading flight-software telemetry" />;
 
   const cur: FilmFrame | undefined = film.frames[Math.min(idx, film.frames.length - 1)];
+  // Whether this film is a fault-injection run at all. Checked over the whole
+  // trace rather than the current frame, so the readouts do not appear and
+  // vanish as playback crosses into the fault window.
+  const hasFaults = film.frames.some((f) => f.fault !== null);
   const realTime = film.cadence_s * rate;
 
   return (
@@ -255,6 +259,19 @@ export function FlightSoftwareView() {
                 value={cur?.area != null ? `${(cur.area * 1e4).toFixed(0)} cm²` : "—"} />
               <Readout label="illumination"
                 value={cur?.eclipsed ? "eclipse" : "sunlit"} />
+              {/* Only fault films carry these, and only they should show them:
+                  a "healthy" chip on every other film would be noise. */}
+              {hasFaults && (
+                <>
+                  <Readout label="injected fault"
+                    value={cur?.fault ? cur.fault.replace(/_/g, " ") : "none"}
+                    tone={cur?.fault ? "bad" : undefined} />
+                  <Readout label="re-acquisitions"
+                    value={cur?.reacquisitions != null ? String(cur.reacquisitions) : "—"}
+                    hint={cur?.reacquisitions ? "filter stopped believing itself" : undefined}
+                    tone={cur?.reacquisitions ? "warn" : undefined} />
+                </>
+              )}
             </>
           )}
         </div>

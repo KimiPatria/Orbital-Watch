@@ -57,6 +57,16 @@ export interface FilmFrame {
    * up. It is the evidence for what the sigma trace only hints at. */
   biasErrorRadS: number | null;
   area: number | null;
+  /** Name of the hardware fault being injected this frame, or null.
+   *
+   * Only fault-injection films carry this. It is the caption the rest of the
+   * trace needs: an estimator error that climbs for no visible reason reads as
+   * a bug, and the same climb next to "gyro_bias_step" reads as the point. */
+  fault: string | null;
+  /** Times the flight computer has given up its attitude fix and re-acquired.
+   *
+   * A step here is the moment the software stopped believing itself. */
+  reacquisitions: number | null;
 }
 
 export interface FilmVehicle {
@@ -139,6 +149,8 @@ function normalise(kind: Film["kind"], raw: any): FilmFrame {
       sigmaRad: null,
       biasErrorRadS: null,
       area: nz(raw.ac),
+      fault: null,
+      reacquisitions: null,
     };
   }
   return {
@@ -163,6 +175,8 @@ function normalise(kind: Film["kind"], raw: any): FilmFrame {
     sigmaRad: nz(raw.sg),
     biasErrorRadS: nz(raw.be),
     area: nz(raw.ar),
+    fault: typeof raw.fl === "string" ? raw.fl : null,
+    reacquisitions: nz(raw.rq),
   };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */

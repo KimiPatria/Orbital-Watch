@@ -20,6 +20,15 @@ export interface YRefLine {
   color?: string;
 }
 
+/** A filled interval between two curves — a calibrated quantile ribbon.
+ * Drawn under the lines so a band never hides the estimate it brackets. */
+export interface Band {
+  name: string;
+  color: string;
+  opacity?: number;
+  points: { x: number; lo: number; hi: number }[];
+}
+
 interface Hover {
   xPx: number;
   x: number;
@@ -39,9 +48,10 @@ export function LineChart(props: {
   showLegend?: boolean;
   annotations?: XAnnotation[];
   refLines?: YRefLine[];
+  bands?: Band[];
 }) {
   const {
-    series, height = 240, yLog = false,
+    series, height = 240, yLog = false, bands = [],
     xFmt = (v) => v.toFixed(1),
     yFmt = (v) => (yLog ? v.toExponential(0) : v.toFixed(2)),
   } = props;
@@ -53,14 +63,16 @@ export function LineChart(props: {
   const iw = Math.max(width - margin.left - margin.right, 50);
   const ih = height - margin.top - margin.bottom;
 
-  const { xs, ys, xTicks, yTicks, tf } = useMemo(() => {
+  const { xs, ys, xTicks, yTicks, tf, endLabelY } = useMemo(() => {
     // annotations/ref lines participate in the domain so they always land
     // inside the plot (e.g. an event marker just past the last data point)
     const allX = series
       .flatMap((s) => s.points.map((p) => p.x))
+      .concat(bands.flatMap((b) => b.points.map((p) => p.x)))
       .concat((props.annotations ?? []).map((a) => a.x));
     const allY = series
       .flatMap((s) => s.points.map((p) => p.y))
+      .concat(bands.flatMap((b) => b.points.flatMap((p) => [p.lo, p.hi])))
       .concat((props.refLines ?? []).map((r) => r.y))
       .filter((v) => !yLog || v > 0);
     const tf = (v: number) => (yLog ? Math.log10(Math.max(v, 1e-12)) : v);
@@ -76,8 +88,25 @@ export function LineChart(props: {
       const t = y0 + ((y1 - y0) * (i + 0.5)) / 4;
       return yLog ? 10 ** t : t;
     });
-    return { xs, ys, xTicks, yTicks, tf };
-  }, [series, iw, ih, yLog, props.annotations, props.refLines]);
+    // End-label vertical positions, pushed apart so two series finishing at
+    // the same height stay readable.
+    const raw = series.map((s) => {
+      const pts = yLog ? s.points.filter((p) => p.y > 0) : s.points;
+      return pts.length ? ys(pts[pts.length - 1].y) : null;
+    });
+    const order = raw
+      .map((y, i) => ({ y, i }))
+      .filter((o): o is { y: number; i: number } => o.y !== null)
+      .sort((a, b) => a.y - b.y);
+    const MIN_GAP = 13;
+    for (let k = 1; k < order.length; k++) {
+      if (order[k].y - order[k - 1].y < MIN_GAP) order[k].y = order[k - 1].y + MIN_GAP;
+    }
+    const endLabelY = [...raw];
+    for (const o of order) endLabelY[o.i] = o.y;
+
+    return { xs, ys, xTicks, yTicks, tf, endLabelY };
+  }, [series, bands, iw, ih, yLog, props.annotations, props.refLines]);
 
   const onMove = (e: React.MouseEvent<SVGRectElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -140,22 +169,46 @@ export function LineChart(props: {
           ))}
 
           {/* vertical event markers — labeled, never color alone */}
-          {props.annotations?.map((a) => (
-            <g key={`ann-${a.label}`} className="fade-in" style={{ animationDelay: "0.65s" }}>
-              <line x1={xs(a.x)} x2={xs(a.x)} y1={0} y2={ih}
-                stroke={a.color ?? "var(--text-muted)"} strokeWidth={1.5}
-                strokeDasharray="2 3" />
-              <text x={xs(a.x) - 6} y={12} textAnchor="end" fontSize={10.5}
-                fill={a.color ?? "var(--text-muted)"}>
-                {a.label}
-              </text>
-            </g>
-          ))}
+          {props.annotations?.map((a) => {
+            // Label sits left of the marker, unless that would run it off the
+            // plot — a marker near the y axis is exactly where an operating
+            // point tends to land.
+            const flip = xs(a.x) < 70;
+            return (
+              <g key={`ann-${a.label}`} className="fade-in" style={{ animationDelay: "0.65s" }}>
+                <line x1={xs(a.x)} x2={xs(a.x)} y1={0} y2={ih}
+                  stroke={a.color ?? "var(--text-muted)"} strokeWidth={1.5}
+                  strokeDasharray="2 3" />
+                <text x={xs(a.x) + (flip ? 6 : -6)} y={12}
+                  textAnchor={flip ? "start" : "end"} fontSize={10.5}
+                  fill={a.color ?? "var(--text-muted)"}>
+                  {a.label}
+                </text>
+              </g>
+            );
+          })}
 
-          {/* series lines + direct end labels, drawn in with a stagger */}
+          {/* calibrated ribbons, under the lines they bracket */}
+          {bands.map((b, bi) => {
+            const pts = yLog ? b.points.filter((p) => p.lo > 0 && p.hi > 0) : b.points;
+            if (pts.length < 2) return null;
+            const top = pts.map((p, i) => `${i ? "L" : "M"}${xs(p.x).toFixed(1)},${ys(p.hi).toFixed(1)}`).join("");
+            const bottom = [...pts].reverse().map((p) => `L${xs(p.x).toFixed(1)},${ys(p.lo).toFixed(1)}`).join("");
+            return (
+              <path key={b.name} d={`${top}${bottom}Z`} fill={b.color}
+                opacity={b.opacity ?? 0.14} stroke="none" className="fade-in"
+                style={{ animationDelay: `${0.2 + bi * 0.1}s` }} />
+            );
+          })}
+
+          {/* series lines + direct end labels, drawn in with a stagger.
+              End labels are nudged apart when two lines finish at nearly the
+              same height, which they do whenever one series is a reference
+              the others are meant to converge on. */}
           {series.map((s, si) => {
             const pts = yLog ? s.points.filter((p) => p.y > 0) : s.points;
             if (!pts.length) return null;
+            const labelY = endLabelY[si];
             const d = pts
               .map((p, i) => `${i ? "L" : "M"}${xs(p.x).toFixed(1)},${ys(p.y).toFixed(1)}`)
               .join("");
@@ -169,7 +222,7 @@ export function LineChart(props: {
                 <circle cx={xs(end.x)} cy={ys(end.y)} r={3}
                   fill={s.color} stroke="var(--surface-1)" strokeWidth={2}
                   className="svg-pop" style={{ animationDelay: `${0.9 + si * 0.15}s` }} />
-                <text x={xs(end.x) + 8} y={ys(end.y) + 4} fontSize={11.5}
+                <text x={xs(end.x) + 8} y={(labelY ?? ys(end.y)) + 4} fontSize={11.5}
                   fill="var(--text-secondary)" className="fade-in"
                   style={{ animationDelay: `${0.9 + si * 0.15}s` }}>
                   {s.name}

@@ -28,3 +28,9 @@ path = "src/bin/gate_b.rs"
 [[bin]]
 name = "telemetry-export"
 path = "src/bin/telemetry_export.rs"
+
+# Phase 4: onboard Pc against the ground segment's own answer. The deliverable
+# is the size of the disagreement, in the tradition of Gate B.
+[[bin]]
+name = "phase4-pc"
+path = "src/bin/phase4_pc.rs"

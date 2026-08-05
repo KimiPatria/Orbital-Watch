@@ -49,6 +49,7 @@ fn main() -> ExitCode {
         "dual-target" => dual_target(),
         "gate-a" => gate_a(&args[1..]),
         "gate-b" => gate_b(&args[1..]),
+        "phase4-pc" => phase4_pc(),
         "telemetry" => telemetry(&args[1..]),
         "help" | "--help" | "-h" => {
             print_help();
@@ -78,6 +79,7 @@ fsw test tiers
   cargo xtask dual-target   fsw-core builds for host AND thumbv7em-none-eabihf
   cargo xtask gate-a        measure emulated seconds per wall second
   cargo xtask gate-b        characterise f32 against the TLE uncertainty floor
+  cargo xtask phase4-pc     onboard Pc vs the ground segment's own answer
   cargo xtask telemetry     export the acceptance runs as films for the viewer
 
 telemetry options:
@@ -95,6 +97,7 @@ gate-a options:
 
 t2 options:
   --duration <s>  emulated seconds per window, default 120
+  --shard <i>/<n> run only the windows belonging to shard i of n
 "
     );
 }
@@ -379,6 +382,18 @@ fn tier2(args: &[String]) -> Result<(), String> {
         ]),
     )?;
 
+    // Shard selection, so CI can fan these across parallel runners. Renode
+    // windows are the slowest thing in the suite by an order of magnitude
+    // (Gate A: 16.2 emulated seconds per wall second) and they are wholly
+    // independent -- separate processes, separate ports, no shared state.
+    // Splitting them is the only reason tier 2 can be on every push at all.
+    let shard = match args.iter().position(|a| a == "--shard") {
+        Some(i) => Some(parse_shard(
+            args.get(i + 1).ok_or("--shard needs an argument, i/n")?,
+        )?),
+        None => None,
+    };
+
     let windows = [
         HilWindow {
             name: "acquisition in sunlight",
@@ -403,9 +418,36 @@ fn tier2(args: &[String]) -> Result<(), String> {
         },
     ];
 
-    println!("\n=== tier 2: {duration:.0} emulated seconds per window ===");
+    // Enumerate before filtering, so a window keeps the same port whichever
+    // shard runs it: two shards on one machine must not collide.
+    let selected: Vec<(usize, &HilWindow)> = windows
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| match shard {
+            Some((index, total)) => i % total == index,
+            None => true,
+        })
+        .collect();
+
+    match shard {
+        Some((i, n)) => println!(
+            "\n=== tier 2 shard {}/{}: {} of {} windows, {duration:.0} emulated s each ===",
+            i + 1,
+            n,
+            selected.len(),
+            windows.len()
+        ),
+        None => println!("\n=== tier 2: {duration:.0} emulated seconds per window ==="),
+    }
+    if selected.is_empty() {
+        // A matrix wider than the work should go green, not red -- but it has
+        // to say so, or a misconfigured matrix looks like a passing test run.
+        println!("  (no windows in this shard)");
+        return Ok(());
+    }
+
     let mut failures = 0;
-    for (i, w) in windows.iter().enumerate() {
+    for (i, w) in selected {
         let port = 3333 + i as u16;
         match run_hil_window(w, port) {
             Ok(json) => println!("  [ok]   {:<34} {json}", w.name),
@@ -416,9 +458,29 @@ fn tier2(args: &[String]) -> Result<(), String> {
         }
     }
     if failures > 0 {
-        return Err(format!("{failures} of {} windows failed", windows.len()));
+        return Err(format!("{failures} window(s) failed"));
     }
     Ok(())
+}
+
+/// Parse `--shard i/n`. One-based in the argument, zero-based internally,
+/// because that is how CI matrices are written and read.
+fn parse_shard(s: &str) -> Result<(usize, usize), String> {
+    let (a, b) = s
+        .split_once('/')
+        .ok_or_else(|| format!("--shard wants i/n, got `{s}`"))?;
+    let index: usize = a
+        .trim()
+        .parse()
+        .map_err(|_| format!("--shard index `{a}` is not a number"))?;
+    let total: usize = b
+        .trim()
+        .parse()
+        .map_err(|_| format!("--shard total `{b}` is not a number"))?;
+    if total == 0 || index == 0 || index > total {
+        return Err(format!("--shard {s} is out of range; want 1/n .. n/n"));
+    }
+    Ok((index - 1, total))
 }
 
 /// Tier 3: a full campaign in Renode. Hours, not seconds — see docs/gate-a.md
@@ -453,6 +515,26 @@ fn tier3() -> Result<(), String> {
 // ---------------------------------------------------------------- gate b ---
 
 /// Gate B: what single precision costs, against the TLE uncertainty floor.
+/// Phase 4: onboard collision probability against the ground segment's answer.
+///
+/// Release mode like gate-b, for the same reason: a debug build measures the
+/// optimiser, not the arithmetic.
+fn phase4_pc() -> Result<(), String> {
+    let root = workspace_root();
+    run(
+        "phase 4 Pc",
+        Command::new(cargo()).current_dir(&root).args([
+            "run",
+            "--quiet",
+            "-p",
+            "fsw-sim",
+            "--release",
+            "--bin",
+            "phase4-pc",
+        ]),
+    )
+}
+
 fn gate_b(args: &[String]) -> Result<(), String> {
     let root = workspace_root();
     let hours = args

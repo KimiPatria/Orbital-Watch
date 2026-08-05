@@ -16,6 +16,8 @@
 pub mod atmosphere;
 pub mod campaign_run;
 pub mod dynamics;
+pub mod faults;
+pub mod generated;
 pub mod hil;
 pub mod orbit;
 pub mod power;

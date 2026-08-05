@@ -24,8 +24,8 @@ Space-Track (opt.) ───┘             │  tle_history │   SGP4 batches 
                                            │ accumulates daily              │ Pc needs σ
                              training/ (offline) ─────────┐          ┌──────▼──────────┐
                              build_error_dataset          │ frozen   │ uncertainty     │
-                             train_uncertainty   ─────────┼─────────►│ model (JSON     │
-                             train_anomaly                │ artifacts│ artifact)       │
+                             train_uncertainty   ─────────┼─────────►│ model: quantile │
+                             train_anomaly                │ artifacts│ reg + conformal │
                                                           └─────────►│ maneuver detect │
                                                                      └──────┬──────────┘
                                     threshold gate (Pc or miss) ────────────┤
@@ -42,7 +42,7 @@ CelesTrak space weather ──► F10.7 / Ap ──┐                          
                               └──────────┬───────────┘   the SAME chain
                                          ▼
                               uplink command (DRGC v1) ──► flight software
-                                                           (another repo)
+                                                           (fsw/, this repo)
 ```
 
 ### Screening
@@ -64,31 +64,102 @@ short-encounter Pc formulation does not apply to them.
 
 ### The ML layer
 
-**1. TLE uncertainty-growth model.** Public TLEs ship with no covariance,
-and this project does not fabricate one. Instead it learns how SGP4
-position error actually grows with TLE age: for successive TLEs of the
-same object, propagate the older one to the newer one's epoch and measure
-the difference in the newer TLE's RSW frame. At catalog scale that yields
-a usable error signal. The model is log-linear per RSW component
-(`log σ = coef · features(age, perigee alt, ecc, B*)`), fit by OLS on
-`log|err|` with a half-normal intercept correction, and validated by
-per-object holdout sigma coverage (|err| ≤ 1σ should hold approximately
-68% of the time). Training exports a frozen JSON artifact; live inference
-is a bare numpy dot product. Until trained, a clearly-labeled physics
-prior ships in-repo, and every API response carries the provenance
-(`prior` vs `tle_history`).
+**1. TLE uncertainty model.** Public TLEs ship with no covariance, and this
+project does not fabricate one. Instead it learns how SGP4 position error
+actually grows with TLE age: for successive TLEs of the same object,
+propagate the older one to the newer one's epoch and measure the difference
+in the newer TLE's RSW frame. At catalog scale that yields a usable error
+signal.
+
+The interesting part is what happens to that signal afterwards, because the
+first version of this model got it wrong in a way worth describing.
+
+*What the first version did.* It fitted `log σ = coef · features(age,
+perigee alt, ecc, B*)` by OLS on `log|err|` with a half-normal intercept
+correction — a correction that is only valid if the errors are Gaussian.
+Holdout 2σ coverage came out at **0.81 / 0.77 / 0.84** against a 0.954
+target. It also trimmed the top 0.1% of errors before fitting, discarding
+exactly the tail whose under-coverage was the defect.
+
+*Where the tail actually came from.* Debris and spent rocket bodies have no
+propulsion. Split the same dataset by SATCAT object type and the along-track
+|z| at the 95.4th percentile is **2.38 for debris** — against a Gaussian
+ideal of 2.0 — but **10.2 for payloads**. The heavy tail was overwhelmingly
+unmodelled maneuvers, not propagation physics. The model was learning "SGP4
+error plus unmodelled burns" and reporting it as "SGP4 error".
+
+*What it does now.* Two layers, neither of which assumes a distribution:
+
+- **Quantile regression** (pinball loss, IRLS, pure numpy) on `log|err|`,
+  one coefficient vector per component per probability level. Predicting the
+  quantile directly beats predicting a scale and multiplying by a Gaussian z:
+  it cut pinball loss by 58% on along-track.
+- **Split-conformal calibration, Mondrian by orbit regime.** On a held-out
+  calibration split the residual `log|err| − predicted quantile` has its
+  (1−α) empirical quantile taken per regime; adding it back gives
+  finite-sample, distribution-free coverage *whether or not layer 1 is any
+  good*. Per-regime rather than global because conditional coverage is not
+  implied by marginal coverage, and measurably so — a single global
+  multiplier tuned to fix GEO over-inflates high LEO by an order of
+  magnitude.
+
+The training set is also maneuver-screened first, using the frozen detector
+below: a TLE pair that brackets a burn measures the burn, not propagation.
+So the model is explicitly conditional on *no detected maneuver*, which
+matches what the system already claims elsewhere — a flagged secondary
+invalidates its screening.
+
+Measured on held-out **objects** (not rows — rows from one object are
+heavily correlated):
+
+| component | 1σ | 2σ | 3σ | 2σ before |
+|---|---|---|---|---|
+| radial (R) | 0.687 | **0.955** | 0.997 | 0.784 |
+| along-track (S) | 0.665 | **0.947** | 0.997 | 0.696 |
+| cross-track (W) | 0.657 | **0.947** | 0.997 | 0.855 |
+
+A Student-t maximum-likelihood scale model was tried and **rejected**: it
+fitted ν of 0.5–1.8 (no finite mean) and its raw coverage was *worse* than
+OLS, because it fits the body and ignores the tail. That is recorded in the
+artifact under `rejected_models` rather than quietly dropped.
+
+Training exports a frozen JSON artifact; live inference is a numpy dot
+product plus an additive log-space offset. Until trained, a clearly-labeled
+physics prior ships in-repo, and every API response carries both the
+provenance (`prior` vs `tle_history`) and the calibration status — because
+"modeled uncertainty" and "modeled uncertainty with a measured coverage
+guarantee" are different claims.
 
 **2. Maneuver and anomaly detection.** Between consecutive TLEs, per-day
 element rates (mean motion, eccentricity, inclination, RAAN/argp residuals
 after subtracting the analytic J2 secular drift) are scored against robust
 per-regime statistics (median and MAD) learned offline from the same
-history. The score is the maximum robust z-value; the alert threshold is
-set from the training score distribution at a target contamination rate.
-A flagged secondary is called out in briefings, since a maneuvering object
-invalidates its screening.
+history. Element rates do not move independently — a genuine in-plane burn
+changes mean motion and eccentricity together — so the decision score is the
+robust **Mahalanobis** distance over the z vector, while the per-feature z
+vector is still what names which element moved.
+
+The threshold is **measured, not assumed**. There is no public maneuver log
+to score against, but debris and rocket bodies cannot maneuver, so their flag
+rate *is* a false-positive rate. That gives a labeled-negative set and an
+unlabeled mixture — a positive-unlabeled setting — and the operating point is
+chosen at a target FPR on the population that physically cannot fire:
+
+| | threshold | FPR (no propulsion) | flagged (payloads) | implied prevalence |
+|---|---|---|---|---|
+| previous | 419.5 | **0.000%** | 0.76% | — |
+| current | 21.9 | 1.01% | 15.5% | **14.6%** |
+
+The previous threshold came from an assumed contamination rate applied to a
+heavy-tailed score distribution, and the detector it produced was inert. The
+most-flagged objects under the current one are Starlink and Kuiper, which is
+the face-validity check that matters. `training/eval_anomaly.py` produces the
+full sweep and the score-function comparison.
 
 Train and serve parity is structural: training scripts import the same
-feature module the live pipeline serves with (`backend/app/ml/features.py`).
+feature module the live pipeline serves with (`backend/app/ml/features.py`),
+including the scoring functions themselves, so the score a threshold was
+calibrated against is the score that threshold is later applied to.
 
 ### Collision probability
 
@@ -166,6 +237,29 @@ Pc  = Φ(z) = ½ · (1 + erf(z / √2))
 SGP4 supplies none of this. It only produces the raw `r, v` state vectors
 that feed step 2. The probability math is entirely separate and runs at
 full precision on whatever covariance, learned or prior, it is handed.
+
+**6. Which σ the Gaussian integral gets, and the band around it.** The
+formulation above needs a covariance, but the calibrated model predicts
+*quantiles* of a distribution that is measurably not Gaussian. No single
+Gaussian matches a heavy-tailed distribution at every level, so the choice of
+where to match it is a real one, and it is not free: for a hard-body radius
+much smaller than σ and a miss small compared with σ — the usual case here,
+a few km against tens of km — Pc goes as `R²/(2 σ_x σ_y)`, so Pc scales as
+1/σ² and the anchor level directly scales the reported probability.
+
+Matching at a high quantile would inflate σ several-fold, spread the
+probability over a much larger ellipse, and *lower* Pc, which is the unsafe
+direction for a warning system. The integral has its mass in the body of the
+error distribution, so the equivalent Gaussian is matched there: σ is the
+value with 68.3% coverage, which is exactly what 1σ means for a Gaussian.
+
+The tail is not thereby ignored — it is reported. Every event carries
+`pc_lo`/`pc_hi` from re-running the same integral at the calibrated median
+and 99.7% equivalent-Gaussians (three deterministic evaluations, no Monte
+Carlo). The endpoints are taken as the min and max of what those produce
+rather than assumed from the input ordering, because a tighter covariance
+*raises* Pc at a close pass and *lowers* it once the miss is many σ out. The
+encounter-plane view draws the ellipse family the range came from.
 
 ### The agent layer
 
@@ -435,18 +529,42 @@ TLEs and the encounter are real; planning is pinned to
 same case `test_end_to_end_plan_against_a_real_screened_event` asserts on:
 
 ```
+lead time           52.3 h to TCA
+miss distance       1.23 km
+Pc                  7.22e-07
 drag authority      4.54e-07 m/s^2   (SGP4 B* finite difference, 476 km)
                     4.99e-07 m/s^2   (density-model cross-check, 9% apart)
-schedule            4 x 13.1 h at 0.100 m^2  (2.63x nominal frontal area)
-displacement        +39.4 km along-track, 1-sigma 14.0 km
-                    vs 26.2 km combined along-track position uncertainty
-miss distance       1.23 km  ->  29.00 km      (9.23 km at -2 sigma)
-Pc                  4.06e-06 ->  1.01e-06      (3.04e-06 worst case)
-decision deadline   2026-07-27T20:42Z          (43.6 h before TCA)
-model validity      orbit lowered 0.24 km, against a 62.5 km scale height;
-                    radial term not modelled: 0.28 km
-uplink              100 bytes, DRGC v1, 4 segments + CRC32
+best schedule       +39.37 km along-track displacement
+combined sigma_S    63.4 km          (asset TLE 3.2 d old, secondary 3.1 d)
+verdict             REFUSED - displacement smaller than the position
+                    uncertainty it would have to beat
 ```
+
+**This event does not certify, and that is the honest answer.** The planner
+refuses it in one sentence:
+
+> the best schedule displaces the asset 39.37 km, but the pair's combined
+> along-track position uncertainty at TCA is 63.4 km. Moving the asset less
+> far than its own position is known to does not reduce collision
+> probability: Pc is dominated by the size of the error ellipse, not by where
+> the predicted miss sits inside it, so it only went from 7.22e-07 to
+> 6.89e-07. Fresher tracking data, not a better schedule, is what this event
+> needs.
+
+Under the previous, uncalibrated uncertainty model the same event certified
+comfortably — combined along-track σ came out at 26.2 km, and a 39.4 km
+displacement cleared it. That σ was too small: its stated 2σ interval
+contained the true along-track error only 69.6% of the time. Calibrating the
+model raised the σ this feature has to beat by roughly 3×, and the worked
+example went from certified to refused without a single line of the planner
+changing.
+
+That is the most useful thing in this section. A refusal that is *correct* is
+worth more than a certification that rests on an under-stated error bar, and
+the arithmetic that produced the old answer was never wrong — only the
+uncertainty it was handed. The feature still certifies plans where the
+tracking supports it: a 39 km displacement clears the combined σ when both
+TLEs are younger than about 0.9 days.
 
 Both the before and after figures are recomputed from the TLEs current at
 planning time through the same chain — never taken from the stored screening
@@ -454,24 +572,57 @@ row, which was scored against whatever TLEs were current when the event was
 found. Comparing a stale `pc_before` against a fresh `pc_after` produces
 spectacular-looking improvements that are really just a TLE update; the plan
 reports `baseline.miss_drift_km` so the difference is visible rather than
-hidden.
+hidden. Here that drift is visible in the numbers above: the screening row
+recorded Pc 4.06e-06 at 1.42 km, the recomputed baseline is 7.22e-07 at
+1.23 km.
 
-The decision deadline is the operationally interesting number, and because
-displacement grows as t² the window shuts abruptly rather than gradually:
-this plan certifies at 52.3 h, 47.9 h and 43.6 h of lead, and fails at
-39.2 h. Four hours of hesitation is the difference between a certified plan
-and no plan at all.
+`test_end_to_end_plan_against_a_real_screened_event` asserts the full
+certified path and skips with the refusal reason when no plan certifies, so
+this outcome is recorded by the suite rather than hidden by it.
 
 ## Limitations
 
 - **No public covariance exists** for TLEs. The Pc values here use modeled
-  uncertainty from the trained growth model, or the labeled prior. Treat
+  uncertainty from the trained model, or the labeled prior. Treat
   them as order-of-magnitude screening indicators, not operational Pc.
   Real CDMs from operators or 18 SDS remain authoritative.
 - **The "truth" signal in training is itself a TLE.** The reference epoch
   state carries its own few-hundred-metre error, so near-zero-age samples
   measure reference noise. The fitted sigma floor absorbs this; growth
   rates, the useful part, are unaffected.
+- **The conformal guarantee assumes exchangeability, and clustered data
+  bends it.** Split conformal gives finite-sample coverage when calibration
+  and test points are exchangeable. Here they are split by *object*, and rows
+  within one object are heavily correlated, so the effective sample size is
+  far below the row count and the guarantee is best read as marginal over
+  objects. Measured holdout coverage lands at 0.947–0.955 against a 0.954
+  target; the residual few tenths of a percent is this, not noise in the
+  arithmetic.
+- **The uncertainty model is conditional on "no detected maneuver."** Pairs
+  spanning a flagged burn (11.0% of them) are excluded from fitting and
+  calibration. For an object that is actively maneuvering, the honest answer
+  is not a wider σ — it is that the screening is invalid, which the detector
+  reports separately.
+- **The maneuver labels are weak, not ground truth.** The false-positive rate
+  is measured against debris and rocket bodies, which genuinely cannot
+  maneuver, but they are not payloads: their orbits, ballistic coefficients
+  and altitude distribution differ, so a threshold calibrated on them is an
+  indication for payloads rather than a measurement. The prevalence estimate
+  additionally assumes the detector fires on a quiet payload at the same rate
+  it fires on debris. Both beat assuming a contamination rate outright, which
+  is what produced a threshold of 419 and a detector that flagged nothing.
+- **GEO is close to out of domain, and MEO is worse.** The feature vector
+  clips normalised perigee altitude, so everything above ~2800 km collapses
+  to one value and the model cannot distinguish a 3000 km orbit from GEO.
+  Conformal calibration still delivers coverage there by widening the
+  interval a long way, but a very wide certified interval is not the same as
+  a useful one. MEO has too few calibration samples to express a 99.7% level
+  at all and falls back to the global offset — recorded in the artifact under
+  `conformal_fallbacks` rather than hidden. The catalogue this system watches
+  is LEO; that is where the model is competent.
+- **No debris exists in the low-LEO, MEO or GEO regimes of the detector's
+  training data**, so the measured false-positive rate comes from the main
+  LEO band and is extrapolated to the others. The artifact lists which.
 - **SGP4 and TEME approximations:** ground tracks rotate by GMST only, with
   no polar motion and no TEME-to-PEF equinox correction, an error of
   hundreds of metres, far below TLE error.
@@ -535,17 +686,29 @@ Specific to differential-drag avoidance planning:
   planner charges an uncertainty term proportional to that fraction and
   refuses outright past one scale height.
 - **The axis this feature controls is the axis the uncertainty model
-  predicts worst.** Differential drag moves an asset along-track, and
-  along-track is where the trained model has documented 2σ undercoverage:
-  holdout coverage 0.772 against a 0.954 target, the worst of the three
-  components, because drag error is heavy-tailed. The two are the same
-  physics — along-track error grows as t² for the same reason displacement
-  does — and the model's fitted growth exponent (2.281 on `log1p(age)`) is
-  *steeper* than the t² the campaign delivers. So the uncertainty a campaign
-  must beat grows at least as fast as its own authority, which is precisely
-  why the achievable displacement-to-uncertainty ratio has a ceiling instead
-  of improving with lead time. This is a real limitation of the feature, not
-  a tuning problem.
+  predicts worst — and calibrating that model made the feature harder, not
+  easier.** Differential drag moves an asset along-track, and along-track was
+  where the previous model had its documented 2σ undercoverage (0.696 against
+  a 0.954 target, the worst of the three components). That undercoverage was
+  not free: it meant campaigns were being certified against an along-track
+  uncertainty that was roughly **3× too small**.
+
+  With the calibrated model the σ it must beat is the honest one, and the
+  consequence is concrete. The worked example below — a real screened event
+  with 3.2-day-old TLEs — no longer certifies: the best schedule displaces
+  the asset 39.4 km against a combined along-track uncertainty of 63.4 km,
+  and moving an asset less far than its own position is known to does not
+  reduce collision probability. The feature still certifies plans on fresher
+  tracking data (a 39 km displacement clears the combined σ for TLEs younger
+  than about 0.9 days), but the window is narrower than it looked.
+
+  This is the same physics from both ends — along-track error grows as t² for
+  the same reason displacement does — which is why the achievable
+  displacement-to-uncertainty ratio has a ceiling rather than improving with
+  lead time. The previous version of this README predicted that ceiling; the
+  calibration is what made it bite. It is a real limitation of the feature,
+  not a tuning problem, and **the correct response is fresher tracking data,
+  not a better schedule.**
 - **Lead time is capped by the screening horizon.** `horizon_days` defaults
   to 2.0, and displacement grows as t², so the shipped default finds events
   too late for most campaigns to certify. Planning is materially more useful
@@ -689,7 +852,8 @@ backend/
   ml_artifacts/    committed model artifacts (priors ship; trained replace them)
   vehicles.json    vehicle properties: which assets are steerable, and by how much
   tests/           pytest suite
-training/          offline scripts: collect, build dataset, train, export
+training/          offline scripts: collect, build dataset, train, evaluate,
+                   export (incl. eval_anomaly.py: weak-label detector scoring)
 data/replay/       committed archival TLE snapshots for replay scenarios
 frontend/          React + Vite: dashboard, 3D orbit view, encounter geometry,
                    uncertainty-model explorer, briefings, historical replay,

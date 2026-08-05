@@ -29,8 +29,10 @@
 
 pub mod attitude;
 pub mod campaign;
+pub mod conjunction;
 pub mod control;
 pub mod environment;
+pub mod generated;
 pub mod geometry;
 pub mod linalg;
 pub mod mekf;
@@ -38,6 +40,7 @@ pub mod modes;
 pub mod pointing;
 pub mod propagate;
 pub mod real;
+pub mod uncertainty;
 
 pub use attitude::Quat;
 pub use control::{

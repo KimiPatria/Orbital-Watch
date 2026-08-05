@@ -17,6 +17,7 @@
 //! ends up more stable than the real one.
 
 use crate::dynamics::{self, AttitudeState, VehicleModel};
+use crate::faults::FaultInjector;
 use crate::orbit::Orbit;
 use crate::sensors::SensorSuite;
 use fsw_core::attitude::Quat;
@@ -85,6 +86,13 @@ pub struct Sample {
     pub magnetometer_valid: bool,
     /// Projected frontal area the vehicle is presenting, m^2.
     pub area_m2: f64,
+    /// Name of the fault active this cycle, if any. Scenarios inject one
+    /// fault at a time, so a single name is the whole story; a run that
+    /// overlapped two would report the first.
+    pub fault: Option<&'static str>,
+    /// How many times the filter has been forced to re-acquire because its
+    /// own state stopped agreeing with its measurements.
+    pub reacquisitions: u32,
 }
 
 /// A scenario definition.
@@ -100,6 +108,10 @@ pub struct Scenario {
     pub q_cmd: Quat<f64>,
     /// Record a sample every N control cycles, to keep long runs cheap.
     pub sample_every: u32,
+    /// Scheduled hardware faults. Empty by default, so every existing scenario
+    /// is unchanged and a fault can never appear in a run that did not ask for
+    /// one.
+    pub faults: FaultInjector,
 }
 
 impl Scenario {
@@ -135,6 +147,7 @@ impl Scenario {
             ap: 9.0,
             q_cmd: Quat::identity(),
             sample_every: 10,
+            faults: FaultInjector::default(),
         }
     }
 
@@ -146,6 +159,8 @@ impl Scenario {
         let cycles = (duration_s / CONTROL_DT).round() as u64;
         let mut samples = Vec::with_capacity((cycles / self.sample_every as u64 + 1) as usize);
         let start_ms = self.t_ms;
+        // Held so a gyro dropout can coast rather than propagate on zero.
+        let mut last_gyro = Vec3::zero();
 
         for cycle in 0..cycles {
             let Some(orbit_state) = self.orbit.state_at(self.t_ms) else {
@@ -160,9 +175,23 @@ impl Scenario {
             );
 
             // --- sensors the flight computer reads at the top of the cycle ---
-            let gyro = self.sensors.read_gyro(self.state.omega, CONTROL_DT);
+            let t_rel_s = (self.t_ms - start_ms) as f64 / 1000.0;
+            let gyro_raw = self.sensors.read_gyro(self.state.omega, CONTROL_DT);
+            // A gyro dropout has to coast on the last good sample: the
+            // estimator's propagation step needs *a* rate, and holding the
+            // previous one is what real flight software does while it waits.
+            let gyro = match self.faults.gyro(t_rel_s, gyro_raw) {
+                Some(g) => {
+                    last_gyro = g;
+                    g
+                }
+                None => last_gyro,
+            };
             let sun_body_true = self.state.q.rotate_inv(env.sun_teme);
-            let sun_body = self.sensors.read_sun_sensor(sun_body_true, env.eclipsed);
+            let sun_body = self.faults.sun_sensor(
+                t_rel_s,
+                self.sensors.read_sun_sensor(sun_body_true, env.eclipsed),
+            );
 
             // Onboard reference models. Same functions the simulator used to
             // build truth -- see the README's Limitations about shared models.
@@ -175,8 +204,10 @@ impl Scenario {
             // converge from the magnetometer alone.
             if !fc.has_coarse_fix() {
                 if let Some(s) = sun_body {
-                    let b_body = self.sensors.read_magnetometer(env.b_body, Vec3::zero());
-                    fc.coarse_initialise(mag_ref, sun_ref, to_f(b_body), to_f(s));
+                    let raw = self.sensors.read_magnetometer(env.b_body, Vec3::zero());
+                    if let Some(b_body) = self.faults.magnetometer(t_rel_s, raw) {
+                        fc.coarse_initialise(mag_ref, sun_ref, to_f(b_body), to_f(s));
+                    }
                 }
             }
 
@@ -227,8 +258,12 @@ impl Scenario {
                 // the sampling window; during driving the reading is
                 // contaminated by the coil, which is exactly what the
                 // interleave exists to avoid.
-                let measured = self.sensors.read_magnetometer(env_sub.b_body, dipole);
-                fc.offer_magnetometer(to_f(measured), sub_t_ms);
+                let raw = self.sensors.read_magnetometer(env_sub.b_body, dipole);
+                // A dropout means the flight computer is offered nothing at
+                // all, which is not the same as being offered a zero field.
+                if let Some(measured) = self.faults.magnetometer(t_rel_s, raw) {
+                    fc.offer_magnetometer(to_f(measured), sub_t_ms);
+                }
             }
 
             fc.wheel_momentum = to_f(self.state.wheel_momentum);
@@ -257,6 +292,8 @@ impl Scenario {
                         .unwrap_or(f64::NAN),
                     eclipsed: env.eclipsed,
                     magnetometer_valid: report.magnetometer_valid,
+                    fault: self.faults.active_names(t_rel_s).first().copied(),
+                    reacquisitions: fc.reacquisitions(),
                     area_m2: self.vehicle.current_area(&self.state, &env),
                 });
             }

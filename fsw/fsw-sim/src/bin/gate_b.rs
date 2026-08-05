@@ -15,6 +15,7 @@ use fsw_core::linalg::Vec3;
 use fsw_core::modes::FlightComputer;
 use fsw_core::propagate::{flock_4g15_elements, Sgp4};
 use fsw_core::real::Real;
+use fsw_core::uncertainty::{sigma_rsw_km, OrbitFeatures};
 use fsw_sim::dynamics;
 use fsw_sim::orbit::Orbit;
 use fsw_sim::sensors::SensorSuite;
@@ -22,25 +23,28 @@ use fsw_sim::Scenario;
 
 const DEG: f64 = std::f64::consts::PI / 180.0;
 
-/// The ground segment's along-track 1-sigma, km, by TLE age in days.
-/// Computed from `backend/ml_artifacts/uncertainty_model.json` for this object.
-const TLE_SIGMA_S_KM: &[(f64, f64)] = &[(0.0, 0.626), (1.0, 3.041), (2.0, 7.670), (3.0, 14.784)];
-
+/// The ground segment's along-track 1-sigma, km, at a given TLE age.
+///
+/// Evaluated from the transcoded model rather than a hand-copied table. The
+/// table this replaced was taken from the *uncalibrated* artifact and went
+/// stale the moment the model was retrained -- which mattered, because
+/// recalibration moved along-track sigma by about 3x and Gate B's whole
+/// conclusion is a ratio against it. Reading the same constants flight reads
+/// removes that failure mode entirely.
 fn tle_sigma_s_km(age_days: f64) -> f64 {
-    // Log-linear between the tabulated ages, matching how the model itself
-    // behaves in age.
-    let t = TLE_SIGMA_S_KM;
-    if age_days <= t[0].0 {
-        return t[0].1;
-    }
-    for w in t.windows(2) {
-        if age_days <= w[1].0 {
-            let f = (age_days - w[0].0) / (w[1].0 - w[0].0);
-            return (w[0].1.ln() + f * (w[1].1.ln() - w[0].1.ln())).exp();
-        }
-    }
-    t[t.len() - 1].1
+    let f = OrbitFeatures::<f64> {
+        age_days,
+        perigee_alt_km: FLOCK_PERIGEE_ALT_KM,
+        ecc: FLOCK_ECC,
+        bstar: FLOCK_BSTAR,
+    };
+    sigma_rsw_km(f).y
 }
+
+/// FLOCK 4G-15's orbit properties, matching `flock_4g15_elements`.
+const FLOCK_PERIGEE_ALT_KM: f64 = 472.0;
+const FLOCK_ECC: f64 = 0.000_9;
+const FLOCK_BSTAR: f64 = 4.6e-4;
 
 fn to<T: Real>(v: Vec3<f64>) -> Vec3<T> {
     Vec3::new(T::lit(v.x), T::lit(v.y), T::lit(v.z))
@@ -295,9 +299,10 @@ fn main() {
 
     println!("GATE B — characterising f32 against the TLE uncertainty floor");
     println!("Object: FLOCK 4G-15 (NORAD 62678), perigee 471 km");
-    println!("Along-track 1-sigma from the ground segment's frozen model:");
-    for (age, km) in TLE_SIGMA_S_KM {
-        println!("  age {age:>4.1} d  ->  {km:>8.3} km");
+    println!("Along-track 1-sigma from the ground segment's frozen model,");
+    println!("evaluated from the same transcoded constants flight uses:");
+    for age in [0.0_f64, 1.0, 2.0, 3.0] {
+        println!("  age {age:>4.1} d  ->  {:>8.3} km", tle_sigma_s_km(age));
     }
 
     propagator_divergence();

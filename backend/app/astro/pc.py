@@ -31,25 +31,36 @@ def _chan_pc(u: float, v: float, tol: float = 1e-12, max_terms: int = 20000) -> 
     Pc = sum_m Poisson(m; v/2) * P[Poisson(u/2) > m], built iteratively so
     nothing overflows. Callers must keep u, v below ~2e4 (series length);
     pc_2d handles the near-deterministic extremes analytically.
+
+    The Poisson tail is accumulated directly rather than as `1 - cdf`. For the
+    inputs this system actually sees — a 10 m hard-body radius against
+    tens-of-km TLE uncertainty gives u ~ 1e-6 — that complement is
+    `1 - 0.9999995`, which throws away most of the significant digits even in
+    double precision, and all of them in single. `expm1` gives the m = 0 tail,
+    the dominant term in that regime, without ever forming the difference.
+
+    This was found by porting the routine to f32 for the flight software, where
+    the same expression returned a hard zero rather than a small number; the
+    double-precision version was quietly losing about six digits on the
+    smallest probabilities. See fsw/docs/phase-4.md.
     """
     import math
 
     half_u, half_v = u / 2.0, v / 2.0
-    exp_nu = math.exp(-half_u)
 
-    weight = math.exp(-half_v)     # Poisson(v/2) pmf at m
-    inner_term = exp_nu            # exp(-u/2) * (u/2)^m / m!
-    inner_cdf = exp_nu             # P[Poisson(u/2) <= m]
+    weight = math.exp(-half_v)      # Poisson(v/2) pmf at m
+    pmf = math.exp(-half_u)         # exp(-u/2) * (u/2)^m / m!, at m = 0
+    tail = -math.expm1(-half_u)     # P[Poisson(u/2) > 0], no cancellation
     pc = 0.0
     weight_mass = 0.0
     for m in range(max_terms):
-        pc += weight * max(1.0 - inner_cdf, 0.0)
+        pc += weight * tail
         weight_mass += weight
         if weight_mass > 1.0 - tol:
             break
         weight *= half_v / (m + 1)
-        inner_term *= half_u / (m + 1)
-        inner_cdf += inner_term
+        pmf *= half_u / (m + 1)     # now pmf(m+1)
+        tail = max(tail - pmf, 0.0)  # P[X > m+1] = P[X > m] - pmf(m+1)
     return min(max(pc, 0.0), 1.0)
 
 
@@ -123,3 +134,50 @@ def pc_2d(
         "plane_mu_km": mu.tolist(),
         "hbr_km": hbr_km,
     }
+
+
+def pc_band(
+    r1: np.ndarray, v1: np.ndarray,
+    r2: np.ndarray, v2: np.ndarray,
+    band1: dict, band2: dict,
+    hbr_km: float,
+) -> dict:
+    """Pc at the nominal covariance, plus the range implied by the uncertainty
+    model's own calibrated spread.
+
+    A single Pc reports more confidence than the inputs support. The learned
+    model predicts a *distribution* of position error, so the covariance handed
+    to the integral is itself uncertain, and re-running the integral at the
+    68.3% and 99.7% equivalent-Gaussians brackets what that costs.
+
+    Deterministic — three evaluations of the same short-encounter formulation,
+    not a Monte Carlo — so it is cheap enough to run inside the screening loop.
+
+    Note the endpoints are not ordered a priori: growing the covariance spreads
+    probability out of the hard-body disk when the miss is small and sweeps more
+    into it when the miss is large, so `pc_lo`/`pc_hi` are taken as the min and
+    max of what the three actually produce rather than assumed from the input
+    ordering.
+    """
+    nominal = pc_2d(r1, v1, r2, v2,
+                    covariance_teme(band1["nominal"], r1, v1),
+                    covariance_teme(band2["nominal"], r2, v2), hbr_km)
+    if not (band1.get("spread") and band2.get("spread")):
+        nominal["pc_lo"] = nominal["pc_hi"] = nominal["pc"]
+        nominal["pc_band"] = False
+        return nominal
+
+    values = [nominal["pc"]]
+    for end in ("lo", "hi"):
+        got = pc_2d(r1, v1, r2, v2,
+                    covariance_teme(band1[end], r1, v1),
+                    covariance_teme(band2[end], r2, v2), hbr_km)
+        values.append(got["pc"])
+        # Keep each end's projected covariance too: the encounter view draws
+        # the ellipse the number actually came from, and a band of Pc values
+        # with only the nominal ellipse drawn would be a picture of one of them.
+        nominal[f"plane_cov_{end}_km2"] = got["plane_cov_km2"]
+    nominal["pc_lo"] = float(min(values))
+    nominal["pc_hi"] = float(max(values))
+    nominal["pc_band"] = True
+    return nominal

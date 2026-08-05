@@ -81,6 +81,29 @@ pub struct ModeConfig<T> {
     /// [`crate::mekf::Mekf::seed`] for why this is inflated rather than left
     /// wherever the filter had driven it.
     pub coarse_fix_bias_sigma: T,
+    /// Consecutive cycles of *rejected* vector measurements after which the
+    /// filter's own state is distrusted and a re-acquisition is forced.
+    ///
+    /// # Why rejecting measurements can be the wrong answer
+    ///
+    /// The estimator gates measurements on their innovation, which is right
+    /// when a sensor glitches: one wild magnetometer sample should not drag
+    /// the attitude. But the gate cannot tell *which* side is wrong. If the
+    /// gyro develops a hard bias, the propagated attitude walks away from
+    /// truth, every perfectly good vector measurement then looks like an
+    /// outlier, and the filter rejects them all — protecting a wrong state
+    /// with the mechanism designed to protect a right one. It ends up
+    /// confidently, permanently wrong, which is the exact failure the
+    /// two-vector mode gate exists to prevent elsewhere.
+    ///
+    /// Sustained rejection is therefore read as evidence against the
+    /// propagation rather than against the sensors: drop the fix, idle the
+    /// wheels, and re-acquire from geometry.
+    ///
+    /// Found by fault injection (`fsw-sim/tests/phase4_faults.rs`); before
+    /// this existed, a 0.3 deg/s gyro bias step left the estimator 180 degrees
+    /// out and it never recovered.
+    pub reacquire_after_rejections: u32,
 }
 
 impl<T: Real> Default for ModeConfig<T> {
@@ -96,6 +119,10 @@ impl<T: Real> Default for ModeConfig<T> {
             // ~5 degrees.
             coarse_fix_sigma: T::lit(0.09),
             coarse_fix_bias_sigma: T::lit(1.0e-3),
+            // 30 s at 10 Hz. Long enough that an eclipse boundary or a burst
+            // of torquer contamination cannot trigger it, short enough that a
+            // genuinely wrong attitude is not flown for long.
+            reacquire_after_rejections: 300,
         }
     }
 }
@@ -131,6 +158,14 @@ pub struct FlightComputer<T: Real> {
     mode: Mode,
     dwell: u32,
     coarse_fix: bool,
+    /// Consecutive cycles in which a vector measurement was offered and every
+    /// one of them was rejected. Reset by any acceptance.
+    rejection_streak: u32,
+    /// Number of times the filter has been forced to re-acquire because its
+    /// own state stopped being consistent with the measurements. Downlinked:
+    /// a vehicle re-acquiring repeatedly has a hardware problem, and the
+    /// ground should see that rather than infer it.
+    reacquisitions: u32,
     /// Last magnetometer sample taken with the torquers off and settled.
     last_valid_mag: Option<Vec3<T>>,
     /// Dipole currently commanded, held so the caller knows what to energise
@@ -147,6 +182,8 @@ impl<T: Real> FlightComputer<T> {
             interleave: TorquerInterleave::default(),
             modes: ModeConfig::default(),
             wheel_momentum: Vec3::zero(),
+            rejection_streak: 0,
+            reacquisitions: 0,
             mode: Mode::Detumble,
             dwell: 0,
             coarse_fix: false,
@@ -208,6 +245,11 @@ impl<T: Real> FlightComputer<T> {
     /// attitude on its own — permanently blocks the TRIAD seed that could.
     pub fn has_coarse_fix(&self) -> bool {
         self.coarse_fix
+    }
+
+    /// How many times the filter has been forced to re-acquire.
+    pub fn reacquisitions(&self) -> u32 {
+        self.reacquisitions
     }
 
     /// Seed the estimator from two vector observations, if the geometry allows.
@@ -274,6 +316,42 @@ impl<T: Real> FlightComputer<T> {
         let omega_est = self.mekf.rate_estimate(gyro);
         let rate = omega_est.norm();
         let sigma = self.mekf.attitude_sigma();
+
+        // --- is the filter's own state still consistent with the world? ---
+        // Rejections only count when there was something to reject: in
+        // eclipse with no magnetometer sample, nothing was offered and
+        // silence is not evidence.
+        let offered = estimator.mag_accepted
+            || estimator.mag_rejected
+            || estimator.sun_accepted
+            || estimator.sun_rejected;
+        let accepted = estimator.mag_accepted || estimator.sun_accepted;
+        if offered {
+            if accepted {
+                self.rejection_streak = 0;
+            } else {
+                self.rejection_streak = self.rejection_streak.saturating_add(1);
+            }
+        }
+        if self.coarse_fix && self.rejection_streak >= self.modes.reacquire_after_rejections {
+            // Every measurement has disagreed for long enough that the cheaper
+            // explanation is the propagation, not the sensors. Give up the fix
+            // and fall back to Acquire, which idles the wheels: whatever is
+            // wrong, closing a control loop around this attitude makes it
+            // worse.
+            self.coarse_fix = false;
+            self.rejection_streak = 0;
+            self.reacquisitions = self.reacquisitions.saturating_add(1);
+            self.mode = Mode::Acquire;
+            self.dwell = 0;
+            // Reopen the filter so a fresh fix can actually take hold. Without
+            // this the covariance stays tight around the wrong state and the
+            // next good measurement is rejected too.
+            self.mekf.inflate(
+                self.modes.coarse_fix_sigma,
+                self.modes.coarse_fix_bias_sigma,
+            );
+        }
 
         self.update_mode(rate, sigma);
 

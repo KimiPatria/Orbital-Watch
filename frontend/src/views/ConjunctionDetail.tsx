@@ -51,11 +51,17 @@ export function ConjunctionDetailView() {
           <h2>Encounter plane</h2>
           {g ? (
             <>
-              <EncounterPlane cov={g.plane_cov_km2} mu={g.plane_mu_km} hbrKm={g.hbr_km} />
+              <EncounterPlane cov={g.plane_cov_km2} mu={g.plane_mu_km} hbrKm={g.hbr_km}
+                covBand={g.plane_cov_lo_km2 && g.plane_cov_hi_km2
+                  ? { lo: g.plane_cov_lo_km2, hi: g.plane_cov_hi_km2 } : null} />
               <p className="sub" style={{ marginTop: 10 }}>
                 The uncertainty ellipse is <b>modeled from TLE age</b> (source:{" "}
                 {g.uncertainty_provenance?.data_source}) — public TLEs carry no
                 covariance, so the rings are honest estimates, not tracked truth.
+                {g.uncertainty_provenance?.calibration === "conformal" && (
+                  <> Their width is <b>calibrated</b>: on held-out objects the
+                  stated levels contained the true error as often as they claim.</>
+                )}
               </p>
             </>
           ) : (
@@ -69,7 +75,17 @@ export function ConjunctionDetailView() {
             <table className="data"><tbody>
               <tr><td>Miss distance</td><td>{fmt.km(ev.miss_km, 3)} km</td></tr>
               <tr><td>Relative speed</td><td>{fmt.km(ev.rel_speed_kms, 2)} km/s</td></tr>
-              <tr><td>Collision probability</td><td>{fmt.pc(ev.pc)}</td></tr>
+              <tr>
+                <td>Collision probability</td>
+                <td>
+                  {fmt.pc(ev.pc)}
+                  {ev.pc_lo != null && ev.pc_hi != null && ev.pc_hi > ev.pc_lo && (
+                    <span className="muted">
+                      {" "}({fmt.pc(ev.pc_lo)} – {fmt.pc(ev.pc_hi)})
+                    </span>
+                  )}
+                </td>
+              </tr>
               <tr><td>Combined HBR</td><td>{ev.hbr_m.toFixed(0)} m</td></tr>
               {g && (
                 <tr>

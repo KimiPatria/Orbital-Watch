@@ -123,8 +123,9 @@ class _CampaignUncertainty:
     drag moves. So it is added in quadrature to the asset's S component and
     nothing else.
 
-    Presented with the same interface `_build_event` already expects, so the
-    screening code stays untouched.
+    Presented with the same interface `_build_event` already expects — both
+    the point sigma and the calibrated band — so the screening code stays
+    untouched.
     """
 
     def __init__(self, base: UncertaintyModel, asset_norad: int, sigma_along_km: float):
@@ -132,11 +133,29 @@ class _CampaignUncertainty:
         self._asset_norad = asset_norad
         self._sigma_along_km = max(sigma_along_km, 0.0)
 
-    def sigma_for_tle(self, tle: ParsedTLE, at) -> np.ndarray:
-        sigma = np.array(self._base.sigma_for_tle(tle, at), dtype=float)
-        if tle.norad_id == self._asset_norad and self._sigma_along_km > 0:
+    def _inflate(self, sigma: np.ndarray, norad_id: int) -> np.ndarray:
+        sigma = np.array(sigma, dtype=float)
+        if norad_id == self._asset_norad and self._sigma_along_km > 0:
             sigma[1] = math.hypot(sigma[1], self._sigma_along_km)
         return sigma
+
+    def sigma_for_tle(self, tle: ParsedTLE, at) -> np.ndarray:
+        return self._inflate(self._base.sigma_for_tle(tle, at), tle.norad_id)
+
+    def sigma_band_for_tle(self, tle: ParsedTLE, at) -> dict:
+        """The same inflation applied at every end of the calibrated band.
+
+        The campaign's displacement error is independent of the TLE-age error,
+        so it adds in quadrature at each level rather than being folded in once
+        at the nominal and left out of the band's ends — which would make the
+        band narrower than the thing it is supposed to bracket.
+        """
+        band = self._base.sigma_band_for_tle(tle, at)
+        out = {"spread": band.get("spread", False)}
+        for end in ("lo", "nominal", "hi"):
+            if end in band:
+                out[end] = self._inflate(band[end], tle.norad_id)
+        return out
 
     @property
     def provenance(self) -> dict:

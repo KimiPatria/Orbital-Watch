@@ -67,6 +67,13 @@ pub struct CampaignSample {
     pub momentum_body: Vec3<f64>,
     /// TEME position, km.
     pub position_km: Vec3<f64>,
+    /// True when this cycle's degrade came from the momentum *projection*
+    /// rather than from momentum already being over the threshold. Kept
+    /// separate so a film can show the difference between acting early and
+    /// reacting late.
+    pub degraded_predictively: bool,
+    /// Momentum fraction the manager expected at the end of its lookahead.
+    pub projected_momentum_fraction: f64,
 }
 
 /// What the campaign did.
@@ -185,6 +192,11 @@ impl CampaignScenario {
         let mut momentum_peak = 0.0f64;
         let mut true_area_time = 0.0f64;
         let mut last_status = STATUS_NOMINAL;
+        // Carried between solves like `last_status`: the manager runs once a
+        // minute but samples are taken every cycle, so a sample reports the
+        // most recent decision rather than a gap.
+        let mut last_degraded_predictively = false;
+        let mut last_projected = 0.0_f64;
 
         for cycle in 0..cycles {
             let Some(orbit_state) = self.orbit.state_at(self.t_ms) else {
@@ -264,6 +276,8 @@ impl CampaignScenario {
                     power_override_cycles += 1;
                 }
                 last_status = out.status;
+                last_degraded_predictively = out.degraded_predictively;
+                last_projected = out.projected_momentum_fraction;
                 Some(out)
             } else {
                 None
@@ -369,9 +383,10 @@ impl CampaignScenario {
                     } else {
                         self.state.q.rotate_inv(env.sun_teme)
                     },
-                    momentum_body: self.state.wheel_momentum
-                        / self.controller.wheels.max_momentum,
+                    momentum_body: self.state.wheel_momentum / self.controller.wheels.max_momentum,
                     position_km: orbit_state.position_m / 1000.0,
+                    degraded_predictively: last_degraded_predictively,
+                    projected_momentum_fraction: last_projected,
                 });
             }
 

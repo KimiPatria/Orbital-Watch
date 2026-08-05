@@ -78,6 +78,11 @@ CREATE TABLE IF NOT EXISTS conjunctions (
     miss_km        REAL NOT NULL,
     rel_speed_kms  REAL NOT NULL,
     pc             REAL,
+    -- Pc re-evaluated at each end of the uncertainty model's calibrated band.
+    -- Null for rows screened before the model could express a band (a v1
+    -- artifact), which is not the same as a band of zero width.
+    pc_lo          REAL,
+    pc_hi          REAL,
     -- modeled 1-sigma position uncertainty (km) in each object's RSW frame
     sigma_asset    TEXT,        -- JSON [sR, sS, sW]
     sigma_object   TEXT,        -- JSON [sR, sS, sW]
@@ -203,6 +208,24 @@ CREATE TABLE IF NOT EXISTS meta (
 """
 
 
+# Columns added after the first release. `CREATE TABLE IF NOT EXISTS` silently
+# does nothing on an existing database, so a new column needs an explicit
+# ALTER. Applied by name against PRAGMA table_info, so re-running is a no-op
+# and an existing database is upgraded in place rather than rebuilt.
+ADDED_COLUMNS = [
+    ("conjunctions", "pc_lo", "REAL"),
+    ("conjunctions", "pc_hi", "REAL"),
+]
+
+
+def _apply_added_columns(conn: sqlite3.Connection) -> None:
+    for table, column, decl in ADDED_COLUMNS:
+        cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+        if cols and column not in cols:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
+    conn.commit()
+
+
 def get_conn(db_path: Path | None = None) -> sqlite3.Connection:
     """Thread-local connection (sqlite objects can't cross threads)."""
     path = Path(db_path or settings.db_path)
@@ -219,6 +242,7 @@ def get_conn(db_path: Path | None = None) -> sqlite3.Connection:
         conn.execute("PRAGMA synchronous=NORMAL")
         conn.execute("PRAGMA foreign_keys=ON")
         conn.executescript(SCHEMA)
+        _apply_added_columns(conn)
         conns[key] = conn
     return conn
 

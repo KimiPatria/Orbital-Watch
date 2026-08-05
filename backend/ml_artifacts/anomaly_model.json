@@ -1,10 +1,10 @@
 {
   "kind": "maneuver_anomaly",
-  "version": 1,
-  "trained_at": "2026-07-16T14:18:51.754570+00:00",
+  "version": 2,
+  "trained_at": "2026-08-04T05:07:28.870849+00:00",
   "data_source": "tle_history",
-  "n_samples": 55777,
-  "notes": "Robust per-regime element-rate statistics; score = max robust z. Threshold at the 99.500% quantile of train scores.",
+  "n_samples": 98893,
+  "notes": "Robust per-regime element-rate statistics; score = robust Mahalanobis distance over the z vector. Threshold set from a measured false-positive rate on debris and rocket bodies, which cannot maneuver.",
   "features": [
     "dn_rev_day2",
     "de_per_day",
@@ -17,87 +17,605 @@
       "name": "leo_low",
       "perigee_max_km": 400.0,
       "center": [
-        0.0003166633,
-        -2.0713e-06,
+        0.000122171,
+        2.899e-07,
         0.0,
-        -0.0016620607,
-        0.0403199682
+        -0.0015305946,
+        -0.1638243595
       ],
       "scale": [
-        0.00118257,
-        6.48462e-05,
-        0.00117134,
-        0.00347341,
-        31.0233
+        0.00110431,
+        3.37323e-05,
+        0.000593013,
+        0.0033369,
+        12.4316
       ],
-      "n_train": 3341
+      "corr": [
+        [
+          1.0,
+          0.027346,
+          -0.103966,
+          -0.140325,
+          -0.021736
+        ],
+        [
+          0.027346,
+          1.0,
+          0.122462,
+          -0.015273,
+          0.01247
+        ],
+        [
+          -0.103966,
+          0.122462,
+          1.0,
+          0.050911,
+          0.081368
+        ],
+        [
+          -0.140325,
+          -0.015273,
+          0.050911,
+          1.0,
+          -0.045467
+        ],
+        [
+          -0.021736,
+          0.01247,
+          0.081368,
+          -0.045467,
+          1.0
+        ]
+      ],
+      "n_train": 6450,
+      "n_never_maneuvers": 28
     },
     {
       "name": "leo",
       "perigee_max_km": 2000.0,
       "center": [
-        1.84204e-05,
-        2.135e-07,
+        1.32782e-05,
+        1.27e-08,
         0.0,
-        -0.0008779222,
-        0.1077817302
+        -0.0009799443,
+        0.0117047315
       ],
       "scale": [
-        0.000104933,
-        1.43799e-05,
-        0.00061529,
-        0.00258926,
-        5.32343
+        6.82286e-05,
+        1.11343e-05,
+        0.000383099,
+        0.0025554,
+        4.77779
       ],
-      "n_train": 49664
+      "corr": [
+        [
+          1.0,
+          0.010985,
+          -0.007345,
+          -0.096626,
+          0.00928
+        ],
+        [
+          0.010985,
+          1.0,
+          0.107609,
+          0.027087,
+          0.038855
+        ],
+        [
+          -0.007345,
+          0.107609,
+          1.0,
+          0.078033,
+          0.045264
+        ],
+        [
+          -0.096626,
+          0.027087,
+          0.078033,
+          1.0,
+          0.066257
+        ],
+        [
+          0.00928,
+          0.038855,
+          0.045264,
+          0.066257,
+          1.0
+        ]
+      ],
+      "n_train": 87942,
+      "n_never_maneuvers": 8487
     },
     {
       "name": "meo",
       "perigee_max_km": 20000.0,
       "center": [
-        0.0,
-        -2.006e-07,
-        -0.0002003642,
-        -0.0012969214,
-        -0.0134178491
+        5.92e-08,
+        -8.34e-08,
+        -0.0001002786,
+        -0.0012039182,
+        -0.0141816213
       ],
       "scale": [
         1e-06,
-        1.18939e-06,
-        0.000519058,
-        0.000310527,
-        0.0101558
+        1.37581e-06,
+        0.000503655,
+        0.000552723,
+        0.0149487
       ],
-      "n_train": 331
+      "corr": [
+        [
+          1.0,
+          -0.021748,
+          -0.042135,
+          -0.076681,
+          -0.031191
+        ],
+        [
+          -0.021748,
+          1.0,
+          -0.117366,
+          0.030569,
+          0.162365
+        ],
+        [
+          -0.042135,
+          -0.117366,
+          1.0,
+          0.019059,
+          -0.233103
+        ],
+        [
+          -0.076681,
+          0.030569,
+          0.019059,
+          1.0,
+          -0.316281
+        ],
+        [
+          -0.031191,
+          0.162365,
+          -0.233103,
+          -0.316281,
+          1.0
+        ]
+      ],
+      "n_train": 551,
+      "n_never_maneuvers": 0
     },
     {
       "name": "geo_high",
       "perigee_max_km": 1000000000,
       "center": [
-        2.1409e-06,
-        0.0,
-        0.0007013636,
-        0.4991765408,
-        -0.6293598294
+        1.1765e-06,
+        7.012e-07,
+        0.0006230811,
+        0.0155971196,
+        -0.0682694199
       ],
       "scale": [
-        5.85251e-06,
-        7.36512e-06,
-        0.003117,
-        2.7172,
-        5.06265
+        5.07267e-06,
+        5.80766e-06,
+        0.00265745,
+        1.82473,
+        3.32116
       ],
-      "n_train": 2441
+      "corr": [
+        [
+          1.0,
+          -0.06983,
+          0.002068,
+          -0.041442,
+          0.044908
+        ],
+        [
+          -0.06983,
+          1.0,
+          0.038905,
+          -0.021912,
+          0.10304
+        ],
+        [
+          0.002068,
+          0.038905,
+          1.0,
+          0.009566,
+          -0.001202
+        ],
+        [
+          -0.041442,
+          -0.021912,
+          0.009566,
+          1.0,
+          -0.685884
+        ],
+        [
+          0.044908,
+          0.10304,
+          -0.001202,
+          -0.685884,
+          1.0
+        ]
+      ],
+      "n_train": 3950,
+      "n_never_maneuvers": 0
     }
   ],
-  "threshold": 419.488,
+  "threshold": 21.886,
+  "calibration": "measured_fpr_weak_negatives",
+  "target_fpr": 0.01,
+  "regimes_without_measured_fpr": [
+    "leo_low",
+    "meo",
+    "geo_high"
+  ],
   "metrics": {
-    "train_flag_rate": 0.005002,
-    "contamination_target": 0.005,
+    "operating_point": {
+      "threshold": 21.886,
+      "fpr_never_maneuvers": 0.0101,
+      "flag_rate_payloads": 0.15502,
+      "prevalence_estimate": 0.14639,
+      "precision_estimate": 0.93485
+    },
+    "sweep": [
+      {
+        "threshold": 6.0898,
+        "fpr_never_maneuvers": 0.05003,
+        "flag_rate_payloads": 0.34163,
+        "prevalence_estimate": 0.30696,
+        "precision_estimate": 0.85356,
+        "target_fpr": 0.05
+      },
+      {
+        "threshold": 17.0757,
+        "fpr_never_maneuvers": 0.02008,
+        "flag_rate_payloads": 0.18583,
+        "prevalence_estimate": 0.16915,
+        "precision_estimate": 0.89193,
+        "target_fpr": 0.02
+      },
+      {
+        "threshold": 21.886,
+        "fpr_never_maneuvers": 0.0101,
+        "flag_rate_payloads": 0.15502,
+        "prevalence_estimate": 0.14639,
+        "precision_estimate": 0.93485,
+        "target_fpr": 0.01
+      },
+      {
+        "threshold": 26.5853,
+        "fpr_never_maneuvers": 0.00505,
+        "flag_rate_payloads": 0.1354,
+        "prevalence_estimate": 0.13101,
+        "precision_estimate": 0.9627,
+        "target_fpr": 0.005
+      },
+      {
+        "threshold": 35.1609,
+        "fpr_never_maneuvers": 0.00211,
+        "flag_rate_payloads": 0.10899,
+        "prevalence_estimate": 0.1071,
+        "precision_estimate": 0.9806,
+        "target_fpr": 0.002
+      },
+      {
+        "threshold": 48.9275,
+        "fpr_never_maneuvers": 0.00106,
+        "flag_rate_payloads": 0.08348,
+        "prevalence_estimate": 0.08251,
+        "precision_estimate": 0.98734,
+        "target_fpr": 0.001
+      }
+    ],
+    "roc": [
+      {
+        "threshold": 2.5881,
+        "fpr": 0.1064,
+        "flag_rate": 0.53709
+      },
+      {
+        "threshold": 2.9693,
+        "fpr": 0.09301,
+        "flag_rate": 0.50557
+      },
+      {
+        "threshold": 3.4066,
+        "fpr": 0.08233,
+        "flag_rate": 0.47493
+      },
+      {
+        "threshold": 3.9084,
+        "fpr": 0.07164,
+        "flag_rate": 0.44095
+      },
+      {
+        "threshold": 4.484,
+        "fpr": 0.06154,
+        "flag_rate": 0.40451
+      },
+      {
+        "threshold": 5.1445,
+        "fpr": 0.05578,
+        "flag_rate": 0.37385
+      },
+      {
+        "threshold": 5.9023,
+        "fpr": 0.05109,
+        "flag_rate": 0.34755
+      },
+      {
+        "threshold": 6.7716,
+        "fpr": 0.04639,
+        "flag_rate": 0.32297
+      },
+      {
+        "threshold": 7.769,
+        "fpr": 0.04298,
+        "flag_rate": 0.30036
+      },
+      {
+        "threshold": 8.9133,
+        "fpr": 0.03934,
+        "flag_rate": 0.27793
+      },
+      {
+        "threshold": 10.2262,
+        "fpr": 0.03582,
+        "flag_rate": 0.25792
+      },
+      {
+        "threshold": 11.7324,
+        "fpr": 0.031,
+        "flag_rate": 0.2375
+      },
+      {
+        "threshold": 13.4605,
+        "fpr": 0.02736,
+        "flag_rate": 0.21822
+      },
+      {
+        "threshold": 15.4431,
+        "fpr": 0.02314,
+        "flag_rate": 0.19904
+      },
+      {
+        "threshold": 17.7177,
+        "fpr": 0.01914,
+        "flag_rate": 0.18046
+      },
+      {
+        "threshold": 20.3274,
+        "fpr": 0.01362,
+        "flag_rate": 0.16355
+      },
+      {
+        "threshold": 23.3214,
+        "fpr": 0.00799,
+        "flag_rate": 0.14835
+      },
+      {
+        "threshold": 26.7565,
+        "fpr": 0.0047,
+        "flag_rate": 0.13468
+      },
+      {
+        "threshold": 30.6975,
+        "fpr": 0.00258,
+        "flag_rate": 0.12138
+      },
+      {
+        "threshold": 35.219,
+        "fpr": 0.002,
+        "flag_rate": 0.10886
+      },
+      {
+        "threshold": 40.4064,
+        "fpr": 0.00164,
+        "flag_rate": 0.0974
+      },
+      {
+        "threshold": 46.358,
+        "fpr": 0.00117,
+        "flag_rate": 0.08708
+      },
+      {
+        "threshold": 53.1861,
+        "fpr": 0.00082,
+        "flag_rate": 0.07813
+      },
+      {
+        "threshold": 61.0199,
+        "fpr": 0.00047,
+        "flag_rate": 0.07027
+      },
+      {
+        "threshold": 70.0077,
+        "fpr": 0.00012,
+        "flag_rate": 0.06377
+      },
+      {
+        "threshold": 80.3192,
+        "fpr": 0.00012,
+        "flag_rate": 0.05782
+      },
+      {
+        "threshold": 92.1495,
+        "fpr": 0.00012,
+        "flag_rate": 0.05282
+      },
+      {
+        "threshold": 105.7224,
+        "fpr": 0.0,
+        "flag_rate": 0.04774
+      },
+      {
+        "threshold": 121.2944,
+        "fpr": 0.0,
+        "flag_rate": 0.04279
+      },
+      {
+        "threshold": 139.16,
+        "fpr": 0.0,
+        "flag_rate": 0.03783
+      },
+      {
+        "threshold": 159.6571,
+        "fpr": 0.0,
+        "flag_rate": 0.03295
+      },
+      {
+        "threshold": 183.1732,
+        "fpr": 0.0,
+        "flag_rate": 0.02825
+      },
+      {
+        "threshold": 210.1531,
+        "fpr": 0.0,
+        "flag_rate": 0.02346
+      },
+      {
+        "threshold": 241.1068,
+        "fpr": 0.0,
+        "flag_rate": 0.01861
+      },
+      {
+        "threshold": 276.6198,
+        "fpr": 0.0,
+        "flag_rate": 0.01475
+      },
+      {
+        "threshold": 317.3636,
+        "fpr": 0.0,
+        "flag_rate": 0.01184
+      },
+      {
+        "threshold": 364.1085,
+        "fpr": 0.0,
+        "flag_rate": 0.00979
+      },
+      {
+        "threshold": 417.7386,
+        "fpr": 0.0,
+        "flag_rate": 0.00809
+      },
+      {
+        "threshold": 479.268,
+        "fpr": 0.0,
+        "flag_rate": 0.00693
+      },
+      {
+        "threshold": 549.8601,
+        "fpr": 0.0,
+        "flag_rate": 0.00599
+      },
+      {
+        "threshold": 630.8498,
+        "fpr": 0.0,
+        "flag_rate": 0.00491
+      },
+      {
+        "threshold": 723.7686,
+        "fpr": 0.0,
+        "flag_rate": 0.00392
+      },
+      {
+        "threshold": 830.3736,
+        "fpr": 0.0,
+        "flag_rate": 0.00289
+      },
+      {
+        "threshold": 952.6805,
+        "fpr": 0.0,
+        "flag_rate": 0.00185
+      },
+      {
+        "threshold": 1093.0023,
+        "fpr": 0.0,
+        "flag_rate": 0.00132
+      },
+      {
+        "threshold": 1253.9922,
+        "fpr": 0.0,
+        "flag_rate": 0.00092
+      },
+      {
+        "threshold": 1438.6946,
+        "fpr": 0.0,
+        "flag_rate": 0.00071
+      },
+      {
+        "threshold": 1650.602,
+        "fpr": 0.0,
+        "flag_rate": 0.00051
+      },
+      {
+        "threshold": 1893.7217,
+        "fpr": 0.0,
+        "flag_rate": 0.00034
+      },
+      {
+        "threshold": 2172.6508,
+        "fpr": 0.0,
+        "flag_rate": 0.00027
+      },
+      {
+        "threshold": 2492.6638,
+        "fpr": 0.0,
+        "flag_rate": 0.00021
+      },
+      {
+        "threshold": 2859.8119,
+        "fpr": 0.0,
+        "flag_rate": 0.00015
+      },
+      {
+        "threshold": 3281.0379,
+        "fpr": 0.0,
+        "flag_rate": 0.00012
+      },
+      {
+        "threshold": 3764.3069,
+        "fpr": 0.0,
+        "flag_rate": 0.0001
+      },
+      {
+        "threshold": 4318.7573,
+        "fpr": 0.0,
+        "flag_rate": 9e-05
+      },
+      {
+        "threshold": 4954.8735,
+        "fpr": 0.0,
+        "flag_rate": 8e-05
+      },
+      {
+        "threshold": 5684.6842,
+        "fpr": 0.0,
+        "flag_rate": 4e-05
+      },
+      {
+        "threshold": 6521.9898,
+        "fpr": 0.0,
+        "flag_rate": 4e-05
+      },
+      {
+        "threshold": 7482.6234,
+        "fpr": 0.0,
+        "flag_rate": 2e-05
+      },
+      {
+        "threshold": 8584.7502,
+        "fpr": 0.0,
+        "flag_rate": 1e-05
+      }
+    ],
+    "n_never_maneuvers": 8515,
+    "n_payloads": 90378,
     "score_quantiles": {
-      "p50": 2.288,
-      "p90": 26.604,
-      "p99": 255.11
+      "p50": 2.588,
+      "p90": 35.043,
+      "p99": 332.352
     }
   }
 }

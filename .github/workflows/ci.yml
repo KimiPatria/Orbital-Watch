@@ -73,16 +73,45 @@ jobs:
         working-directory: fsw
       - run: cargo clippy --all-targets -- -D warnings
         working-directory: fsw
+      # The flight software consumes the ground segment's uncertainty model as
+      # generated constants. If someone retrains and forgets to regenerate,
+      # flight and ground silently disagree about how uncertain the catalogue
+      # is -- so the committed copy is checked against the shipped artifact.
+      # Only the constants: the comparison cases need a screened database.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements.txt
+      - name: Generated flight constants match the shipped artifact
+        run: |
+          python scripts/export_flight_model.py --model-only
+          git diff --exit-code -- ../fsw/fsw-core/src/generated/
+        working-directory: backend
 
   # Tier 2: the flight software running on the emulated MCU, driven by the host
   # physics over a virtual UART. Short windows around the transients where
   # emulated and native behaviour would diverge first.
   #
-  # Tier 3 (full multi-day campaigns) is deliberately NOT here: Gate A puts a
-  # 72-hour campaign at several wall-hours, which needs the sharding that is a
-  # phase 4 deliverable.
+  # Tier 3 (full multi-day campaigns) is still deliberately NOT here: Gate A
+  # puts a 72-hour campaign at several wall-hours, which is beyond what
+  # sharding buys back on a three-window suite.
+  #
+  # Tier 2 IS sharded. Each window is an independent Renode process on its own
+  # port with no shared state, so they fan out across runners with no
+  # coordination; a window keeps its port assignment whichever shard picks it
+  # up. Wall time per job becomes the slowest single window rather than their
+  # sum, which is what lets emulated acceptance run on every push instead of
+  # nightly. `--shard i/n` is one-based to match how the matrix reads.
   fsw-renode:
     runs-on: ubuntu-latest
+    strategy:
+      # One failing window should not cancel the others: the whole point of
+      # separate windows is that they probe different transients, and knowing
+      # which ones survived is most of the diagnostic.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    name: fsw-renode (shard ${{ matrix.shard }}/3)
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -97,8 +126,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ./renode_1.16.0_amd64.deb
           renode --version
-      - name: Tier 2 - short Renode windows
-        run: cargo xtask t2 --duration 120
+      - name: Tier 2 - short Renode windows (shard ${{ matrix.shard }}/3)
+        run: cargo xtask t2 --duration 120 --shard ${{ matrix.shard }}/3
         working-directory: fsw
 
   # The golden wire vectors are decoded independently by the Python ground
@@ -116,6 +145,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: fsw
+      - run: pip install -r backend/requirements.txt pytest
       - name: Vectors are reproducible and decode on the ground side
         run: python -m pytest tests/test_vectors.py -q
         working-directory: backend

@@ -216,6 +216,14 @@ impl HilSimulator {
                 eclipsed: env.eclipsed,
                 magnetometer_valid: mag_sample.is_some(),
                 area_m2: self.vehicle.current_area(&self.state, &env),
+                // The HIL transport injects no faults: what is under test here
+                // is the real firmware binary over the real link, and adding a
+                // second variable would make a divergence unattributable.
+                // Fault injection is a native-scenario feature.
+                fault: None,
+                // Not carried in the telemetry frame, so the host cannot
+                // report it for an emulated run without inventing it.
+                reacquisitions: 0,
             });
         }
         self.cycle += 1;

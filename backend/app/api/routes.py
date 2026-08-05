@@ -154,7 +154,8 @@ def conjunctions(
 ) -> list[dict]:
     conn = get_conn()
     q = """SELECT c.id, c.asset_norad, c.object_norad, c.tca, c.miss_km,
-                  c.rel_speed_kms, c.pc, c.hbr_m, c.alerted, c.created_at,
+                  c.rel_speed_kms, c.pc, c.pc_lo, c.pc_hi,
+                  c.hbr_m, c.alerted, c.created_at,
                   a.name AS asset_name, o.name AS object_name,
                   o.object_type AS object_type
            FROM conjunctions c
@@ -484,9 +485,17 @@ def briefing_detail(briefing_id: int) -> dict:
 
 @router.get("/uncertainty/model")
 def uncertainty_model() -> dict:
-    """Artifact metadata + growth curves for representative orbit regimes —
-    powers the model-explorer view."""
+    """Artifact metadata, growth curves and calibration evidence — powers the
+    model-explorer view.
+
+    The calibration blocks (reliability, per-level metrics, the v1 baseline)
+    are read straight out of the frozen artifact rather than recomputed: they
+    are out-of-sample numbers measured at training time on a held-out split,
+    and recomputing them here against live data would quietly turn a holdout
+    measurement into an in-sample one.
+    """
     umodel = UncertaintyModel()
+    art = umodel.art
     regimes = [
         {"name": "ISS-like (420 km)", "perigee_alt_km": 420.0, "ecc": 0.0005, "bstar": 3e-4},
         {"name": "Sun-sync (700 km)", "perigee_alt_km": 700.0, "ecc": 0.001, "bstar": 5e-5},
@@ -494,19 +503,69 @@ def uncertainty_model() -> dict:
         {"name": "GEO", "perigee_alt_km": 35780.0, "ecc": 0.0002, "bstar": 1e-8},
     ]
     ages = np.linspace(0, 10, 60)
+    band_levels = [lv for lv in umodel.levels if lv >= 0.5] if umodel.version >= 2 else []
     curves = []
     for reg in regimes:
         pts = []
         for a in ages:
             s = umodel.sigma_rsw_km(float(a), reg["perigee_alt_km"], reg["ecc"], reg["bstar"])
-            pts.append({
+            pt = {
                 "age_days": round(float(a), 3),
                 "sigma_r_km": round(float(s[0]), 4),
                 "sigma_s_km": round(float(s[1]), 4),
                 "sigma_w_km": round(float(s[2]), 4),
-            })
+            }
+            # Calibrated quantile ribbons: the band a v2 artifact can actually
+            # certify, rather than a multiple of sigma the data never supported.
+            for lv in band_levels:
+                q = umodel.quantile_rsw_km(lv, float(a), reg["perigee_alt_km"],
+                                           reg["ecc"], reg["bstar"])
+                pt[f"q{lv}_r_km"] = round(float(q[0]), 4)
+                pt[f"q{lv}_s_km"] = round(float(q[1]), 4)
+                pt[f"q{lv}_w_km"] = round(float(q[2]), 4)
+            pts.append(pt)
         curves.append({"regime": reg["name"], "points": pts})
-    return {"provenance": umodel.provenance, "curves": curves}
+
+    return {
+        "provenance": umodel.provenance,
+        "curves": curves,
+        "levels": band_levels,
+        "calibration": {
+            "reliability": art.get("reliability"),
+            "metrics": art.get("metrics"),
+            "baseline_metrics": art.get("baseline_metrics"),
+            "conformal_fallbacks": art.get("conformal_fallbacks"),
+            "rejected_models": art.get("rejected_models"),
+            "regimes": art.get("regimes"),
+        } if umodel.version >= 2 else None,
+    }
+
+
+@router.get("/anomalies/model")
+def anomaly_model() -> dict:
+    """Detector provenance plus its measured operating-point curve.
+
+    The curve's y axis is a flag rate over an unlabeled payload population, not
+    a recall against known positives — there is no public maneuver log to score
+    against. Labeled as such so the UI cannot present it as a true ROC.
+    """
+    det = ManeuverDetector()
+    metrics = det.art.get("metrics") or {}
+    return {
+        "provenance": det.provenance,
+        "weak_labels": {
+            "negatives": "SATCAT DEB and R/B — no propulsion, so any flag is a "
+                         "false positive",
+            "positive_pool": "SATCAT PAY — an unlabeled mixture, not known "
+                             "positives",
+            "n_never_maneuvers": metrics.get("n_never_maneuvers"),
+            "n_payloads": metrics.get("n_payloads"),
+        },
+        "operating_point": metrics.get("operating_point"),
+        "sweep": metrics.get("sweep"),
+        "roc": metrics.get("roc"),
+        "regimes_without_measured_fpr": det.art.get("regimes_without_measured_fpr", []),
+    }
 
 
 # -------------------------------------------------------- historical replay ---

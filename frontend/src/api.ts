@@ -26,6 +26,21 @@ export interface ModelProvenance {
   trained_at: string | null;
   n_samples: number;
   notes?: string;
+  /** 2 once the model predicts calibrated quantiles rather than one sigma. */
+  version?: number;
+  /** "conformal" only when a coverage guarantee was actually measured. */
+  calibration?: string;
+  levels?: number[];
+  sigma_anchor_level?: number;
+  scoring?: string;
+  target_fpr?: number;
+  maneuver_screening?: {
+    applied: boolean;
+    detector_artifact?: string;
+    threshold?: number;
+    n_excluded?: number;
+    fraction_excluded?: number;
+  };
 }
 
 export interface WatchlistAsset {
@@ -57,6 +72,10 @@ export interface Conjunction {
   miss_km: number;
   rel_speed_kms: number;
   pc: number | null;
+  /** Pc re-evaluated at each end of the calibrated sigma band. Null on rows
+   *  screened before the model could express one. */
+  pc_lo: number | null;
+  pc_hi: number | null;
   hbr_m: number;
   alerted: number;
 }
@@ -73,6 +92,10 @@ export interface ConjunctionDetail extends Conjunction {
     rel_r_rsw_km: number[];
     rel_v_rsw_kms: number[];
     plane_cov_km2: number[][];
+    /** Projected covariance at each end of the calibrated band. Absent on
+     *  rows screened by a model that could not express one. */
+    plane_cov_lo_km2?: number[][] | null;
+    plane_cov_hi_km2?: number[][] | null;
     plane_mu_km: number[];
     hbr_km: number;
     asset_tle_age_days: number;
@@ -118,12 +141,58 @@ export interface CatalogPositions {
   points: { norad_id: number; name: string; r: number[]; watched: boolean }[];
 }
 
+/** One point of a growth curve. Beyond the three sigma columns it carries a
+ *  `q<level>_<component>_km` key per calibrated level, e.g. `q0.954_s_km`. */
+export type GrowthPoint = {
+  age_days: number;
+  sigma_r_km: number;
+  sigma_s_km: number;
+  sigma_w_km: number;
+} & Record<string, number>;
+
+export interface LevelMetrics {
+  coverage: number;
+  target: number;
+  pinball: number;
+  coverage_uncalibrated?: number;
+  coverage_by_regime?: Record<string, number>;
+}
+
 export interface UncertaintyModelInfo {
   provenance: ModelProvenance;
-  curves: {
-    regime: string;
-    points: { age_days: number; sigma_r_km: number; sigma_s_km: number; sigma_w_km: number }[];
-  }[];
+  curves: { regime: string; points: GrowthPoint[] }[];
+  levels: number[];
+  /** Null for a v1 artifact: it has no calibration evidence to show. */
+  calibration: {
+    reliability: Record<string, { nominal: number; empirical: number; empirical_v1: number }[]>;
+    metrics: Record<string, Record<string, LevelMetrics>>;
+    baseline_metrics: Record<string, Record<string, LevelMetrics>>;
+    conformal_fallbacks: Record<string, string[]>;
+    rejected_models: Record<string, string>;
+    regimes: { name: string; perigee_max_km: number }[];
+  } | null;
+}
+
+export interface AnomalyModelInfo {
+  provenance: ModelProvenance & { threshold: number };
+  weak_labels: {
+    negatives: string;
+    positive_pool: string;
+    n_never_maneuvers: number | null;
+    n_payloads: number | null;
+  };
+  operating_point: OperatingPoint | null;
+  sweep: (OperatingPoint & { target_fpr: number })[] | null;
+  roc: { threshold: number; fpr: number; flag_rate: number }[] | null;
+  regimes_without_measured_fpr: string[];
+}
+
+export interface OperatingPoint {
+  threshold: number;
+  fpr_never_maneuvers: number;
+  flag_rate_payloads: number;
+  prevalence_estimate: number;
+  precision_estimate: number | null;
 }
 
 export interface BriefingSummary {
@@ -382,6 +451,7 @@ export const api = {
   catalogPositions: (limit = 6000) =>
     get<CatalogPositions>(`/api/catalog/positions?limit=${limit}`),
   uncertaintyModel: () => get<UncertaintyModelInfo>("/api/uncertainty/model"),
+  anomalyModel: () => get<AnomalyModelInfo>("/api/anomalies/model"),
   briefings: () => get<BriefingSummary[]>("/api/briefings"),
   briefing: (id: number) =>
     get<{ id: number; content_md: string; mode: string; model: string | null; created_at: string }>(

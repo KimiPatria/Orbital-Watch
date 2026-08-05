@@ -178,82 +178,74 @@ pub fn campaign_film(
     let mut out = String::with_capacity(report.samples.len() * 320 + 2048);
 
     out.push_str("{\n");
-    let _ = write!(out, "  \"schema\": {},\n", quoted(SCHEMA));
+    let _ = writeln!(out, "  \"schema\": {},", quoted(SCHEMA));
     out.push_str("  \"kind\": \"campaign\",\n");
-    let _ = write!(out, "  \"name\": {},\n", quoted(meta.name));
-    let _ = write!(out, "  \"label\": {},\n", quoted(meta.label));
-    let _ = write!(out, "  \"note\": {},\n", quoted(meta.note));
-    let _ = write!(out, "  \"cadence_s\": {},\n", num(meta.cadence_s, 3));
+    let _ = writeln!(out, "  \"name\": {},", quoted(meta.name));
+    let _ = writeln!(out, "  \"label\": {},", quoted(meta.label));
+    let _ = writeln!(out, "  \"note\": {},", quoted(meta.note));
+    let _ = writeln!(out, "  \"cadence_s\": {},", num(meta.cadence_s, 3));
 
     // The vehicle, so the viewer can draw the body and the area function to
     // scale instead of inventing a shape.
     let area = &sc.vehicle.area;
     out.push_str("  \"vehicle\": {\n");
-    let _ = write!(
+    let _ = writeln!(out, "    \"area_coeff_m2\": {},", vec3(area.coeff, 6));
+    let _ = writeln!(out, "    \"min_area_m2\": {},", num(area.min_area(), 6));
+    let _ = writeln!(out, "    \"max_area_m2\": {},", num(area.max_area(), 6));
+    let _ = writeln!(
         out,
-        "    \"area_coeff_m2\": {},\n",
-        vec3(area.coeff, 6)
-    );
-    let _ = write!(out, "    \"min_area_m2\": {},\n", num(area.min_area(), 6));
-    let _ = write!(out, "    \"max_area_m2\": {},\n", num(area.max_area(), 6));
-    let _ = write!(
-        out,
-        "    \"inertia_kg_m2\": {},\n",
+        "    \"inertia_kg_m2\": {},",
         vec3(sc.vehicle.mass.inertia, 6)
     );
-    let _ = write!(
+    let _ = writeln!(
         out,
-        "    \"max_wheel_momentum_nms\": {}\n",
+        "    \"max_wheel_momentum_nms\": {}",
         num(sc.controller.wheels.max_momentum, 6)
     );
     out.push_str("  },\n");
 
     // The verdict, computed the way the ground segment computes it.
     out.push_str("  \"result\": {\n");
-    let _ = write!(
+    let _ = writeln!(
         out,
-        "    \"planned_area_time_cm2_s\": {},\n",
+        "    \"planned_area_time_cm2_s\": {},",
         report.planned_area_time_cm2_s
     );
-    let _ = write!(
+    let _ = writeln!(
         out,
-        "    \"achieved_area_time_cm2_s\": {},\n",
+        "    \"achieved_area_time_cm2_s\": {},",
         report.achieved_area_time_cm2_s
     );
-    let _ = write!(
+    let _ = writeln!(
         out,
-        "    \"true_area_time_cm2_s\": {},\n",
+        "    \"true_area_time_cm2_s\": {},",
         num(report.true_area_time_cm2_s, 1)
     );
-    let _ = write!(out, "    \"ratio\": {},\n", num(report.ratio(), 5));
-    let _ = write!(
+    let _ = writeln!(out, "    \"ratio\": {},", num(report.ratio(), 5));
+    let _ = writeln!(
         out,
-        "    \"verdict\": {},\n",
+        "    \"verdict\": {},",
         quoted(report.verdict(tolerance))
     );
-    let _ = write!(
+    let _ = writeln!(out, "    \"divergence_tolerance\": {},", num(tolerance, 4));
+    let _ = writeln!(
         out,
-        "    \"divergence_tolerance\": {},\n",
-        num(tolerance, 4)
-    );
-    let _ = write!(
-        out,
-        "    \"worst_momentum_fraction\": {},\n",
+        "    \"worst_momentum_fraction\": {},",
         num(report.worst_momentum_fraction, 5)
     );
-    let _ = write!(
+    let _ = writeln!(
         out,
-        "    \"min_battery_soc\": {},\n",
+        "    \"min_battery_soc\": {},",
         num(report.min_battery_soc, 5)
     );
-    let _ = write!(out, "    \"degraded_cycles\": {},\n", report.degraded_cycles);
-    let _ = write!(
+    let _ = writeln!(out, "    \"degraded_cycles\": {},", report.degraded_cycles);
+    let _ = writeln!(
         out,
-        "    \"power_override_cycles\": {},\n",
+        "    \"power_override_cycles\": {},",
         report.power_override_cycles
     );
-    let _ = write!(out, "    \"reverted_cycles\": {},\n", report.reverted_cycles);
-    let _ = write!(out, "    \"cycles\": {}\n", report.cycles);
+    let _ = writeln!(out, "    \"reverted_cycles\": {},", report.reverted_cycles);
+    let _ = writeln!(out, "    \"cycles\": {}", report.cycles);
     out.push_str("  },\n");
 
     // Per-sample keys, documented once here rather than repeated 4000 times.
@@ -324,21 +316,21 @@ pub fn scenario_film(meta: &FilmMeta, sc: &Scenario, report: &ScenarioReport) ->
     let mut out = String::with_capacity(report.samples.len() * 220 + 2048);
 
     out.push_str("{\n");
-    let _ = write!(out, "  \"schema\": {},\n", quoted(SCHEMA));
+    let _ = writeln!(out, "  \"schema\": {},", quoted(SCHEMA));
     out.push_str("  \"kind\": \"attitude\",\n");
-    let _ = write!(out, "  \"name\": {},\n", quoted(meta.name));
-    let _ = write!(out, "  \"label\": {},\n", quoted(meta.label));
-    let _ = write!(out, "  \"note\": {},\n", quoted(meta.note));
-    let _ = write!(out, "  \"cadence_s\": {},\n", num(meta.cadence_s, 3));
+    let _ = writeln!(out, "  \"name\": {},", quoted(meta.name));
+    let _ = writeln!(out, "  \"label\": {},", quoted(meta.label));
+    let _ = writeln!(out, "  \"note\": {},", quoted(meta.note));
+    let _ = writeln!(out, "  \"cadence_s\": {},", num(meta.cadence_s, 3));
 
     let area = &sc.vehicle.area;
     out.push_str("  \"vehicle\": {\n");
-    let _ = write!(out, "    \"area_coeff_m2\": {},\n", vec3(area.coeff, 6));
-    let _ = write!(out, "    \"min_area_m2\": {},\n", num(area.min_area(), 6));
-    let _ = write!(out, "    \"max_area_m2\": {},\n", num(area.max_area(), 6));
-    let _ = write!(
+    let _ = writeln!(out, "    \"area_coeff_m2\": {},", vec3(area.coeff, 6));
+    let _ = writeln!(out, "    \"min_area_m2\": {},", num(area.min_area(), 6));
+    let _ = writeln!(out, "    \"max_area_m2\": {},", num(area.max_area(), 6));
+    let _ = writeln!(
         out,
-        "    \"inertia_kg_m2\": {}\n",
+        "    \"inertia_kg_m2\": {}",
         vec3(sc.vehicle.mass.inertia, 6)
     );
     out.push_str("  },\n");
@@ -359,7 +351,9 @@ pub fn scenario_film(meta: &FilmMeta, sc: &Scenario, report: &ScenarioReport) ->
 \n    \"q\": \"true attitude, body->TEME, [w,x,y,z]\",\
 \n    \"qe\": \"estimated attitude, [w,x,y,z]\",\
 \n    \"qc\": \"commanded attitude, [w,x,y,z]\",\
-\n    \"w\": \"true body rate vector, rad/s\"\
+\n    \"w\": \"true body rate vector, rad/s\",\
+\n    \"fl\": \"injected hardware fault active, or null\",\
+\n    \"rq\": \"forced re-acquisitions so far\"\
 \n  },\n",
     );
 
@@ -372,6 +366,7 @@ pub fn scenario_film(meta: &FilmMeta, sc: &Scenario, report: &ScenarioReport) ->
             out,
             "    {{\"t\":{},\"md\":{},\"rt\":{},\"pe\":{},\"ee\":{},\"sg\":{},\
              \"be\":{},\"h\":{},\"ec\":{},\"mv\":{},\"ar\":{},\
+             \"fl\":{},\"rq\":{},\
              \"q\":{},\"qe\":{},\"qc\":{},\"w\":{}}}",
             num(s.t_s, 2),
             quoted(mode_label(s.mode)),
@@ -384,6 +379,11 @@ pub fn scenario_film(meta: &FilmMeta, sc: &Scenario, report: &ScenarioReport) ->
             boolean(s.eclipsed),
             boolean(s.magnetometer_valid),
             num(s.area_m2, 6),
+            match s.fault {
+                Some(f) => quoted(f),
+                None => "null".to_string(),
+            },
+            s.reacquisitions,
             quat(s.q_true, 5),
             quat(s.q_est, 5),
             quat(s.q_cmd, 5),

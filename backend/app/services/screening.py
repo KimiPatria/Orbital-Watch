@@ -24,7 +24,7 @@ from typing import Callable
 import numpy as np
 
 from ..astro.frames import rsw_matrix
-from ..astro.pc import covariance_teme, pc_2d
+from ..astro.pc import pc_band
 from ..astro.propagate import propagate_many, propagate_one, time_grid
 from ..astro.tle import ParsedTLE, datetime_to_jd, parse_tle, tle_age_days
 from ..core.config import settings
@@ -141,16 +141,15 @@ def _build_event(
     if np.linalg.norm(v2 - v1) < settings.min_rel_speed_kms:
         return None
 
-    sig_a = umodel.sigma_for_tle(asset, tca)
-    sig_c = umodel.sigma_for_tle(cand, tca)
-    c1 = covariance_teme(sig_a, r1, v1)
-    c2 = covariance_teme(sig_c, r2, v2)
+    band_a = umodel.sigma_band_for_tle(asset, tca)
+    band_c = umodel.sigma_band_for_tle(cand, tca)
+    sig_a, sig_c = band_a["nominal"], band_c["nominal"]
 
     hbr_a = _hbr_for("PAYLOAD", asset_row.get("hbr_m"))
     hbr_c = _hbr_for(_object_type(conn, cand.norad_id))
     hbr_km = (hbr_a + hbr_c) / 1000.0
 
-    pc = pc_2d(r1, v1, r2, v2, c1, c2, hbr_km)
+    pc = pc_band(r1, v1, r2, v2, band_a, band_c, hbr_km)
 
     # Relative state in the asset's RSW frame (for the geometry view)
     m = rsw_matrix(r1, v1)
@@ -171,6 +170,20 @@ def _build_event(
         "asset_tle_age_days": tle_age_days(asset.epoch, tca),
         "object_tle_age_days": tle_age_days(cand.epoch, tca),
         "uncertainty_provenance": umodel.provenance,
+        # The sigmas at each end of the calibrated band, so the encounter view
+        # can draw the ellipse family the Pc range came from rather than
+        # redrawing the nominal one three times.
+        "sigma_band": {
+            end: {
+                "asset": [round(float(v), 4) for v in band_a[end]],
+                "object": [round(float(v), 4) for v in band_c[end]],
+            }
+            for end in ("lo", "nominal", "hi")
+            if end in band_a and end in band_c
+        },
+        "plane_cov_lo_km2": pc.get("plane_cov_lo_km2"),
+        "plane_cov_hi_km2": pc.get("plane_cov_hi_km2"),
+        "pc_band": pc.get("pc_band", False),
     }
     return {
         "asset_norad": asset.norad_id,
@@ -179,6 +192,8 @@ def _build_event(
         "miss_km": pc["miss_km"],
         "rel_speed_kms": pc["rel_speed_kms"],
         "pc": pc["pc"],
+        "pc_lo": pc.get("pc_lo"),
+        "pc_hi": pc.get("pc_hi"),
         "sigma_asset": json.dumps([round(x, 4) for x in sig_a.tolist()]),
         "sigma_object": json.dumps([round(x, 4) for x in sig_c.tolist()]),
         "geometry": json.dumps(geometry),
@@ -311,12 +326,14 @@ def _run_screening_inner(run_id: int, started: datetime, progress: ProgressCb) -
                         c.execute(
                             """INSERT OR IGNORE INTO conjunctions
                                (run_id, asset_norad, object_norad, tca, miss_km,
-                                rel_speed_kms, pc, sigma_asset, sigma_object,
+                                rel_speed_kms, pc, pc_lo, pc_hi,
+                                sigma_asset, sigma_object,
                                 geometry, hbr_m, created_at)
-                               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                             (
                                 run_id, ev["asset_norad"], ev["object_norad"], ev["tca"],
                                 ev["miss_km"], ev["rel_speed_kms"], ev["pc"],
+                                ev["pc_lo"], ev["pc_hi"],
                                 ev["sigma_asset"], ev["sigma_object"], ev["geometry"],
                                 ev["hbr_m"], now_iso,
                             ),

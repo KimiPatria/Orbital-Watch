@@ -227,6 +227,40 @@ impl<T: Real> Mekf<T> {
         self.initialised
     }
 
+    /// Widen the covariance without touching the state estimate.
+    ///
+    /// Used when the filter has decided its own state is suspect but has
+    /// nothing better to replace it with yet — sustained measurement rejection,
+    /// for instance. [`Mekf::seed`] cannot be used there because there is no
+    /// new attitude to seed *from*; what is needed is to stop being confident,
+    /// so that the next good measurement is accepted by the innovation gate
+    /// instead of being rejected as an outlier by the very covariance that has
+    /// gone wrong.
+    ///
+    /// Only widens: calling it on an already-uncertain filter must not make it
+    /// artificially confident.
+    pub fn inflate(&mut self, attitude_sigma: T, bias_sigma: T) {
+        let att_var = attitude_sigma * attitude_sigma;
+        let bias_var = bias_sigma * bias_sigma;
+        // Cross-terms go: the correlations were learned during the period now
+        // believed to be wrong, same argument as `seed`.
+        for i in 0..N {
+            for j in 0..N {
+                if i != j {
+                    self.p[i][j] = T::zero();
+                }
+            }
+        }
+        for i in 0..3 {
+            if self.p[i][i] < att_var {
+                self.p[i][i] = att_var;
+            }
+            if self.p[i + 3][i + 3] < bias_var {
+                self.p[i + 3][i + 3] = bias_var;
+            }
+        }
+    }
+
     /// Is the covariance still usable?
     ///
     /// Finite, symmetric-ish, and positive on the diagonal. Phase 4 injects

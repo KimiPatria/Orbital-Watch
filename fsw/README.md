@@ -46,7 +46,7 @@ the other — see [Contract parity](#contract-parity).
 
 | crate | what it is |
 |---|---|
-| [`fsw-core`](fsw-core/) | `no_std`, no alloc, no hardware. Attitude, environment models, MEKF, control, modes, geometry. Builds for **both** the MCU and the host. |
+| [`fsw-core`](fsw-core/) | `no_std`, no alloc, no hardware. Attitude, environment models, MEKF, control, modes, geometry, onboard conjunction assessment. Builds for **both** the MCU and the host. |
 | [`fsw-proto`](fsw-proto/) | `no_std` wire contract. Hand-written mirror of the ground segment's format. |
 | [`fsw-sim`](fsw-sim/) | Host-side physics. SGP4 orbit, rigid-body dynamics, disturbance torques, sensor models. `std`, `f64`. |
 | [`fsw-app`](fsw-app/) | Firmware binaries. RTIC, peripherals, telemetry. Cortex-M4F only. |
@@ -81,10 +81,12 @@ the reasons are in the Gate A write-up.
 cargo xtask t0            # tier 0: unit + property tests, host, seconds
 cargo xtask t1            # tier 1: closed-loop scenarios + phase 1 acceptance
 cargo xtask t2            # tier 2: short Renode windows, firmware on the MCU
+                          #   --shard i/n runs only that shard's windows
 cargo xtask t3            # tier 3: full campaign in Renode (long, manual)
 cargo xtask dual-target   # fsw-core builds for host AND thumbv7em-none-eabihf
 cargo xtask gate-a        # measure emulated seconds per wall second
 cargo xtask gate-b        # characterise f32 against the TLE uncertainty floor
+cargo xtask phase4-pc     # onboard Pc vs the ground segment's own answer
 cargo xtask telemetry     # export the acceptance runs as films for the viewer
 cargo xtask help
 ```
@@ -158,8 +160,49 @@ it, so `on_plan` here means the ground segment would agree. Four findings worth
 reading — including an attitude that was held to 0.07° and was still 20% wrong
 — in [`docs/phase-3.md`](docs/phase-3.md).
 
-Not yet built: onboard autonomy, fault injection and sharded acceptance
-(phase 4).
+**Phase 4 is partly complete.** The spacecraft computes its own collision
+probability, in `f32`, from the ground segment's frozen uncertainty model
+transcoded into flight constants:
+
+| criterion | result |
+|---|---|
+| formulation parity vs ground `f64` | **2.3e-13** |
+| `f32` precision cost | **3.0e-4** worst, 3.7e-5 mean |
+| end to end, onboard vs ground | **3.2e-4** worst |
+| uncertainty model vs frozen artifact | **9.5e-7** worst |
+
+Which makes onboard assessment limited by the catalogue's uncertainty rather
+than by the FPU. Getting there found a numerical bug in the *ground* segment's
+double-precision code — computing a Poisson tail as `1 - cdf` returns exactly
+zero in `f32` for a 10 m hard body against tens-of-km covariance, and was
+quietly costing about six digits in `f64` too. Both sides now use `expm1`.
+Full method and the finding in [`docs/phase-4.md`](docs/phase-4.md).
+
+**Fault injection** (`fsw-sim/src/faults.rs`) breaks sensors on a fixed schedule
+and asserts the vehicle notices, degrades safely and recovers. It found a real
+defect: a hard gyro bias step left the estimator **180 degrees wrong,
+permanently**. The mechanism is worth reading — the MEKF's innovation gate,
+which exists to stop one bad sample dragging the attitude, cannot tell which
+side of the comparison is wrong, so a corrupted propagation made every *good*
+measurement look like an outlier and the filter rejected them all. Sustained
+rejection is now read as evidence against the propagation: drop the fix, idle
+the wheels, re-acquire. Settled error went from 180 degrees to **0.14**.
+
+**Predictive campaign feasibility** closes the gap this README used to name
+itself. `MomentumForecast` projects the measured momentum accumulation rate
+forward and degrades before the wheels saturate rather than after. The band
+where that changes anything is narrow and measured: at 0.0025 Nms of storage,
+peak momentum falls from **86.6% to 67.9%** for about one part in fifty of
+delivered area-time. Below that band no policy helps; above it the lookahead
+correctly does nothing.
+
+**Tier 2 is sharded** — `cargo xtask t2 --shard i/n` — and CI runs the three
+Renode windows as a matrix, so wall time per job is the slowest single window
+rather than their sum.
+
+Still not built: onboard TCA search, fault injection under Renode, and uplink
+corruption as a mid-flight fault. All four phase 4 results, and what each one
+found, are in [`docs/phase-4.md`](docs/phase-4.md).
 
 ## Watching it
 
@@ -174,6 +217,7 @@ ground segment's UI replays them under **Flight Software**.
 | `acquisition` | a cold start in eclipse, converging on one reference vector, then the fix at sunrise |
 | `campaign-nominal` | the three-day plan, airflow sweeping the body frame once per orbit |
 | `campaign-degraded` | the same plan with the wheels shrunk tenfold, degrading and saying so |
+| `fault-recovery` | a gyro bias step: the estimator drifts while staying confident, then gives up its fix and re-acquires |
 
 They are the acceptance scenarios themselves — same seeds, same vehicle, same
 plan — rather than a demo built alongside them, so a change to the flight
@@ -235,7 +279,7 @@ emulated seconds per wall second** including the round trip.
 
 **Comfortably below the TLE uncertainty floor.** Over 72 hours the `f32`
 propagator differs from `f64` by **123 m along-track**, against a TLE 1-sigma
-of **14.8 km** — 0.8%, with a worst case of 3.2% at any horizon. The
+of **47.8 km** — 0.3%, with a worst case of 0.9% at any horizon. The
 estimator's contribution is a 0.022% projected-area error, which on a
 kilometre-scale campaign is about a metre.
 
@@ -265,9 +309,15 @@ the measurement does *not* cover: [`docs/gate-b.md`](docs/gate-b.md).
   the achievable envelope spans the commandable range, which is a defensible
   choice and still an assumption.
 - **Gate B's result is bounded by its scenario.** One object, one epoch, one
-  72-hour horizon. The ratio is worst at intermediate horizons (3.2% at 6 h),
-  not at the extremes, so "0.8% at 72 h" is not the number to quote alone. A
+  72-hour horizon. The ratio is worst at intermediate horizons (0.9% at 6 h),
+  not at the extremes, so "0.3% at 72 h" is not the number to quote alone. A
   higher-drag or more eccentric object would move it.
+- **Gate B's floor moved when the ground model was recalibrated.** The `f32`
+  divergence did not change; the TLE 1-sigma it is measured against went from
+  14.8 km to 47.8 km because the previous uncertainty model under-stated
+  along-track error by about 3x. `gate_b.rs` now evaluates the transcoded model
+  directly instead of carrying a hand-copied table, so the number cannot go
+  stale that way again.
 - **`f32` here means `f32` state with `f64` transcendentals.** `libm`'s
   `sinf`/`cosf` reduce arguments in double precision, which the propagator
   leans on heavily. A genuinely single-precision `libm` would give a worse
@@ -300,9 +350,16 @@ the measurement does *not* cover: [`docs/gate-b.md`](docs/gate-b.md).
   error is therefore not represented — only sensor noise is. A real
   magnetometer update also has to contend with the 20–30% difference between a
   dipole and the actual field, which would degrade the estimator numbers above.
-- **The Renode test tiers are not run in CI.** Tiers 0 and 1 only. The cost of
-  the higher tiers is characterised in the Gate A write-up but the sharding is
-  not built.
+- **Tier 3 is still not run in CI.** Tiers 0, 1 and 2 are; tier 2 is sharded
+  across a matrix. A full multi-day campaign is several wall-hours by Gate A's
+  arithmetic, which is beyond what sharding buys back on a three-window suite.
+- **Fault recovery is one policy, tested against six faults.** Sustained
+  measurement rejection triggers a re-acquisition, and that is the whole of the
+  fault response. There is no fault tree behind it and no systematic FDIR
+  design; six injected faults are evidence, not coverage.
+- **The momentum lookahead is a measured rate extrapolated linearly.** It cannot
+  see a disturbance that has not started, and outside the narrow band where the
+  wheels are marginal it either does nothing or costs area-time for no benefit.
 
 ## What this deliberately does not do
 

@@ -142,6 +142,16 @@ class _CampaignUncertainty:
     def sigma_for_tle(self, tle: ParsedTLE, at) -> np.ndarray:
         return self._inflate(self._base.sigma_for_tle(tle, at), tle.norad_id)
 
+    def _inflate_cov(self, cov, norad_id: int) -> np.ndarray:
+        """The same inflation on a full RSW covariance (km^2): the campaign
+        error is independent of the TLE error and lies on S alone, so it adds
+        sigma_along^2 to the S-S entry and leaves every correlation term as the
+        model gave it. Matches `_inflate` on the diagonal exactly."""
+        cov = np.array(cov, dtype=float)
+        if norad_id == self._asset_norad and self._sigma_along_km > 0:
+            cov[1, 1] += self._sigma_along_km ** 2
+        return cov
+
     def sigma_band_for_tle(self, tle: ParsedTLE, at) -> dict:
         """The same inflation applied at every end of the calibrated band.
 
@@ -149,12 +159,27 @@ class _CampaignUncertainty:
         so it adds in quadrature at each level rather than being folded in once
         at the nominal and left out of the band's ends — which would make the
         band narrower than the thing it is supposed to bracket.
+
+        Everything else the model put in the band is passed through, so the
+        planner scores a schedule with exactly the uncertainty screening uses
+        for the same event. For PI-GAT that is the full correlated covariance
+        at each end (`cov_<end>`, inflated on S like the sigmas) and, when the
+        mean correction is on, `mean_rsw_km`. Before 2026-12-02 the band was
+        rebuilt from the sigma vectors alone: the planner's Pc was a diagonal
+        approximation that differed from the screening row by 0.1x to 4e3x,
+        and with the mean correction on, its sigmas came from the "corrected"
+        conformal set without the shift that set assumes. A v2 band has no
+        `cov_*` or mean, so for v2 nothing changes.
         """
         band = self._base.sigma_band_for_tle(tle, at)
-        out = {"spread": band.get("spread", False)}
+        out = dict(band)
+        out["spread"] = band.get("spread", False)
         for end in ("lo", "nominal", "hi"):
             if end in band:
                 out[end] = self._inflate(band[end], tle.norad_id)
+            cov = band.get(f"cov_{end}")
+            if cov is not None:
+                out[f"cov_{end}"] = self._inflate_cov(cov, tle.norad_id)
         return out
 
     @property

@@ -15,8 +15,16 @@
 //! ground method, a difference in the answers would measure *model* choice and
 //! the precision question would be unanswerable. So this mirrors
 //! `backend/app/astro/pc.py` step for step, including its branch structure:
-//! Chan's series in the normal regime, an analytic 1D fallback when the series
-//! would need too many terms.
+//! Chan's series in the normal regime, and a direct adaptive quadrature of the
+//! disk integral when the series would need too many terms.
+//!
+//! That second branch used to be a straight-boundary shortcut,
+//! `Phi((R - d)/sigma_r)`: the mass of the whole half-plane beyond the disk's
+//! nearest edge. It is close to the disk's mass only when the disk is large
+//! against the covariance. For a thin, tilted encounter ellipse with the miss
+//! far out it returned Pc ~ 0.15 at a 20 km miss, where the integral is
+//! ~1e-220, so it produced false alerts on the ground and would have onboard.
+//! See [`disk_pc_quadrature`].
 //!
 //! # Chan's series
 //!
@@ -99,27 +107,256 @@ pub fn covariance_teme<T: Real>(sigma_rsw: Vec3<T>, r: Vec3<T>, v: Vec3<T>) -> O
     Some(m.matmul(d).matmul(m.transpose()))
 }
 
-/// Standard normal CDF, via `erf`.
-fn norm_cdf<T: Real>(z: T) -> T {
-    lit::<T>(0.5) * (T::one() + erf(z / lit::<T>(core::f64::consts::SQRT_2)))
+/// Complementary error function with *fractional* error below 1.2e-7 for
+/// every `x` (the Chebyshev fit known as `erfcc`, Numerical Recipes 6.2).
+///
+/// Relative, not absolute, accuracy is the point: the disk quadrature takes
+/// differences of far-tail probabilities, and `1 - erf(x)` has no
+/// significant digits left there. The A&S 7.1.26 `erf` this replaces was
+/// accurate in absolute terms only.
+fn erfc<T: Real>(x: T) -> T {
+    let z = x.abs();
+    let t = T::one() / (T::one() + lit::<T>(0.5) * z);
+    let c = |v: f64| lit::<T>(v);
+    let poly = c(-1.265_512_23)
+        + t * (c(1.000_023_68)
+            + t * (c(0.374_091_96)
+                + t * (c(0.096_784_18)
+                    + t * (c(-0.186_288_06)
+                        + t * (c(0.278_868_07)
+                            + t * (c(-1.135_203_98)
+                                + t * (c(1.488_515_87)
+                                    + t * (c(-0.822_152_23) + t * c(0.170_872_77)))))))));
+    let r = t * (-z * z + poly).exp();
+    if x >= T::zero() {
+        r
+    } else {
+        lit::<T>(2.0) - r
+    }
 }
 
-/// Abramowitz & Stegun 7.1.26. Accurate to ~1.5e-7 absolute, which is far
-/// finer than the `f32` epsilon this runs at and irrelevant against
-/// TLE-grade uncertainty.
+/// `erf(x)` with relative accuracy near zero: the Maclaurin series below 0.5
+/// (where `1 - erfc` would cancel), `1 - erfc` above it (where it does not).
 fn erf<T: Real>(x: T) -> T {
-    let sign = if x < T::zero() { -T::one() } else { T::one() };
-    let x = x.abs();
-    let t = T::one() / (T::one() + lit::<T>(0.3275911) * x);
-    let y = T::one()
-        - (((((lit::<T>(1.061405429) * t - lit::<T>(1.453152027)) * t) + lit::<T>(1.421413741))
-            * t
-            - lit::<T>(0.284496736))
-            * t
-            + lit::<T>(0.254829592))
-            * t
-            * (-x * x).exp();
-    sign * y
+    let z = x.abs();
+    let y = if z < lit::<T>(0.5) {
+        // 2/sqrt(pi) * sum (-1)^n z^(2n+1) / (n! (2n+1)); 12 terms reach 1e-20 at 0.5
+        let z2 = z * z;
+        let mut term = z; // (-1)^n z^(2n+1) / n!
+        let mut s = z;
+        for n in 1..12 {
+            term = -term * z2 / lit::<T>(n as f64);
+            s = s + term / lit::<T>(2.0 * n as f64 + 1.0);
+        }
+        s * lit::<T>(core::f64::consts::FRAC_2_SQRT_PI)
+    } else {
+        T::one() - erfc(z)
+    };
+    if x < T::zero() {
+        -y
+    } else {
+        y
+    }
+}
+
+/// `Phi(hi) - Phi(lo)` for `lo <= hi`, with no cancellation anywhere: a
+/// difference of upper tails when both are above zero, of lower tails when
+/// both are below, and a *sum* of two `erf`s when the interval straddles zero
+/// (a short chord across the axis is ~2h phi(0); writing it as
+/// `1 - erfc - erfc` lost `1.2e-7 / G` relative). Mirrors
+/// `pc.py::_gauss_interval_mass`.
+fn gauss_interval_mass<T: Real>(lo: T, hi: T) -> T {
+    let r2 = lit::<T>(core::f64::consts::SQRT_2);
+    let half = lit::<T>(0.5);
+    if lo >= T::zero() {
+        half * (erfc(lo / r2) - erfc(hi / r2))
+    } else if hi <= T::zero() {
+        half * (erfc(-hi / r2) - erfc(-lo / r2))
+    } else {
+        half * (erf(hi / r2) + erf(-lo / r2))
+    }
+}
+
+/// Panels the adaptive quadrature may use. A fixed array: no heap.
+const QUAD_MAX_PANELS: usize = 64;
+/// Integrand factors below `exp(-K^2/2)` are cut from the domain.
+const QUAD_K: f64 = 38.0;
+
+/// Gauss-Kronrod 7/15 (QUADPACK qk15): Kronrod abscissae on [0, 1] (the last
+/// is the centre), Kronrod weights, and the 7-point Gauss weights at the odd
+/// abscissae. The same constants as `pc.py`'s `_GK_*`.
+const GK_X: [f64; 8] = [
+    0.991_455_371_120_812_6,
+    0.949_107_912_342_758_5,
+    0.864_864_423_359_769_1,
+    0.741_531_185_599_394_4,
+    0.586_087_235_467_691_1,
+    0.405_845_151_377_397_2,
+    0.207_784_955_007_898_5,
+    0.0,
+];
+const GK_WK: [f64; 8] = [
+    0.022_935_322_010_529_225,
+    0.063_092_092_629_978_55,
+    0.104_790_010_322_250_18,
+    0.140_653_259_715_525_92,
+    0.169_004_726_639_267_9,
+    0.190_350_578_064_785_4,
+    0.204_432_940_075_298_9,
+    0.209_482_141_084_727_83,
+];
+const GK_WG: [f64; 4] = [
+    0.129_484_966_168_869_7,
+    0.279_705_391_489_276_7,
+    0.381_830_050_505_118_9,
+    0.417_959_183_673_469_4,
+];
+
+/// Mass of `N(0, diag(s1^2, s2^2))` over the disk of radius `r` centred at
+/// `(m1, m2)`: exact up to quadrature error, for any aspect ratio and miss.
+///
+/// Mirrors `pc.py::_disk_pc_quadrature` step for step (its docstring has the
+/// derivation): the major axis outside, the minor-axis chord integral in
+/// closed form inside, `a = ma + R sin t` to remove the chord-end square
+/// root, the domain cut to where a factor can exceed `exp(-K^2/2)`, initial
+/// panels split at the peak and switch-on angles, then globally adaptive
+/// Gauss-Kronrod 7/15 bisecting the worst panel until the summed error
+/// estimate is below `tol * |sum|` or [`QUAD_MAX_PANELS`] are in use. Every
+/// bound is fixed, so the cost is bounded: at most `15 * 2 * QUAD_MAX_PANELS`
+/// integrand evaluations, and only on this branch.
+fn disk_pc_quadrature<T: Real>(s1: T, s2: T, m1: T, m2: T, r: T) -> T {
+    if r <= T::zero() {
+        return T::zero();
+    }
+    let (big_s, ma, small_s, mb) = if s1 >= s2 {
+        (s1, m1, s2, m2.abs())
+    } else {
+        (s2, m2, s1, m1.abs())
+    };
+    let k = lit::<T>(QUAD_K);
+    let one = T::one();
+
+    let lo_sin = ((-k * big_s - ma) / r).max(-one);
+    let hi_sin = ((k * big_s - ma) / r).min(one);
+    if lo_sin > hi_sin {
+        return T::zero();
+    }
+    let mut t_lo = lo_sin.asin();
+    let mut t_hi = hi_sin.asin();
+    let reach = mb - k * small_s;
+    if reach > r {
+        return T::zero();
+    }
+    if reach > T::zero() {
+        let t_max = (reach / r).acos();
+        t_lo = t_lo.max(-t_max);
+        t_hi = t_hi.min(t_max);
+        if t_lo >= t_hi {
+            return T::zero();
+        }
+    }
+
+    // sqrt(2 pi) as a literal: f64::sqrt is not inherent under no_std.
+    let inv = one / (big_s * lit::<T>(2.506_628_274_631_000_2));
+    let f = |t: T| -> T {
+        let a = (ma + r * t.sin()) / big_s;
+        let h = r * t.cos();
+        h * inv
+            * (lit::<T>(-0.5) * a * a).exp()
+            * gauss_interval_mass((mb - h) / small_s, (mb + h) / small_s)
+    };
+    let gk = |a: T, b: T| -> (T, T) {
+        let half = lit::<T>(0.5);
+        let c = half * (a + b);
+        let hw = half * (b - a);
+        let fc = f(c);
+        let mut kr = lit::<T>(GK_WK[7]) * fc;
+        let mut g = lit::<T>(GK_WG[3]) * fc;
+        for j in 0..7 {
+            let dx = hw * lit::<T>(GK_X[j]);
+            let pair = f(c - dx) + f(c + dx);
+            kr = kr + lit::<T>(GK_WK[j]) * pair;
+            if j % 2 == 1 {
+                g = g + lit::<T>(GK_WG[j / 2]) * pair;
+            }
+        }
+        (kr * hw, (kr - g).abs() * hw)
+    };
+
+    // Initial cuts, as pc.py: domain ends, the major-axis peak, t = 0, and
+    // the chord reaching the major axis. Sorted; duplicates give empty
+    // panels, which are skipped.
+    let mut cuts = [T::zero(); 6];
+    let mut n_cuts = 0;
+    let mut candidates = [T::zero(); 6];
+    candidates[0] = t_lo;
+    candidates[1] = t_hi;
+    candidates[2] = (-ma / r).max(-one).min(one).asin();
+    candidates[3] = T::zero();
+    let mut n_cand = 4;
+    if mb < r {
+        let c = (mb / r).acos();
+        candidates[4] = -c;
+        candidates[5] = c;
+        n_cand = 6;
+    }
+    for &t in &candidates[..n_cand] {
+        if t >= t_lo && t <= t_hi {
+            cuts[n_cuts] = t;
+            n_cuts += 1;
+        }
+    }
+    let cuts = &mut cuts[..n_cuts];
+    for i in 1..cuts.len() {
+        let mut j = i;
+        while j > 0 && cuts[j - 1] > cuts[j] {
+            cuts.swap(j - 1, j);
+            j -= 1;
+        }
+    }
+
+    // Panels as (a, b, estimate, error). Removal shifts left and the two
+    // halves are appended: the order pc.py's list.pop / append produces.
+    let mut panels = [(T::zero(), T::zero(), T::zero(), T::zero()); QUAD_MAX_PANELS];
+    let mut n = 0;
+    for w in cuts.windows(2) {
+        if w[1] > w[0] {
+            let (e, er) = gk(w[0], w[1]);
+            panels[n] = (w[0], w[1], e, er);
+            n += 1;
+        }
+    }
+    let tol = lit::<T>(1e-10).max(lit::<T>(64.0) * T::eps());
+    while n > 0 {
+        let mut total = T::zero();
+        let mut err = T::zero();
+        let mut worst = 0;
+        for (i, p) in panels[..n].iter().enumerate() {
+            total = total + p.2;
+            err = err + p.3;
+            if p.3 > panels[worst].3 {
+                worst = i;
+            }
+        }
+        if err <= tol * total.abs() || n >= QUAD_MAX_PANELS {
+            break;
+        }
+        let (a, b, _, _) = panels[worst];
+        for i in worst..n - 1 {
+            panels[i] = panels[i + 1];
+        }
+        let m = lit::<T>(0.5) * (a + b);
+        let (e1, r1) = gk(a, m);
+        let (e2, r2) = gk(m, b);
+        panels[n - 1] = (a, m, e1, r1);
+        panels[n] = (m, b, e2, r2);
+        n += 1;
+    }
+    let mut total = T::zero();
+    for p in &panels[..n] {
+        total = total + p.2;
+    }
+    clamp01(total)
 }
 
 /// Chan's series. `u` and `v` must both be below [`SERIES_LIMIT`].
@@ -147,6 +384,16 @@ fn erf<T: Real>(x: T) -> T {
 ///
 /// This is a genuine `f32` hazard rather than a porting slip: the `f64` code it
 /// was ported from is correct, and stays correct, written the naive way.
+///
+/// # Later tails are not subtracted either
+///
+/// The recurrence `P[X > k] = P[X > k-1] - pmf(k)` above cancels as soon as
+/// the tail is small against the pmf, which for small `u` is from `k = 1` on:
+/// it leaves rounding residue of order `eps * tail` where the true tail is a
+/// factor `u/(2k)` smaller still. With `v` large, the Poisson(`v/2`) weights
+/// near `m ~ v/2` are O(0.02), and they amplified that residue into a fake
+/// Pc (on the ground, 5e-20 where the truth was below 1e-60). The tail is
+/// now summed directly while it is small; see [`poisson_tail_next`].
 fn chan_pc<T: Real>(u: T, v: T) -> T {
     let half_u = u / lit::<T>(2.0);
     let half_v = v / lit::<T>(2.0);
@@ -168,15 +415,43 @@ fn chan_pc<T: Real>(u: T, v: T) -> T {
         }
         let k = lit::<T>(m as f64 + 1.0);
         weight = weight * half_v / k;
-        pmf = pmf * half_u / k; // now pmf(m+1)
+        pmf = pmf * half_u / k; // now pmf(k), k = m + 1
 
-        // P[X > m+1] = P[X > m] - pmf(m+1)
-        tail = tail - pmf;
-        if tail < T::zero() {
-            tail = T::zero();
-        }
+        tail = poisson_tail_next(tail, pmf, half_u, m + 1);
     }
     clamp01(pc)
+}
+
+/// `P[Poisson(x) > k]` from `P[X > k-1]` and `pmf(k)`, without cancellation.
+/// Mirrors `pc.py::_poisson_tail_next`.
+///
+/// While `x < (k+2)/2` the tail is small against the pmf, so it is summed
+/// directly: `pmf(k+1) * (1 + x/(k+2) + x^2/((k+2)(k+3)) + ...)`, all terms
+/// positive and each at most half the last, stopped at 1e-17 relative (at
+/// most 64 terms, usually 2 or 3). Above that the subtraction is well
+/// conditioned and is kept.
+fn poisson_tail_next<T: Real>(prev_tail: T, pmf_k: T, x: T, k: usize) -> T {
+    let kf = lit::<T>(k as f64);
+    if x < lit::<T>(0.5) * (kf + lit::<T>(2.0)) {
+        let mut s = T::one();
+        let mut term = T::one();
+        let stop = lit::<T>(1e-17);
+        for i in 1..64 {
+            term = term * x / (kf + lit::<T>(1.0 + i as f64));
+            s = s + term;
+            if term < stop * s {
+                break;
+            }
+        }
+        pmf_k * x / (kf + T::one()) * s
+    } else {
+        let t = prev_tail - pmf_k;
+        if t < T::zero() {
+            T::zero()
+        } else {
+            t
+        }
+    }
 }
 
 fn clamp01<T: Real>(v: T) -> T {
@@ -211,8 +486,8 @@ fn eig2<T: Real>(a: T, b: T, d: T) -> (T, T, [T; 2]) {
 
 /// Collision probability from two states and two TEME covariances.
 ///
-/// Mirrors `pc.py::pc_2d`, including the near-deterministic fallback and the
-/// dead-centre basis choice.
+/// Mirrors `pc.py::pc_2d`, including the out-of-series quadrature branch and
+/// the dead-centre basis choice.
 ///
 /// The argument list is long because it mirrors the ground segment's signature
 /// term for term; bundling them into a struct here would make the two harder to
@@ -292,19 +567,9 @@ pub fn pc_2d<T: Real>(
 
     let limit = lit::<T>(SERIES_LIMIT);
     let pc = if u > limit || v_stat > limit {
-        // Near-deterministic: uncertainty tiny against the disk, or the miss
-        // many sigma out. Collapse to a 1D normal along the miss axis.
-        let sigma_r = if d > T::eps() {
-            let mu_hat = m_vec * (T::one() / d);
-            let cm = c * mu_hat;
-            let proj = mu_hat.dot(cm);
-            proj.max(floor).sqrt()
-        } else if sx > sy {
-            sx
-        } else {
-            sy
-        };
-        norm_cdf((hbr_km - d) / sigma_r)
+        // Outside the series' range (uncertainty tiny against the disk, or
+        // the miss many sigma out): integrate the disk directly.
+        disk_pc_quadrature(sx, sy, mu_x, mu_y, hbr_km)
     } else {
         chan_pc(u, v_stat)
     };
@@ -404,17 +669,95 @@ mod tests {
     }
 
     #[test]
-    fn erf_matches_known_values() {
-        let cases: [(f64, f64); 4] = [
-            (0.0, 0.0),
-            (0.5, 0.5204998778),
-            (1.0, 0.8427007929),
-            (2.0, 0.9953222650),
+    fn erf_is_relatively_accurate_near_zero() {
+        let cases: [(f64, f64); 5] = [
+            (1e-6, 1.128_379_167_095_512_6e-6),
+            (0.01, 0.011_283_415_555_849_618),
+            (0.49, 0.511_668_261_967_029_1),
+            (0.5, 0.520_499_877_813_046_5),
+            (2.0, 0.995_322_265_018_952_7),
         ];
         for (x, want) in cases {
-            assert!((erf(x) - want).abs() < 2e-7, "erf({x})");
+            let rel = ((erf(x) - want) / want).abs();
+            assert!(rel < 3e-7, "erf({x}) = {} want {want} ({rel:e})", erf(x));
+            assert!((erf(-x) + erf(x)).abs() == 0.0);
         }
-        assert!((erf(-1.0_f64) + 0.8427007929).abs() < 2e-7);
+    }
+
+    #[test]
+    fn erfc_is_relatively_accurate_into_the_tail() {
+        let cases: [(f64, f64); 6] = [
+            (0.0, 1.0),
+            (0.5, 0.479_500_122_186_953_5),
+            (1.0, 0.157_299_207_050_285_13),
+            (3.0, 2.209_049_699_858_544e-5),
+            (8.0, 1.122_429_717_298_292_8e-29),
+            (-1.0, 1.842_700_792_949_714_8),
+        ];
+        for (x, want) in cases {
+            let rel = ((erfc(x) - want) / want).abs();
+            assert!(rel < 2e-7, "erfc({x}) = {} want {want} ({rel:e})", erfc(x));
+        }
+    }
+
+    #[test]
+    fn thin_tilted_far_miss_is_not_a_false_alert() {
+        // The bug, end to end through pc_2d. head_on's encounter plane is
+        // spanned by z (the miss) and w = (1, 1, 0)/sqrt2. Build a 30 km x
+        // 50 m plane ellipse tilted 1.2 rad from the miss axis, split between
+        // the two objects; 20 km miss, 20 m disk. The old half-plane shortcut
+        // returned ~0.15; the integral is ~exp(-69000).
+        let (r1, v1, r2, v2) = head_on(20.0_f64);
+        let (ct, st) = (1.2_f64.cos(), 1.2_f64.sin());
+        let (a, b) = (30.0_f64 * 30.0, 0.05_f64 * 0.05);
+        let czz = a * ct * ct + b * st * st;
+        let cww = a * st * st + b * ct * ct;
+        let czw = (a - b) * ct * st;
+        let h = 0.5; // each object carries half
+        let ww = 0.5 * cww * h; // w = (1,1,0)/sqrt2 -> components w_i w_j = 1/2
+        let zw = core::f64::consts::FRAC_1_SQRT_2 * czw * h;
+        let c = Mat3::from_rows([[ww, ww, zw], [ww, ww, zw], [zw, zw, czz * h]]);
+        let got = pc_2d(r1, v1, r2, v2, c, c, 0.02, 0.05).unwrap();
+        assert!(got.pc < 1e-300, "pc {}", got.pc);
+        // and the projected plane covariance is the one constructed
+        let det = got.plane_cov_km2[0][0] * got.plane_cov_km2[1][1]
+            - got.plane_cov_km2[0][1] * got.plane_cov_km2[1][0];
+        assert!(
+            (det.sqrt() - 30.0 * 0.05).abs() < 1e-6,
+            "sqrt det {}",
+            det.sqrt()
+        );
+    }
+
+    #[test]
+    fn chan_tail_has_no_cancellation_floor() {
+        // Isotropic, so Chan is exact: u = 1.8e-5, v = 934 gives ~1e-208,
+        // where the subtraction recurrence returned eps-sized noise ~1e-20.
+        let got = chan_pc(1.8e-5_f64, 934.0);
+        assert!(got > 0.0 && got < 1e-200, "pc {got}");
+        let want = disk_pc_quadrature(1.0_f64, 1.0, 934.0_f64.sqrt(), 0.0, 1.8e-5_f64.sqrt());
+        assert!(((got - want) / want).abs() < 1e-6, "chan {got} quad {want}");
+    }
+
+    #[test]
+    fn quadrature_matches_the_ground_segment_values() {
+        // Reference values from pc.py::_disk_pc_quadrature, which was
+        // validated against an independent brute-force integral (the edge
+        // case against a refined strip integral, to 13 digits).
+        let cases: [(f64, f64, f64, f64, f64, f64); 3] = [
+            // (s1, s2, m1, m2, R, want)
+            (100.0, 1e-4, 5.0, 0.0035, 0.01, 7.464_360e-5), // needle across the axis
+            (1e-3, 5e-4, 0.05, 0.0, 0.05, 0.499_002_6),     // tiny sigma, on the edge
+            (0.2, 1e-4, 0.0, 0.0505, 0.05, 1.389_352_8e-9), // thin, just outside
+        ];
+        for (s1, s2, m1, m2, r, want) in cases {
+            let got = disk_pc_quadrature(s1, s2, m1, m2, r);
+            let rel = ((got - want) / want).abs();
+            assert!(rel < 1e-5, "f64 got {got} want {want} ({rel:e})");
+            let g32 = disk_pc_quadrature(s1 as f32, s2 as f32, m1 as f32, m2 as f32, r as f32);
+            let rel32 = ((g32 as f64 - want) / want).abs();
+            assert!(rel32 < 2e-3, "f32 got {g32} want {want} ({rel32:e})");
+        }
     }
 
     #[test]

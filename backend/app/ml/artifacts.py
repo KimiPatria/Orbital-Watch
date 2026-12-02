@@ -38,7 +38,49 @@ def load_anomaly_artifact() -> dict:
     return _load("anomaly_model.json", "anomaly_prior.json")
 
 
+PIGAT_ARTIFACT = "pigat_model.json"
+
+
+@lru_cache(maxsize=1)
+def load_pigat_artifact() -> dict | None:
+    """The PI-GAT artifact, or None when it has not been trained/dropped in.
+
+    Unlike the two above there is no shipped prior: PI-GAT is opt-in, and
+    "absent" is a normal state the dispatcher answers by serving v2."""
+    path = Path(ARTIFACT_DIR) / PIGAT_ARTIFACT
+    if not path.exists():
+        return None
+    with open(path, encoding="utf-8") as f:
+        art = json.load(f)
+    art["_artifact_file"] = PIGAT_ARTIFACT
+    return art
+
+
+PIGAT_REPORT = "pigat_report.json"
+
+
+@lru_cache(maxsize=1)
+def load_pigat_report() -> dict | None:
+    """The frozen PI-GAT test-benchmark payload (docs/pigat-design.md 6.2),
+    or None when no benchmark has been run. Read as-is: these are held-out
+    numbers measured once, so the explorer must never recompute them."""
+    path = Path(ARTIFACT_DIR) / PIGAT_REPORT
+    if not path.exists():
+        return None
+    with open(path, encoding="utf-8") as f:
+        rep = json.load(f)
+    rep["_report_file"] = PIGAT_REPORT
+    return rep
+
+
 def reload_artifacts() -> None:
     """Drop caches (e.g. after dropping in freshly trained artifacts)."""
     load_uncertainty_artifact.cache_clear()
     load_anomaly_artifact.cache_clear()
+    load_pigat_artifact.cache_clear()
+    load_pigat_report.cache_clear()
+    # The PI-GAT serving caches hold a network and per-day contexts built
+    # from the old artifact; drop them too (imported lazily: pigat imports
+    # this module).
+    from . import pigat
+    pigat.clear_caches()

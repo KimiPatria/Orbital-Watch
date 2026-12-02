@@ -84,6 +84,14 @@ button.run-btn {
 button.run-btn:hover:not(:disabled) { border-color: var(--series-1); }
 button.run-btn:disabled { color: var(--text-muted); cursor: default; }
 
+.text-input {
+  font: inherit; color: var(--text-primary);
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 10px;
+}
+.text-input:focus { outline: none; border-color: var(--series-1); }
+table.data.nowrap-mono td.mono { white-space: nowrap; }
+
 /* ---- layout primitives ---- */
 .grid { display: grid; gap: 14px; }
 .tiles { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }

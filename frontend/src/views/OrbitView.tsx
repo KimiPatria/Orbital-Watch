@@ -5,14 +5,23 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Line, OrbitControls, Stars } from "@react-three/drei";
 import {
   api, fmt, riskBand,
-  type CatalogPositions, type Conjunction, type OrbitTracks, type WatchlistAsset,
+  type CatalogPositions, type Conjunction, type OrbitTracks, type TrackUncertainty,
+  type WatchlistAsset,
 } from "../api";
 import { BrandSplash } from "../components/BrandSplash";
-import { EncounterInspector } from "../components/EncounterInspector";
+import {
+  DEFAULT_SYNTHETIC, EncounterInspector, type EncounterSource,
+} from "../components/EncounterInspector";
 import { Loader } from "../components/Loader";
 import {
   Earth, KM, PREFERS_REDUCED, SimDriver, type SimRef,
 } from "../components/orbitScene";
+import { UncertaintyEllipsoid, type Kin } from "../components/uncertaintyScene";
+
+/** Uncertainty-ellipsoid display: off, true scale, or an explicitly
+ * labelled exaggeration (at true scale a 25 km along-track sigma is 0.4% of
+ * an Earth radius: invisible from orbit distance). */
+const ELLIPSOID_SCALES: [string, number][] = [["off", 0], ["true scale", 1], ["×20", 20], ["×100", 100]];
 
 const SPEEDS: [string, number][] = [
   ["⏸", 0], ["1×", 1], ["60×", 60], ["300×", 300], ["1200×", 1200],
@@ -52,15 +61,21 @@ function DebrisCloud(props: { data: CatalogPositions }) {
 }
 
 /** A satellite flying its propagated track on the shared sim clock:
- * a bright core with a pulsing additive halo. */
+ * a bright core with a pulsing additive halo, optionally carrying its
+ * uncertainty ellipsoid (oriented by its live RSW frame). */
 function MovingSat(props: {
   points: [number, number, number][];
   stepS: number;
   sim: SimRef;
+  uncertainty?: TrackUncertainty | null;
+  ellipsoidScale: number;
 }) {
   const grp = useRef<THREE.Group>(null);
   const halo = useRef<THREE.Mesh>(null);
+  const kin = useRef<Kin>({ p: new THREE.Vector3(), v: new THREE.Vector3() });
   const n = props.points.length;
+  const u = props.uncertainty;
+  const drawEllipsoid = props.ellipsoidScale > 0 && !!u?.axes_rsw && !u.extrapolated;
   useFrame(({ clock }) => {
     if (!grp.current || n < 2) return;
     const span = (n - 1) * props.stepS;
@@ -76,21 +91,29 @@ function MovingSat(props: {
       a[1] + (b[1] - a[1]) * w,
       a[2] + (b[2] - a[2]) * w,
     );
+    kin.current.p.copy(grp.current.position);
+    kin.current.v.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     halo.current?.scale.setScalar(1 + 0.3 * Math.sin(clock.elapsedTime * 3));
   });
   if (n < 2) return null;
   return (
-    <group ref={grp}>
-      <mesh>
-        <sphereGeometry args={[0.05, 12, 12]} />
-        <meshBasicMaterial color="#bfe0ff" />
-      </mesh>
-      <mesh ref={halo}>
-        <sphereGeometry args={[0.12, 12, 12]} />
-        <meshBasicMaterial color="#3987e5" transparent opacity={0.4}
-          blending={THREE.AdditiveBlending} depthWrite={false} />
-      </mesh>
-    </group>
+    <>
+      <group ref={grp}>
+        <mesh>
+          <sphereGeometry args={[0.05, 12, 12]} />
+          <meshBasicMaterial color="#bfe0ff" />
+        </mesh>
+        <mesh ref={halo}>
+          <sphereGeometry args={[0.12, 12, 12]} />
+          <meshBasicMaterial color="#3987e5" transparent opacity={0.4}
+            blending={THREE.AdditiveBlending} depthWrite={false} />
+        </mesh>
+      </group>
+      {drawEllipsoid && (
+        <UncertaintyEllipsoid axes={u!.axes_rsw!} kin={kin} k={1} color="#7fb6ff"
+          exaggerate={props.ellipsoidScale} opacity={0.22} />
+      )}
+    </>
   );
 }
 
@@ -156,8 +179,10 @@ export function OrbitView() {
   const [assets, setAssets] = useState<WatchlistAsset[]>([]);
   const [events, setEvents] = useState<Conjunction[]>([]);
   const [markers, setMarkers] = useState<{ pos: [number, number, number]; color: string; id: number }[]>([]);
-  const [inspectId, setInspectId] = useState<number | null>(null);
+  const [inspect, setInspect] = useState<EncounterSource | null>(null);
+  const setInspectId = (id: number) => setInspect({ kind: "conjunction", id });
   const [showCloud, setShowCloud] = useState(true);
+  const [ellScale, setEllScale] = useState(0);
   const [simSpeed, setSimSpeed] = useState(PREFERS_REDUCED ? 0 : 300);
   const sim = useRef(0);
 
@@ -255,7 +280,9 @@ export function OrbitView() {
             />
           ))}
           {tracks && scaledTracks.map((t) => (
-            <MovingSat key={t.id} points={t.pts} stepS={tracks.step_s} sim={sim} />
+            <MovingSat key={t.id} points={t.pts} stepS={tracks.step_s} sim={sim}
+              uncertainty={tracks.tracks.find((x) => x.norad_id === t.id)?.uncertainty}
+              ellipsoidScale={ellScale} />
           ))}
           {markers.map((m) => (
             <group key={m.id}>
@@ -305,6 +332,50 @@ export function OrbitView() {
               matched sidereal rate — same clock, just faster.
             </p>
           </div>
+          <div style={{ margin: "12px 0 4px" }}>
+            <div className="sub" style={{ marginBottom: 6 }}>
+              uncertainty ellipsoids ({tracks?.uncertainty_model === "pigat_conformal" ? "PI-GAT" : "v2"}, 1σ)
+            </div>
+            <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+              {ELLIPSOID_SCALES.map(([label, v]) => (
+                <button key={label} className="run-btn"
+                  style={{
+                    padding: "3px 10px", fontSize: 12,
+                    ...(v === ellScale
+                      ? { borderColor: "var(--series-1)", color: "var(--series-1)" }
+                      : {}),
+                  }}
+                  onClick={() => setEllScale(v)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {(() => {
+              const us = tracks?.tracks.map((t) => t.uncertainty).filter(Boolean) ?? [];
+              const stale = us.filter((x) => x?.extrapolated);
+              if (ellScale > 0 && stale.length) {
+                const ages = stale.map((x) => x!.age_days ?? 0);
+                return (
+                  <p className="sub" style={{ marginTop: 8 }}>
+                    {stale.length} of {us.length} TLEs are{" "}
+                    {Math.round(Math.min(...ages)) === Math.round(Math.max(...ages))
+                      ? Math.round(Math.min(...ages))
+                      : `${Math.round(Math.min(...ages))}–${Math.round(Math.max(...ages))}`}{" "}
+                    days old, past the 12 days the models were
+                    fitted on, so their ellipsoids are not drawn (the sigma there is an
+                    extrapolation, capped by v2). Fresh TLEs bring them back; the synthetic
+                    encounter below always has valid ages.
+                  </p>
+                );
+              }
+              return ellScale > 1 ? (
+                <p className="sub" style={{ marginTop: 8 }}>
+                  Exaggerated ×{ellScale} so they read from orbit distance; the true shape
+                  is the same needle along-track.
+                </p>
+              ) : null;
+            })()}
+          </div>
           <div className="legend" style={{ marginTop: 10, flexDirection: "column", gap: 6 }}>
             <div className="item"><span className="swatch" style={{ background: "#5ecbff" }} />coastlines (Earth-fixed, spins with GMST)</div>
             <div className="item"><span className="swatch" style={{ background: "#bfe0ff" }} />watchlist satellite (time-lapse position)</div>
@@ -350,12 +421,25 @@ export function OrbitView() {
               </div>
             );
           })}
-          {events.length === 0 && <div className="muted">none upcoming</div>}
+          {events.length === 0 && (
+            <div className="muted" style={{ fontSize: 12.5 }}>
+              none upcoming — the archive's TLEs end in late July 2026, so its
+              conjunctions are all in the past.
+            </div>
+          )}
+          <button className="run-btn" style={{ marginTop: 10, padding: "4px 10px", fontSize: 12.5 }}
+            onClick={() => setInspect({ kind: "synthetic", params: DEFAULT_SYNTHETIC })}>
+            ◉ synthetic encounter
+          </button>
+          <div className="sub" style={{ marginTop: 4 }}>
+            FLOCK 4G-15's real TLE against a constructed secondary, with both
+            uncertainty models drawn at TCA. Not a real event.
+          </div>
         </div>
       </div>
 
-      {inspectId !== null && (
-        <EncounterInspector conjId={inspectId} onClose={() => setInspectId(null)} />
+      {inspect !== null && (
+        <EncounterInspector source={inspect} onClose={() => setInspect(null)} />
       )}
     </div>
   );

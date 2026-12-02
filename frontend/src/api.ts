@@ -127,11 +127,101 @@ export interface EncounterTracks {
   coarse: { tracks: (EncounterTrack & { period_min: number })[] };
 }
 
+/** One principal axis of a covariance: 1-sigma length and unit direction in
+ *  the covariance's own frame (RSW for `axes_rsw`). */
+export interface CovAxis { sigma_km: number; dir: [number, number, number] }
+
+/** The served model's nominal uncertainty for one orbit track at t0. */
+export interface TrackUncertainty {
+  age_days?: number;
+  extrapolated?: boolean;
+  sigma_rsw_km?: [number, number, number];
+  axes_rsw?: CovAxis[];
+  context_mode?: string | null;
+  error?: string;
+}
+
 export interface OrbitTracks {
   t0: string;
   step_s: number;
   gmst_rad_t0: number;
-  tracks: { norad_id: number; name: string; points_teme_km: number[][] }[];
+  uncertainty_model?: string;
+  tracks: { norad_id: number; name: string; points_teme_km: number[][]; uncertainty?: TrackUncertainty | null }[];
+}
+
+/** One object's covariance at one band end ("lo" 0.5, "nominal" 0.683
+ *  anchor = 1-sigma equivalent, "hi" 0.997). */
+export interface UqBandEnd {
+  sigma_rsw_km: [number, number, number];
+  corr_rsw: { RS: number; RW: number; SW: number };
+  cov_rsw_km2: number[][];
+  cov_teme_km2: number[][];
+  axes_rsw: CovAxis[];
+}
+
+export interface UqObject {
+  norad_id: number;
+  r_teme_km: [number, number, number];
+  v_teme_kms: [number, number, number];
+  rsw_to_teme: number[][];
+  tle_age_days: number;
+  bands: Partial<Record<"lo" | "nominal" | "hi", UqBandEnd>>;
+  mean_shift_teme_km: [number, number, number] | null;
+  context_mode: string | null;
+}
+
+export type UqModel =
+  | { available: false; reason: string }
+  | {
+      available: true;
+      calibration: string;
+      context_mode: string | null;
+      pc: number; pc_lo: number | null; pc_hi: number | null; pc_band: boolean;
+      miss_corrected_km: number | null;
+      plane: { cov_km2: number[][]; cov_lo_km2?: number[][]; cov_hi_km2?: number[][] };
+      asset: UqObject;
+      object: UqObject;
+    };
+
+/** Both uncertainty models at an encounter's (exactly refined) TCA. */
+export interface EncounterUncertainty {
+  tca: string;
+  hbr_km: number;
+  miss_km: number;
+  rel_speed_kms: number;
+  plane: {
+    origin_teme_km: [number, number, number];
+    x_hat: [number, number, number];
+    z_hat: [number, number, number];
+    normal: [number, number, number];
+    miss_plane_km: number;
+  };
+  models: { v2: UqModel; pigat: UqModel };
+  stored_pc?: number | null;
+}
+
+export interface SyntheticParams {
+  asset?: number;
+  miss_m: number;
+  crossing_deg: number;
+  asset_age_d: number;
+  object_age_d: number;
+  miss_axis: "radial" | "lateral";
+}
+
+/** A constructed encounter: same shape as EncounterTracks plus its
+ *  uncertainty and how it was made. */
+export interface SyntheticEncounter extends EncounterTracks {
+  uncertainty: EncounterUncertainty;
+  synthetic: {
+    spec: Record<string, number | string>;
+    note: string;
+    asset: { norad_id: number; name: string; tle: [string, string]; epoch: string };
+    object: { norad_id: number; name: string; tle: [string, string]; epoch: string };
+    requested_tca: string;
+    achieved: { tca: string; miss_m: number; miss_plane_m: number; crossing_deg: number };
+    pc_model: string;
+  };
 }
 
 export interface CatalogPositions {
@@ -171,6 +261,202 @@ export interface UncertaintyModelInfo {
     rejected_models: Record<string, string>;
     regimes: { name: string; perigee_max_km: number }[];
   } | null;
+}
+
+/* ---- PI-GAT (opt-in graph uncertainty model) ----
+ * `/api/uncertainty/pigat` serves the frozen test-benchmark report
+ * (docs/pigat-design.md 6.2) as stored: these are held-out numbers measured
+ * once, never recomputed by the UI. R/S/W lists are [R, S, W]. */
+
+export interface CI { point: number; lo: number; hi: number }
+export interface BootCI extends CI {
+  boot_mean: number; boot_sd: number; reps: number; frac_gt_0: number;
+}
+export interface MeanStd { mean: number; std: number }
+
+export interface PigatArm {
+  arm: string;
+  desc: string;
+  n_seeds: number;
+  /** A0 only: SGP4 RMSE with no mean correction, km. */
+  rmse_km?: number[];
+  /** Flattened keys, e.g. "uncorrected.joint_coverage.0.954". */
+  metrics?: Record<string, MeanStd>;
+  volume_ratio_vs_A1?: MeanStd;
+  note?: string;
+}
+
+export interface PigatGroupCoverage {
+  n: number;
+  n_objects: number;
+  pigat_joint_0954: CI;
+  pigat_isolated_joint_0954: CI;
+  v2_diag_joint_0954: CI;
+  pigat_marginal_0954: number[];
+  v2_marginal_0954: number[];
+  pigat_median_logdet_0954: number;
+}
+
+export interface PigatFlockRun {
+  context_mode: string | null;
+  sigma_S_asset_km: number;
+  sigma_S_object_km: number;
+  combined_alongtrack_marginal_km: number;
+  combined_alongtrack_joint_cov_km: number | null;
+  combined_projected_km: number;
+  pc: number;
+  planner_status: string;
+  planner_displacement_km: number;
+  planner_sigma_alongtrack_combined_km: number;
+  failing_test: string | null;
+}
+
+export interface PigatReplayRun {
+  n_points: number;
+  peak_pc: number;
+  peak_at: string;
+  context_modes: string[];
+  weather_defaulted_all: boolean;
+  series: [string, number, number][];
+}
+
+export interface PigatExample {
+  label: string;
+  level: number;
+  frame: string;
+  units: string;
+  pigat_cov: number[][];
+  pigat_corr: number[][];
+  v2_cov_diag: number[][];
+  source?: string;
+  rule?: string;
+  y_km?: number[];
+}
+
+export interface PigatCrossCorr {
+  n: number;
+  rank: CI;
+  pearson: CI;
+}
+
+export interface PigatReport {
+  kind: string;
+  version: number;
+  provenance: {
+    arm: string; seed: number; selected_by: string;
+    production_sha256: string; v2_sha256: string;
+    run_sha256: Record<string, string>;
+    eval_date: string; split: string; rows: number; objects: number;
+    script: string; protocol: string; limitations: string[];
+  };
+  levels: number[];
+  arms: PigatArm[];
+  reliability: {
+    grid: number[];
+    v2: { marginal: Record<"R" | "S" | "W", number[]>; joint_diag: number[] };
+    pigat: {
+      seed: string;
+      marginal: Record<"R" | "S" | "W", number[]>;
+      joint: number[]; joint_raw: number[]; joint_isolated: number[];
+    };
+  };
+  coverage_by_group: Record<string, Record<string, PigatGroupCoverage>>;
+  correlation_by_regime: Record<string, { RS: number; RW: number; SW: number; n: number }>;
+  bootstrap: {
+    reps: number; cluster: string;
+    differences: Record<string, { joint_coverage_0954: BootCI; median_logdet_0954: BootCI }>;
+  };
+  cross_correlation: {
+    normalisation: string; statistic: string; split: string;
+    components: Record<"R" | "S" | "W", Record<string, PigatCrossCorr | CI>>;
+  };
+  flock: {
+    event: {
+      asset: number; secondary: number; tca: string; plan_now: string;
+      readme_displacement_km: number; readme_v2_combined_sigma_km: number;
+    };
+    runs: Record<string, PigatFlockRun>;
+    backend_test_skip: string[];
+  };
+  replay: {
+    scenario: string;
+    quantile: PigatReplayRun;
+    pigat: PigatReplayRun;
+    paired: Record<string, Record<string, number>>;
+  };
+  examples: PigatExample[];
+}
+
+export interface PigatInfo {
+  available: boolean;
+  reason: string | null;
+  /** The configured setting (OCW_UNCERTAINTY_MODEL). */
+  active_model: string;
+  /** What screening actually serves (differs on a fallback). */
+  served_model: string;
+  fallback_reason: string | null;
+  default_model: string;
+  enable: string;
+  provenance: (ModelProvenance & {
+    model: string; arm?: string; seed?: number; selected_by?: string;
+    conformal_set?: string; mean_correction?: boolean; context_mode?: string;
+    context?: { enabled: boolean; uses_graph: boolean };
+  }) | null;
+  artifact_sha256: string | null;
+  /** null when either hash is unknown. */
+  report_matches_artifact: boolean | null;
+  report: PigatReport | null;
+  report_reason: string | null;
+}
+
+export interface PigatDiagnostics {
+  available: true;
+  norad_id: number;
+  name: string | null;
+  frame: string;
+  active_model: string;
+  /** "now" or "tle_epoch_plus_age_days" (the `age_days` query parameter). */
+  evaluated_at: string;
+  /** TLE ages present in the training pairs, days. */
+  trained_age_days: [number, number];
+  /** tau outside trained_age_days: the network is extrapolating. */
+  out_of_trained_range: boolean;
+  diagnostics: {
+    norad_id: number;
+    tle_epoch: string;
+    at: string;
+    tau_days: number;
+    snapshot_day: string;
+    mode: string;
+    isolated_reason: string | null;
+    calibration_table: string;
+    conformal_set: string;
+    regime: string;
+    n_neighbours: number;
+    neighbours: number[];
+    n_context: number;
+    n_context_edges: number;
+    context_build_s: number;
+    context_forward_s: number;
+    query_history: string;
+    weather: {
+      day: string; f107: number | null; f107_trail81: number | null; ap: number | null;
+      carried_days: number; defaulted: boolean;
+    };
+    mu_km: number[];
+    Sigma_km2: number[][];
+    corr: number[][];
+    sigma_km: number[];
+    dT_K: number | null;
+    g_free_kmday2: number | null;
+    band: {
+      lo: number[]; nominal: number[]; hi: number[];
+      cov_lo: number[][]; cov_nominal: number[][]; cov_hi: number[][];
+      mean_rsw_km?: number[];
+      context_mode: string;
+    };
+  };
+  v2: { lo: number[]; nominal: number[]; hi: number[]; calibration: string; artifact: string };
 }
 
 export interface AnomalyModelInfo {
@@ -445,6 +731,19 @@ export const api = {
   conjunctions: (params = "") => get<Conjunction[]>(`/api/conjunctions?${params}`),
   conjunction: (id: number) => get<ConjunctionDetail>(`/api/conjunctions/${id}`),
   encounter: (id: number) => get<EncounterTracks>(`/api/conjunctions/${id}/encounter`),
+  encounterUncertainty: (id: number) =>
+    get<EncounterUncertainty>(`/api/conjunctions/${id}/encounter/uncertainty`),
+  /** Errors carry the backend's reason (422: geometry it cannot build). */
+  syntheticEncounter: async (p: SyntheticParams): Promise<SyntheticEncounter> => {
+    const q = new URLSearchParams();
+    Object.entries(p).forEach(([k, v]) => v !== undefined && q.set(k, String(v)));
+    const res = await fetch(`/api/scenarios/synthetic-encounter?${q}`);
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      throw new Error(body?.detail ?? `synthetic encounter: ${res.status}`);
+    }
+    return res.json();
+  },
   objectDetail: (norad: number) => get<ObjectDetail>(`/api/objects/${norad}`),
   orbits: (ids: number[], minutes = 100) =>
     get<OrbitTracks>(`/api/orbits?ids=${ids.join(",")}&minutes=${minutes}`),
@@ -452,6 +751,19 @@ export const api = {
     get<CatalogPositions>(`/api/catalog/positions?limit=${limit}`),
   uncertaintyModel: () => get<UncertaintyModelInfo>("/api/uncertainty/model"),
   anomalyModel: () => get<AnomalyModelInfo>("/api/anomalies/model"),
+  pigat: () => get<PigatInfo>("/api/uncertainty/pigat"),
+  /** Live PI-GAT diagnostics for one object's current TLE. Errors carry the
+   * backend's reason (404: no TLE; 503: artifact absent or unusable). */
+  pigatDiagnostics: async (norad: number, ageDays?: number | null): Promise<PigatDiagnostics> => {
+    const age = ageDays != null ? `&age_days=${ageDays}` : "";
+    const res = await fetch(`/api/uncertainty/pigat?norad=${norad}${age}`);
+    const body = await res.json().catch(() => null);
+    if (!res.ok) {
+      const why = body?.reason ?? (typeof body?.detail === "string" ? body.detail : null);
+      throw new Error(why ? `${res.status}: ${why}` : `HTTP ${res.status}`);
+    }
+    return body as PigatDiagnostics;
+  },
   briefings: () => get<BriefingSummary[]>("/api/briefings"),
   briefing: (id: number) =>
     get<{ id: number; content_md: string; mode: string; model: string | null; created_at: string }>(

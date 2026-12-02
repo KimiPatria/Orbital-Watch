@@ -48,7 +48,7 @@ from app.astro.pc import covariance_teme, pc_2d  # noqa: E402
 from app.astro.tle import datetime_to_jd, parse_tle, tle_age_days  # noqa: E402
 from app.core.db import get_conn  # noqa: E402
 from app.ml.features import UNCERTAINTY_LEVELS, UNCERTAINTY_REGIMES  # noqa: E402
-from app.ml.uncertainty import UncertaintyModel  # noqa: E402
+from app.ml.uncertainty import UncertaintyModel, quantile_model  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 CORE_OUT = REPO / "fsw" / "fsw-core" / "src" / "generated" / "uncertainty_model.rs"
@@ -65,6 +65,9 @@ def _f32_list(values) -> str:
 
 def emit_uncertainty(model: UncertaintyModel) -> str:
     art = model.art
+    if getattr(model, "kind", None) == "pigat":
+        raise SystemExit("flight constants come from the v2 quantile model; got PI-GAT "
+                         "(build it with app.ml.uncertainty.quantile_model())")
     if model.version < 2:
         raise SystemExit(
             "the shipped uncertainty artifact is v1 (no calibrated quantiles). "
@@ -285,7 +288,13 @@ def emit_cases(model: UncertaintyModel) -> str:
 
 
 def main() -> None:
-    model = UncertaintyModel()
+    # Always the v2 quantile model, whatever OCW_UNCERTAINTY_MODEL says: flight
+    # consumes the per-regime quantile tables, which PI-GAT (a graph network
+    # with a numpy forward) does not have. Building via UncertaintyModel()
+    # would dispatch to PI-GAT when it is opted in, whose artifact format
+    # `version` (1) the check in emit_uncertainty would misread as a v1
+    # quantile model -- and advise retraining, overwriting the v2 artifact.
+    model = quantile_model()
     CORE_OUT.parent.mkdir(parents=True, exist_ok=True)
     CASES_OUT.parent.mkdir(parents=True, exist_ok=True)
 

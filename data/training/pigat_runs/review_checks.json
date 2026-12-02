@@ -1,0 +1,729 @@
+{
+ "generated_at": "2026-12-02T04:16:25Z",
+ "split": "val",
+ "level": 0.954,
+ "reps": 1000,
+ "bootstrap_seed": 20261202,
+ "device": "cuda:0",
+ "gpu_peak_mb": 515.1,
+ "note": "val only (no test row read). v2 (A1) is in-sample on val (its fit split is fit+val), so PI-GAT-vs-v2 gaps here are conservative. Clustering: object = resample NORAD ids; snapshot = resample snapshot days; twoway = product of independent object and day draw counts per row.",
+ "n": {
+  "rows": 5342,
+  "objects": 1598,
+  "snapshots": 63,
+  "by_bucket": {
+   "empty": {
+    "rows": 33,
+    "snapshots": 1
+   },
+   "lt1k": {
+    "rows": 1267,
+    "snapshots": 52
+   },
+   "1k_10k": {
+    "rows": 2558,
+    "snapshots": 2
+   },
+   "ge10k": {
+    "rows": 1484,
+    "snapshots": 8
+   }
+  }
+ },
+ "pigat_vs_v2": {
+  "median_paired_volume_ratio": {
+   "object": {
+    "point": 0.04839412123640759,
+    "lo": 0.0391802769454451,
+    "hi": 0.05966566264202513,
+    "ref": 1.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": 0.04839412123640759,
+    "lo": 0.024122205450843995,
+    "hi": 0.13791376488594315,
+    "ref": 1.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": 0.04839412123640759,
+    "lo": 0.022469513643552964,
+    "hi": 0.1418835902069448,
+    "ref": 1.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   }
+  },
+  "frac_rows_smaller_than_v2": {
+   "object": {
+    "point": 0.9210033695245227,
+    "lo": 0.8925249144165346,
+    "hi": 0.9472393040099303,
+    "ref": 0.5,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": 0.9210033695245227,
+    "lo": 0.8371980894574929,
+    "hi": 0.9469665306591425,
+    "ref": 0.5,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": 0.9210033695245227,
+    "lo": 0.826091192759294,
+    "hi": 0.9581252727057256,
+    "ref": 0.5,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   }
+  },
+  "pooled_median_logdet_diff": {
+   "object": {
+    "point": -6.67159610070797,
+    "lo": -7.325197927833062,
+    "hi": -5.964666658413491,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": -6.67159610070797,
+    "lo": -8.805178482433398,
+    "hi": -3.4944794759417275,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": -6.67159610070797,
+    "lo": -9.259646845030339,
+    "hi": -3.090682601756346,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   }
+  },
+  "joint_coverage_A4": {
+   "object": {
+    "point": 0.9582553350804942,
+    "lo": 0.9498754330248697,
+    "hi": 0.9660558723580186,
+    "ref": 0.954,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": 0.9582553350804942,
+    "lo": 0.9372554269134813,
+    "hi": 0.9637430705549945,
+    "ref": 0.954,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": 0.9582553350804942,
+    "lo": 0.9341931833269453,
+    "hi": 0.9681944115901078,
+    "ref": 0.954,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   }
+  },
+  "joint_coverage_v2": {
+   "object": {
+    "point": 0.9453388244103332,
+    "lo": 0.9291323311682457,
+    "hi": 0.9603770742883646,
+    "ref": 0.954,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": 0.9453388244103332,
+    "lo": 0.9117170642531767,
+    "hi": 0.9580504143314147,
+    "ref": 0.954,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": 0.9453388244103332,
+    "lo": 0.8983892669648065,
+    "hi": 0.9659473593079158,
+    "ref": 0.954,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   }
+  },
+  "joint_coverage_diff_A4_minus_v2": {
+   "object": {
+    "point": 0.012916510670160987,
+    "lo": 0.002301036198643271,
+    "hi": 0.025182897709899572,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": 0.012916510670160987,
+    "lo": 0.004228011098153697,
+    "hi": 0.027009666240252226,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": 0.012916510670160987,
+    "lo": -0.0025650035899901064,
+    "hi": 0.04325884034283888,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   }
+  }
+ },
+ "ablations_pooled_median_logdet_diff": {
+  "A4-A2": {
+   "object": {
+    "point": -0.32010018318620526,
+    "lo": -0.4960595177456653,
+    "hi": -0.18332854722330846,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": -0.32010018318620526,
+    "lo": -2.131347372587792,
+    "hi": 0.10024974394032622,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": -0.32010018318620526,
+    "lo": -2.169945996033042,
+    "hi": 0.20889089174177453,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   }
+  },
+  "A4-A5": {
+   "object": {
+    "point": -0.14801454891036658,
+    "lo": -0.2840358920304741,
+    "hi": -0.07231230337037628,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": -0.14801454891036658,
+    "lo": -0.41554075097242366,
+    "hi": 0.04218106881202749,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": -0.14801454891036658,
+    "lo": -0.4817560744859074,
+    "hi": 0.09708666861504311,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   }
+  },
+  "A4-A6": {
+   "object": {
+    "point": -0.10772769764704537,
+    "lo": -0.21848817245256796,
+    "hi": -0.021949939681514083,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": -0.10772769764704537,
+    "lo": -0.1864195639019483,
+    "hi": 0.18596634207207216,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": -0.10772769764704537,
+    "lo": -0.23412102153915065,
+    "hi": 0.26846018263541843,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   }
+  },
+  "A4-A7": {
+   "object": {
+    "point": -0.2834893550645382,
+    "lo": -0.39615354381361145,
+    "hi": -0.13614521610433994,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": -0.2834893550645382,
+    "lo": -1.9033652339397427,
+    "hi": 0.2735862742660405,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": -0.2834893550645382,
+    "lo": -1.9496557947632622,
+    "hi": 0.2754830967922802,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   }
+  }
+ },
+ "ablations_paired_median_logdet_diff": {
+  "A4-A2": {
+   "object": {
+    "point": -0.2862981454157969,
+    "lo": -0.385353574494626,
+    "hi": -0.1960438559174064,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": -0.2862981454157969,
+    "lo": -0.44187039935433503,
+    "hi": 0.24027476613148224,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": -0.2862981454157969,
+    "lo": -0.4653723818558711,
+    "hi": 0.19486316479276855,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   }
+  },
+  "A4-A5": {
+   "object": {
+    "point": -0.23636580548847852,
+    "lo": -0.28625606789541175,
+    "hi": -0.19487116217584868,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": -0.23636580548847852,
+    "lo": -0.34166376153114086,
+    "hi": -0.07639684455055863,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": -0.23636580548847852,
+    "lo": -0.36099302546893475,
+    "hi": -0.06297861229946045,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   }
+  },
+  "A4-A6": {
+   "object": {
+    "point": 0.06075368350231791,
+    "lo": 0.029791417676812315,
+    "hi": 0.09204485907352647,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": 0.06075368350231791,
+    "lo": 0.022389118262815838,
+    "hi": 0.12645300872204657,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": 0.06075368350231791,
+    "lo": 0.0054180495823265415,
+    "hi": 0.14399874057877451,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   }
+  },
+  "A4-A7": {
+   "object": {
+    "point": -0.13925774087660647,
+    "lo": -0.1914780679493706,
+    "hi": -0.07951692758661379,
+    "ref": 0.0,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": -0.13925774087660647,
+    "lo": -0.34417966983218823,
+    "hi": 0.19137113670470285,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": -0.13925774087660647,
+    "lo": -0.36674673189024604,
+    "hi": 0.19137113670470285,
+    "ref": 0.0,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   }
+  }
+ },
+ "by_bucket_pooled_median_logdet_diff": {
+  "lt1k": {
+   "A4-A2": {
+    "object": {
+     "point": 0.102966114140294,
+     "lo": -0.33684000332730835,
+     "hi": 0.706012782967896,
+     "ref": 0.0,
+     "excludes_ref": false,
+     "reps_finite": 1000
+    },
+    "snapshot": {
+     "point": 0.102966114140294,
+     "lo": -0.2635363306626168,
+     "hi": 0.3021665303900334,
+     "ref": 0.0,
+     "excludes_ref": false,
+     "reps_finite": 1000
+    },
+    "twoway": {
+     "point": 0.102966114140294,
+     "lo": -0.4512667360452747,
+     "hi": 0.8233510576090672,
+     "ref": 0.0,
+     "excludes_ref": false,
+     "reps_finite": 1000
+    }
+   },
+   "A4-A7": {
+    "object": {
+     "point": 0.24528477572357144,
+     "lo": -0.07026346665412087,
+     "hi": 0.5818162318773716,
+     "ref": 0.0,
+     "excludes_ref": false,
+     "reps_finite": 1000
+    },
+    "snapshot": {
+     "point": 0.24528477572357144,
+     "lo": -0.0932103705520891,
+     "hi": 0.43622025093287387,
+     "ref": 0.0,
+     "excludes_ref": false,
+     "reps_finite": 1000
+    },
+    "twoway": {
+     "point": 0.24528477572357144,
+     "lo": -0.21007203094411445,
+     "hi": 0.6577086159884968,
+     "ref": 0.0,
+     "excludes_ref": false,
+     "reps_finite": 1000
+    }
+   },
+   "A4-A1": {
+    "object": {
+     "point": -5.505068327267451,
+     "lo": -9.439684385025002,
+     "hi": -2.9596723350600596,
+     "ref": 0.0,
+     "excludes_ref": true,
+     "reps_finite": 1000
+    },
+    "snapshot": {
+     "point": -5.505068327267451,
+     "lo": -6.4359404365668,
+     "hi": -4.778268634661948,
+     "ref": 0.0,
+     "excludes_ref": true,
+     "reps_finite": 1000
+    },
+    "twoway": {
+     "point": -5.505068327267451,
+     "lo": -9.547226227004364,
+     "hi": -2.6174963531543685,
+     "ref": 0.0,
+     "excludes_ref": true,
+     "reps_finite": 1000
+    }
+   }
+  },
+  "1k_10k": {
+   "A4-A2": {
+    "object": {
+     "point": -1.748819641030929,
+     "lo": -1.9000969447068587,
+     "hi": -1.5973296989015193,
+     "ref": 0.0,
+     "excludes_ref": true,
+     "reps_finite": 1000
+    },
+    "snapshot": null,
+    "twoway": null
+   },
+   "A4-A7": {
+    "object": {
+     "point": -1.7449601070833722,
+     "lo": -1.9171882147626478,
+     "hi": -1.5815407812765383,
+     "ref": 0.0,
+     "excludes_ref": true,
+     "reps_finite": 1000
+    },
+    "snapshot": null,
+    "twoway": null
+   },
+   "A4-A1": {
+    "object": {
+     "point": -8.542436434722415,
+     "lo": -8.859968525831611,
+     "hi": -8.289024221754552,
+     "ref": 0.0,
+     "excludes_ref": true,
+     "reps_finite": 1000
+    },
+    "snapshot": null,
+    "twoway": null
+   }
+  },
+  "ge10k": {
+   "A4-A2": {
+    "object": {
+     "point": -0.13096789344028847,
+     "lo": -0.27867644136796327,
+     "hi": 0.006887684801411107,
+     "ref": 0.0,
+     "excludes_ref": false,
+     "reps_finite": 1000
+    },
+    "snapshot": {
+     "point": -0.13096789344028847,
+     "lo": -1.1447756564279346,
+     "hi": -0.07993385968932863,
+     "ref": 0.0,
+     "excludes_ref": true,
+     "reps_finite": 1000
+    },
+    "twoway": {
+     "point": -0.13096789344028847,
+     "lo": -1.438331908024059,
+     "hi": 0.10729737871471347,
+     "ref": 0.0,
+     "excludes_ref": false,
+     "reps_finite": 998
+    }
+   },
+   "A4-A7": {
+    "object": {
+     "point": 0.11507387082173076,
+     "lo": -0.01625990400047269,
+     "hi": 0.2112449123078112,
+     "ref": 0.0,
+     "excludes_ref": false,
+     "reps_finite": 1000
+    },
+    "snapshot": {
+     "point": 0.11507387082173076,
+     "lo": -0.5704865076834985,
+     "hi": 0.24318950341532927,
+     "ref": 0.0,
+     "excludes_ref": false,
+     "reps_finite": 1000
+    },
+    "twoway": {
+     "point": 0.11507387082173076,
+     "lo": -0.692518711190861,
+     "hi": 0.3544079293749486,
+     "ref": 0.0,
+     "excludes_ref": false,
+     "reps_finite": 998
+    }
+   },
+   "A4-A1": {
+    "object": {
+     "point": -6.411553852618799,
+     "lo": -6.64205958823497,
+     "hi": -6.238494917895723,
+     "ref": 0.0,
+     "excludes_ref": true,
+     "reps_finite": 1000
+    },
+    "snapshot": {
+     "point": -6.411553852618799,
+     "lo": -8.151363223403605,
+     "hi": -4.112950830364941,
+     "ref": 0.0,
+     "excludes_ref": true,
+     "reps_finite": 1000
+    },
+    "twoway": {
+     "point": -6.411553852618799,
+     "lo": -8.270196370619301,
+     "hi": -3.0502187195130066,
+     "ref": 0.0,
+     "excludes_ref": true,
+     "reps_finite": 998
+    }
+   }
+  }
+ },
+ "by_bucket_coverage_A4": {
+  "lt1k": {
+   "object": {
+    "point": 0.9331754801368062,
+    "lo": 0.9049618555432508,
+    "hi": 0.9598471094840133,
+    "ref": 0.954,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": 0.9331754801368062,
+    "lo": 0.9197182171355237,
+    "hi": 0.9449827422793349,
+    "ref": 0.954,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": 0.9331754801368062,
+    "lo": 0.9007774716149195,
+    "hi": 0.9627395501317788,
+    "ref": 0.954,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   }
+  },
+  "1k_10k": {
+   "object": {
+    "point": 0.9683346364347146,
+    "lo": 0.9618755869389958,
+    "hi": 0.974800413159773,
+    "ref": 0.954,
+    "excludes_ref": true,
+    "reps_finite": 1000
+   },
+   "snapshot": null,
+   "twoway": null
+  },
+  "ge10k": {
+   "object": {
+    "point": 0.9615902964959568,
+    "lo": 0.9525067782394132,
+    "hi": 0.9698614019604574,
+    "ref": 0.954,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "snapshot": {
+    "point": 0.9615902964959568,
+    "lo": 0.8856728778467908,
+    "hi": 0.9814814814814814,
+    "ref": 0.954,
+    "excludes_ref": false,
+    "reps_finite": 1000
+   },
+   "twoway": {
+    "point": 0.9615902964959568,
+    "lo": 0.8414473684210526,
+    "hi": 1.0,
+    "ref": 0.954,
+    "excludes_ref": false,
+    "reps_finite": 998
+   }
+  }
+ },
+ "cal_time_control": {
+  "co_shell": {
+   "n_pairs": 9370,
+   "n_swapped": 9128,
+   "n_snapshots": 31,
+   "top_snapshot_share": 0.38687299893276417,
+   "n_distinct_object_pairs": 4777,
+   "R": {
+    "same_snapshot": 0.31572855567551755,
+    "partner_other_snapshot": 0.2946067527270222
+   },
+   "S": {
+    "same_snapshot": 0.32961404380160875,
+    "partner_other_snapshot": 0.15513445286978234
+   },
+   "W": {
+    "same_snapshot": 0.3744689143505517,
+    "partner_other_snapshot": 0.36218586944040965
+   }
+  },
+  "random_same_snapshot_regime": {
+   "n_pairs": 46850,
+   "n_swapped": 45565,
+   "n_snapshots": 31,
+   "top_snapshot_share": 0.38687299893276417,
+   "n_distinct_object_pairs": 29624,
+   "R": {
+    "same_snapshot": 0.05445915043097571,
+    "partner_other_snapshot": 0.048364587447495055
+   },
+   "S": {
+    "same_snapshot": 0.1502241492981048,
+    "partner_other_snapshot": 0.07038691119318972
+   },
+   "W": {
+    "same_snapshot": 0.11489937710195466,
+    "partner_other_snapshot": 0.12307888322664151
+   }
+  },
+  "conjunction": {
+   "n_pairs": 6262,
+   "n_swapped": 5973,
+   "n_snapshots": 29,
+   "top_snapshot_share": 0.5712232513573938,
+   "n_distinct_object_pairs": 4654,
+   "R": {
+    "same_snapshot": 0.004926687956440005,
+    "partner_other_snapshot": 0.014242382932814993
+   },
+   "S": {
+    "same_snapshot": 0.2089275177053887,
+    "partner_other_snapshot": 0.06297289021342996
+   },
+   "W": {
+    "same_snapshot": 0.08871644241165304,
+    "partner_other_snapshot": 0.1222089802994649
+   }
+  }
+ },
+ "wall_s": 96.2
+}

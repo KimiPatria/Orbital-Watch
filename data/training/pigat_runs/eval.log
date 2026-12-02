@@ -1,0 +1,36 @@
+23:30:14 eval_pigat all split test: 26 frozen files hashed
+23:30:14 device cuda:0 (NVIDIA GeForce RTX 3050 Ti Laptop GPU)
+23:30:20 [bench] split test: 12430 rows, 3552 objects; cal 11939 rows
+23:30:22 [bench] device caches built in 7.0 s (gpu 343 MB)
+23:30:23 [bench] A2_s0: golden 0.0e+00, cal table refit 2.9e-06 | joint cov@0.954 0.9481 med logdet 0.5386 nll@anchor med 4.305
+23:30:24 [bench] A2_s1: golden 0.0e+00, cal table refit 1.9e-06 | joint cov@0.954 0.9484 med logdet 0.6015 nll@anchor med 4.295
+23:30:26 [bench] A2_s2: golden 0.0e+00, cal table refit 3.1e-06 | joint cov@0.954 0.9471 med logdet 0.4933 nll@anchor med 4.314
+23:30:30 [bench] A3_s0: golden 0.0e+00, cal table refit 5.1e-06 | joint cov@0.954 0.9467 med logdet 0.1632 nll@anchor med 3.959
+23:30:34 [bench] A3_s1: golden 0.0e+00, cal table refit 2.4e-05 | joint cov@0.954 0.9457 med logdet 0.2609 nll@anchor med 4.011
+23:30:39 [bench] A3_s2: golden 0.0e+00, cal table refit 3.3e-06 | joint cov@0.954 0.9484 med logdet 0.2763 nll@anchor med 4.047
+23:30:44 [bench] A4_s0: golden 0.0e+00, cal table refit 1.3e-05 | joint cov@0.954 0.9442 med logdet 0.2627 nll@anchor med 4.053
+23:30:51 [bench] A4_s1: golden 0.0e+00, cal table refit 7.7e-06 | joint cov@0.954 0.9464 med logdet 0.2277 nll@anchor med 4.035
+23:30:58 [bench] A4_s2: golden 0.0e+00, cal table refit 3.5e-06 | joint cov@0.954 0.9500 med logdet 0.2729 nll@anchor med 4.008
+23:31:03 [bench] A5_s0: golden 0.0e+00, cal table refit 7.3e-06 | joint cov@0.954 0.9479 med logdet 0.3258 nll@anchor med 4.076
+23:31:06 [bench] A5_s1: golden 0.0e+00, cal table refit 1.9e-05 | joint cov@0.954 0.9459 med logdet 0.3692 nll@anchor med 4.100
+23:31:11 [bench] A5_s2: golden 0.0e+00, cal table refit 4.6e-05 | joint cov@0.954 0.9493 med logdet 0.3966 nll@anchor med 4.169
+23:31:15 [bench] A6_s0: golden 0.0e+00, cal table refit 3.6e-06 | joint cov@0.954 0.9496 med logdet 0.4803 nll@anchor med 4.105
+23:31:19 [bench] A6_s1: golden 0.0e+00, cal table refit 7.7e-06 | joint cov@0.954 0.9479 med logdet 0.2433 nll@anchor med 4.076
+23:31:23 [bench] A6_s2: golden 0.0e+00, cal table refit 3.4e-06 | joint cov@0.954 0.9497 med logdet 0.3842 nll@anchor med 4.017
+23:31:56 [bench] numpy serving parity: max |dmu|/sd 1.69e-05, Sigma diag 5.68e-06, 0.954 decisions differing 0
+23:32:05 [bench] v2 reproduction (test): worst |diff| refit 0.00e+00, served coefficients 4.36e-05, reproduced True
+23:33:03 [bench] reliability curves in 57.9 s
+23:33:10 [bench] bootstrap (2000 reps) in 6.1 s
+23:33:11 [bench] cross-correlation test: pairs {'co_shell': 11576, 'conjunction': 6233, 'random_same_snapshot': 57880, 'random_same_snapshot_regime': 57880}
+23:33:13 [bench] cross-correlation cal: pairs {'co_shell': 9370, 'conjunction': 6262, 'random_same_snapshot': 46850, 'random_same_snapshot_regime': 46850}
+23:33:18 [bench] cross-correlation test+cal: pairs {'co_shell': 42900, 'conjunction': 25056, 'random_same_snapshot': 214500, 'random_same_snapshot_regime': 214497}
+23:33:18 [bench] cross-object correlation in 8.0 s
+23:33:21 [flock] empty_db_quantile: infeasible sigma_S comb None
+23:33:25 [flock] empty_db_pigat: infeasible sigma_S comb None
+23:33:29 [flock] db_copy_quantile: infeasible sigma_S comb None
+23:34:07 [flock] db_copy_pigat: certified sigma_S comb 31.167582685219593
+23:34:12 [flock] db_copy_pigat_isolated: infeasible sigma_S comb None
+23:34:18 [replay] quantile: 103 points, peak Pc 5.074e-04 at 2009-02-09T18:49:39.281952+00:00, modes []
+23:34:31 [replay] pigat: 103 points, peak Pc 3.363e-04 at 2009-02-09T18:49:39.281952+00:00, modes ['isolated']
+23:34:32 wrote C:\Users\DP\OneDrive\Documents\KIMI\Projects\Orbital Intelligence\backend\ml_artifacts\pigat_report.json (55.3 KB)
+23:34:32 wrote C:\Users\DP\OneDrive\Documents\KIMI\Projects\Orbital Intelligence\data\training\pigat_runs\eval.json

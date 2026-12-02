@@ -55,8 +55,18 @@ Three stages, mirroring how real screening services stay tractable:
    (SGP4's C kernel via `SatrecArray`). The capture radius is sized so a
    true sub-threshold approach cannot hide between samples:
    `capture = threshold + v_rel_max · Δt/2`.
-3. **Refinement**: re-sample flagged windows at 1 s and parabola-fit for a
-   sub-second TCA, then compute geometry and probability.
+3. **Refinement**: re-sample flagged windows at 1 s and fit a parabola to
+   the *squared* distance for a sub-second TCA, then compute geometry and
+   probability. Squared, because under straight-line relative motion
+   d² = miss² + v²(t − tca)² is exactly quadratic. The distance itself is
+   V-shaped at km misses. Until 2026-12-02 the fit used it, which put TCA up
+   to 84 ms late and overstated the miss by up to 4 km. On one frozen-clock
+   screening that kept 4 true sub-km passes (0.41-0.83 km) above the 1 km
+   alert gate. Now TCA is within 0.1 ms and the miss within 1 m.
+   Events stored before the fix were re-derived in place from their original
+   TLEs with `backend/scripts/recompute_conjunctions.py` (dry-run by default,
+   writes a DB backup first); each row keeps its previous values in its
+   geometry JSON under `recomputed.previous`.
 
 Quasi-co-orbital pairs, such as docked vehicles or formation flyers, are
 excluded via a relative-speed floor. They are not conjunctions, and the
@@ -161,13 +171,120 @@ feature module the live pipeline serves with (`backend/app/ml/features.py`),
 including the scoring functions themselves, so the score a threshold was
 calibrated against is the score that threshold is later applied to.
 
+### PI-GAT uncertainty model (opt-in)
+
+The quantile model above is marginal: it gives three per-component widths
+from four inputs (age, perigee altitude, eccentricity, B\*) and says nothing
+about how the components co-vary. Pc integrates a full covariance projected
+onto the encounter plane, so the off-diagonal terms change the answer.
+**PI-GAT** is a second model that predicts a full 3x3 RSW covariance (and a
+mean error) per TLE:
+
+- **Graph.** An edge-conditioned GATv2 over the catalog links each TLE to its
+  orbital-shell neighbours, using only TLEs with epoch strictly before the
+  query's snapshot day.
+- **Covariance head.** A Cholesky head makes the covariance positive-definite
+  by construction.
+- **Physics residuals.** Secular Clohessy-Wiltshire / Schweighart-Sedwick J2
+  terms plus a drag term driven by a learned exospheric-temperature offset.
+- **Calibration.** The same Mondrian split-conformal calibration per regime,
+  applied to the Mahalanobis radius as well as to each component.
+
+It is trained offline on GPU with torch and served as plain JSON weights
+through a numpy forward pass, so the backend still never imports a training
+stack.
+
+Measured once on the pre-registered test split (the same held-out objects as
+the table above: 12,430 pairs, 3,552 objects; full report in
+[`docs/pigat.md`](docs/pigat.md)):
+
+| | v2 (quantile) | PI-GAT |
+|---|---|---|
+| marginal coverage at 2σ, R / S / W | 0.955 / 0.947 / 0.947 | 0.954 / 0.949 / 0.947 (3-seed mean) |
+| median 2σ half-width, R / S / W | 1.93 / 35.2 / 0.61 km | 0.69 / 19.8 / 0.42 km (3-seed mean) |
+| joint 95.4% ellipsoid coverage | 0.9531 (as a diagonal covariance) | 0.9464 [0.9375, 0.9538] (production seed, object-bootstrap 95% CI) |
+| debris marginal coverage at 2σ | 0.996 / 0.996 / 0.989 (too wide) | 0.969 / 0.966 / 0.958 (3-seed mean) |
+
+The honest reading:
+
+- **It is much sharper at about the same coverage, in LEO.** The 95.4%
+  ellipsoid is about 4.6% of v2's volume (per-row median), and 92% of rows get
+  a smaller one. The coverage difference against v2 is not significant. This
+  gain also survives a day-clustered re-check on the validation split.
+- **On GEO it is worse.** Its ellipsoid is about 2.4× v2's volume, 40% wider
+  along-track, and it overcovers more than v2 does.
+- **The test CIs are too narrow.** They resample objects only, while errors of
+  different objects on the same day are correlated and about 70% of test rows
+  sit on three days. The slight joint undercoverage (0.9464, CI stopping just
+  short of 0.954) is therefore not shown to be real.
+- **Most of the gain does not come from the graph, and whether the graph helps
+  at all is not established.** An MLP with the same features and no neighbours
+  gets most of it. The graph's extra gain comes almost entirely from two
+  snapshot days. On full-catalog days, which is what live serving sees, the
+  same weights without edges are slightly sharper (point estimate). With day clustering, none
+  of the ablation differences excludes zero. The one exception is the learned
+  correlation, and only on a row-paired statistic.
+- **The physics terms gave no measurable benefit** on validation or on test.
+  They stay in the shipped model only because it was pre-registered before the
+  test split was read.
+- **It undercovers on small-catalog days.** On snapshot days with under 1,000
+  catalog objects, joint coverage is 0.910 [0.881, 0.935].
+- **It exposed a Pc bug, now fixed.** A shortcut in `pc_2d` (and its flight
+  mirror) returned Pc ≈ 0.15 at a 20 km miss for thin, tilted encounter
+  ellipses. On a full frozen-clock screening, it caused every Pc ≥ 1e-4 alert:
+  123 under PI-GAT and 64 under v2. The branch now integrates the disk
+  directly, and neither model produces an alert on that screening.
+- **On the worked example below it certifies.** With catalog context, the
+  combined along-track σ is 31.2 km instead of 63.4 km, so the drag planner
+  certifies the plan. That is one event, with no ground truth, and both
+  objects were in the training data, for v2 too.
+
+**Enable it** (the default stays `quantile`):
+
+```bash
+OCW_UNCERTAINTY_MODEL=pigat          # serve backend/ml_artifacts/pigat_model.json
+OCW_PIGAT_CONTEXT=true               # default; false = isolated mode (no catalog graph)
+OCW_PIGAT_MEAN_CORRECTION=false      # default; true shifts positions by the learned mean
+```
+
+If the artifact is missing or invalid, v2 is served and the reason goes into
+provenance. Every response is tagged `pigat_conformal` with its context mode
+(`catalog_graph` or `isolated`). A cold catalog context costs about 8 s per
+snapshot day, so a full screening currently takes about 3.5× v2's wall time.
+The drag planner scores Pc with PI-GAT's full covariance (and mean shift, if
+enabled), so its baseline Pc equals screening's for the same event. Before
+this was wired through, it used a diagonal approximation that was off by more
+than 10× on 28% of events and once certified a plan that raised Pc 18× (see
+[`docs/pigat.md`](docs/pigat.md) 6.10).
+The setting is read by every backend script that builds the model: screening,
+replay and the planner all follow it. The flight-constant export always uses v2.
+
+**Retrain** (GPU; the test split is read only by the last step, once):
+
+```bash
+pip install -r training/requirements-pigat.txt     # torch, training only
+python training/build_graph_dataset.py --device cuda
+python training/train_pigat.py all --device cuda:0  # sweep -> seeds -> select on val
+python training/eval_pigat.py all --split test --scratch <scratch dir>
+python training/review_checks.py --device cuda:0    # post-review checks, val/cal only
+```
+
+The selection and test records (`data/training/pigat_runs/summary.json`,
+`eval.json`, `eval.txt`, logs, `review_checks.json`) are committed, not
+regenerated: rerunning the test benchmark would read the test split twice.
+
+The contract these scripts are built against is
+[`docs/pigat-design.md`](docs/pigat-design.md).
+
 ### Collision probability
 
 Standard short-encounter 2D formulation: project the combined covariance
 onto the plane perpendicular to the relative velocity, then integrate over
 the combined hard-body circle. This is computed with Chan's series, which
 is exact for isotropic covariance and a standard few-percent approximation
-otherwise, with an analytic near-deterministic fallback. The
+otherwise. Where the series would need too many terms (miss many sigma out,
+or uncertainty tiny against the disk) the disk integral is computed
+directly by adaptive Gauss-Kronrod quadrature. The
 encounter-plane ellipse shown in the UI is the actual covariance used in
 the integral. This is hand-implemented in `backend/app/astro/pc.py`; no
 external Pc library is used.
@@ -260,6 +377,39 @@ Carlo). The endpoints are taken as the min and max of what those produce
 rather than assumed from the input ordering, because a tighter covariance
 *raises* Pc at a close pass and *lowers* it once the miss is many σ out. The
 encounter-plane view draws the ellipse family the range came from.
+
+### Uncertainty in 3D
+
+The 3D encounter inspector (click a TCA marker on **3D Orbits**, or
+**◉ synthetic encounter**) draws what the uncertainty models say at the
+closest approach, at true scale:
+
+- **Ellipsoids riding the objects.** Each object's k-σ ellipsoid is
+  re-oriented every frame by that object's own RSW frame, so it turns with
+  the orbit. v2 gives three independent widths, an axis-aligned needle
+  along-track. PI-GAT gives a full correlated covariance that can tilt.
+  Switch models on the same encounter to compare them.
+- **The encounter plane at TCA.** Seen face-on (the "encounter plane" view
+  looks along the relative velocity), it shows the combined covariance's
+  1/2/3-σ contours around the secondary, the hard-body circle around the
+  asset, and the in-plane miss between them: Pc is the share of the
+  ellipse's probability inside that circle. Optional shells show the
+  calibrated band ends and a sample cloud shows Gaussian draws.
+- **Data.** `GET /api/conjunctions/{id}/encounter/uncertainty` evaluates both
+  models at the exactly refined TCA from current TLEs, with `pc_band`, the
+  screening chain's own function. On **3D Orbits**, each satellite can carry
+  its served-model ellipsoid (true scale or a labelled exaggeration). These
+  ellipsoids are withheld when a TLE is older than the 12 days the models
+  were fitted on.
+
+**Synthetic encounter.** The archive's conjunctions are all in the past, so
+`GET /api/scenarios/synthetic-encounter` builds one on demand. It takes a
+watchlist asset's real TLE and solves for a secondary TLE (NORAD 99001) that
+meets it at a chosen miss, crossing angle and pair of TLE ages. The solve is
+Gauss-Newton on SGP4 itself, by continuation in age. Both models then
+evaluate the pair as they would any TLEs. Nothing is stored, and the scenario
+is labelled synthetic everywhere it appears
+([`backend/app/services/synthetic_encounter.py`](backend/app/services/synthetic_encounter.py)).
 
 ### The agent layer
 
@@ -566,6 +716,11 @@ uncertainty it was handed. The feature still certifies plans where the
 tracking supports it: a 39 km displacement clears the combined σ when both
 TLEs are younger than about 0.9 days.
 
+(The figures in this section were measured when the planner scored Pc with a
+diagonal covariance under PI-GAT; it now uses the same full covariance as
+screening, so its baseline equals the screening row for the same TLEs. The
+default v2 model is unaffected.)
+
 Both the before and after figures are recomputed from the TLEs current at
 planning time through the same chain - never taken from the stored screening
 row, which was scored against whatever TLEs were current when the event was
@@ -751,7 +906,11 @@ npm run dev                        # http://localhost:5173, proxies to :8010
 
 ```bash
 cd backend && python -m pytest tests -q    # astro, Pc math, ML, briefing gate,
-                                           # replay, drag campaigns + contract
+                                           # replay, drag campaigns + contract,
+                                           # PI-GAT, synthetic encounters
+python -m pytest training/tests -q         # PI-GAT trainer/evaluator (needs torch;
+                                           # CI runs it on the CPU wheel)
+cd fsw && cargo xtask t0 && cargo xtask t1 # flight software, host tiers
 ```
 
 ### Training (offline)
@@ -841,22 +1000,29 @@ than silently skipped.
 
 ```
 backend/
-  app/astro/       TLE parsing, SGP4 batches, frames, ground tracks, Pc (Chan),
-                   atmosphere model, drag authority + campaign trajectories
+  app/astro/       TLE parsing, SGP4 batches, frames, ground tracks, Pc (Chan's
+                   series + adaptive disk quadrature), atmosphere model, drag
+                   authority + campaign trajectories
   app/services/    CelesTrak/SATCAT ingest, Space-Track client, screening,
-                   anomaly scan, historical replay, space weather
+                   anomaly scan, historical replay, space weather, encounter
+                   view payloads + synthetic encounters
   app/ml/          frozen-artifact loading + numpy-only inference (+ shared features)
   app/briefing/    threshold gate, context assembly, LLM call, template fallback
   app/campaign/    drag-schedule planner, vehicle properties, flight contract
   app/api/         REST routes + WebSocket status bridge
   ml_artifacts/    committed model artifacts (priors ship; trained replace them)
   vehicles.json    vehicle properties: which assets are steerable, and by how much
+  scripts/         flight-constant export; recompute_conjunctions.py (re-derive
+                   stored events after a screening fix, from their original TLEs)
   tests/           pytest suite
 training/          offline scripts: collect, build dataset, train, evaluate,
-                   export (incl. eval_anomaly.py: weak-label detector scoring)
+                   export (incl. eval_anomaly.py: weak-label detector scoring;
+                   PI-GAT: train_pigat.py, eval_pigat.py, review_checks.py)
 data/replay/       committed archival TLE snapshots for replay scenarios
-frontend/          React + Vite: dashboard, 3D orbit view, encounter geometry,
-                   uncertainty-model explorer, briefings, historical replay,
-                   drag-avoidance planning
+docs/              PI-GAT design contract and report (pigat-design.md, pigat.md)
+fsw/               Rust no_std flight software (see fsw/docs)
+frontend/          React + Vite: dashboard, 3D orbit view, encounter geometry
+                   with uncertainty ellipsoids, uncertainty-model explorer,
+                   briefings, historical replay, drag-avoidance planning
 .github/workflows/ scheduled pipeline, manual training, CI
 ```

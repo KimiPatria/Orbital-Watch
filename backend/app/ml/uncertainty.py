@@ -25,6 +25,7 @@ import math
 import numpy as np
 
 from ..astro.tle import ParsedTLE, tle_age_days
+from ..core.config import settings
 from .artifacts import load_uncertainty_artifact
 from .features import (
     SIGMA_ANCHOR_LEVEL,
@@ -39,6 +40,42 @@ COMPONENTS = ("R", "S", "W")
 
 
 class UncertaintyModel:
+    """The v2 (or v1) quantile model -- and the dispatch point for PI-GAT.
+
+    `UncertaintyModel()` with no artifact argument returns a
+    `pigat.PigatUncertaintyModel` when `settings.uncertainty_model == "pigat"`
+    and its artifact loads and validates, so screening, replay and the
+    campaign pick it up without source changes (docs/pigat-design.md 7). When
+    PI-GAT is requested but cannot be served, this v2 model is returned and
+    `provenance["model_dispatch"]` says why. An explicit artifact argument
+    always means this class (`quantile_model()` is the spelled-out form).
+    """
+
+    def __new__(cls, artifact: dict | None = None):
+        if cls is UncertaintyModel and artifact is None:
+            requested = str(settings.uncertainty_model or "quantile").strip().lower()
+            if requested != "quantile":
+                reason = None
+                if requested == "pigat":
+                    from . import artifacts as _artifacts
+                    try:
+                        art = _artifacts.load_pigat_artifact()
+                        if art is None:
+                            reason = "pigat_model.json not found in ml_artifacts"
+                        else:
+                            from .pigat import PigatUncertaintyModel
+                            return PigatUncertaintyModel(art)
+                    except Exception as exc:  # noqa: BLE001 -- serve v2, say why
+                        reason = f"pigat artifact unusable: {type(exc).__name__}: {exc}"
+                else:
+                    reason = (f"unknown uncertainty_model {requested!r} "
+                              "(expected 'quantile' or 'pigat')")
+                obj = super().__new__(cls)
+                obj._dispatch_note = {"requested": requested, "served": "quantile",
+                                      "fallback_reason": reason}
+                return obj
+        return super().__new__(cls)
+
     def __init__(self, artifact: dict | None = None):
         self.art = artifact or load_uncertainty_artifact()
         if self.art.get("features") != UNCERTAINTY_FEATURES:
@@ -82,6 +119,9 @@ class UncertaintyModel:
             "version": self.version,
             "calibration": self.calibration,
         }
+        note = getattr(self, "_dispatch_note", None)
+        if note is not None:
+            p["model_dispatch"] = dict(note)
         if self.version >= 2:
             p["levels"] = self.levels
             p["sigma_anchor_level"] = self.anchor_level
@@ -191,6 +231,13 @@ class UncertaintyModel:
                 {"age_days": float(a), "sigma_r_km": s[0], "sigma_s_km": s[1], "sigma_w_km": s[2]}
             )
         return out
+
+
+def quantile_model() -> UncertaintyModel:
+    """The v2 quantile model regardless of `settings.uncertainty_model` -- for
+    callers whose inputs are scalar orbit parameters rather than a TLE (no
+    graph can be built for them), e.g. the model-explorer curves."""
+    return UncertaintyModel(load_uncertainty_artifact())
 
 
 def _erfinv(p: float) -> float:

@@ -1,0 +1,1241 @@
+2026-11-30 14:12:22 train_pigat sweep: torch 2.14.1+cu126, device cuda
+2026-11-30 14:12:23 data: 100 snapshots, rows fit 30721 val 5342 cal 11939 (test 12430 never loaded); scale R/S/W 0.3430/8.4713/0.2653 km; cache 0.8 s
+2026-11-30 14:12:25 [sweep_c0] arm A4 (PI-GAT (production arm)) seed 0 params 130603 hp {"lr": 0.001, "lam_kep": 0.1, "lam_drag": 0.1, "huber_delta": null, "max_epochs": 30, "patience": 6} lambdas (0.1, 0.1)
+2026-11-30 14:12:32 [sweep_c0] ep   0 train nll 355.5586 kep 0.00345 drag 1.12 | val obj 426.9684 nll 426.9684 | lr 1.00e-03 * bad 0 | 7.8 s
+2026-11-30 14:12:41 [sweep_c0] ep   1 train nll 119.1050 kep 0.00291 drag 0.783 | val obj 8.5632 nll 8.5632 | lr 1.00e-03 * bad 0 | 8.2 s
+2026-11-30 14:12:48 [sweep_c0] ep   2 train nll 10.2908 kep 0.0119 drag 0.116 | val obj 7.1066 nll 7.1066 | lr 1.00e-03 * bad 0 | 7.1 s
+2026-11-30 14:12:55 [sweep_c0] ep   3 train nll 7.2860 kep 0.0258 drag 0.0619 | val obj 6.1839 nll 6.1839 | lr 1.00e-03 * bad 0 | 7.0 s
+2026-11-30 14:13:02 [sweep_c0] ep   4 train nll 6.4756 kep 0.0259 drag 0.0429 | val obj 5.8372 nll 5.8372 | lr 1.00e-03 * bad 0 | 7.5 s
+2026-11-30 14:13:10 [sweep_c0] ep   5 train nll 6.4267 kep 0.0204 drag 0.0382 | val obj 5.7951 nll 5.7951 | lr 1.00e-03 * bad 0 | 8.0 s
+2026-11-30 14:13:19 [sweep_c0] ep   6 train nll 6.1316 kep 0.0284 drag 0.0418 | val obj 5.9631 nll 5.9631 | lr 1.00e-03   bad 1 | 8.2 s
+2026-11-30 14:13:31 [sweep_c0] ep   7 train nll 6.0787 kep 0.0255 drag 0.045 | val obj 5.5895 nll 5.5895 | lr 1.00e-03 * bad 0 | 12.4 s
+2026-11-30 14:13:45 [sweep_c0] ep   8 train nll 6.3101 kep 0.0344 drag 0.0446 | val obj 5.6332 nll 5.6332 | lr 1.00e-03   bad 1 | 13.5 s
+2026-11-30 14:13:56 [sweep_c0] ep   9 train nll 5.9214 kep 0.0346 drag 0.0398 | val obj 5.8443 nll 5.8443 | lr 1.00e-03   bad 2 | 11.1 s
+2026-11-30 14:14:06 [sweep_c0] ep  10 train nll 6.2956 kep 0.0403 drag 0.0415 | val obj 5.4330 nll 5.4330 | lr 1.00e-03 * bad 0 | 10.0 s
+2026-11-30 14:14:16 [sweep_c0] ep  11 train nll 5.8154 kep 0.0519 drag 0.0394 | val obj 5.9231 nll 5.9231 | lr 1.00e-03   bad 1 | 9.6 s
+2026-11-30 14:14:26 [sweep_c0] ep  12 train nll 5.9573 kep 0.0522 drag 0.0417 | val obj 5.3511 nll 5.3511 | lr 1.00e-03 * bad 0 | 10.6 s
+2026-11-30 14:14:36 [sweep_c0] ep  13 train nll 5.7735 kep 0.0558 drag 0.0399 | val obj 5.3323 nll 5.3323 | lr 1.00e-03 * bad 0 | 9.8 s
+2026-11-30 14:14:46 [sweep_c0] ep  14 train nll 5.7509 kep 0.05 drag 0.0424 | val obj 5.4817 nll 5.4817 | lr 1.00e-03   bad 1 | 10.1 s
+2026-11-30 14:14:57 [sweep_c0] ep  15 train nll 6.5975 kep 0.0605 drag 0.0419 | val obj 5.8566 nll 5.8566 | lr 1.00e-03   bad 2 | 10.7 s
+2026-11-30 14:15:06 [sweep_c0] ep  16 train nll 5.7220 kep 0.0619 drag 0.0453 | val obj 5.8948 nll 5.8948 | lr 1.00e-03   bad 3 | 9.5 s
+2026-11-30 14:15:16 [sweep_c0] ep  17 train nll 5.2938 kep 0.0676 drag 0.0396 | val obj 5.2688 nll 5.2688 | lr 1.00e-03 * bad 0 | 9.8 s
+2026-11-30 14:15:27 [sweep_c0] ep  18 train nll 5.4868 kep 0.0688 drag 0.0432 | val obj 4.9567 nll 4.9567 | lr 1.00e-03 * bad 0 | 10.3 s
+2026-11-30 14:15:38 [sweep_c0] ep  19 train nll 5.6490 kep 0.0702 drag 0.0444 | val obj 5.1716 nll 5.1716 | lr 1.00e-03   bad 1 | 10.9 s
+2026-11-30 14:15:47 [sweep_c0] ep  20 train nll 5.1088 kep 0.0824 drag 0.0411 | val obj 5.8010 nll 5.8010 | lr 1.00e-03   bad 2 | 9.8 s
+2026-11-30 14:15:57 [sweep_c0] ep  21 train nll 6.1609 kep 0.0774 drag 0.0437 | val obj 4.8974 nll 4.8974 | lr 1.00e-03 * bad 0 | 9.7 s
+2026-11-30 14:16:08 [sweep_c0] ep  22 train nll 4.9552 kep 0.0816 drag 0.0446 | val obj 5.2825 nll 5.2825 | lr 1.00e-03   bad 1 | 10.5 s
+2026-11-30 14:16:18 [sweep_c0] ep  23 train nll 5.6882 kep 0.084 drag 0.043 | val obj 5.2516 nll 5.2516 | lr 1.00e-03   bad 2 | 10.8 s
+2026-11-30 14:16:30 [sweep_c0] ep  24 train nll 5.2205 kep 0.0794 drag 0.0531 | val obj 5.6538 nll 5.6538 | lr 1.00e-03   bad 3 | 11.4 s
+2026-11-30 14:16:42 [sweep_c0] ep  25 train nll 4.7702 kep 0.103 drag 0.0434 | val obj 4.8600 nll 4.8600 | lr 1.00e-03 * bad 0 | 11.9 s
+2026-11-30 14:16:53 [sweep_c0] ep  26 train nll 4.6304 kep 0.0995 drag 0.0433 | val obj 4.9601 nll 4.9601 | lr 1.00e-03   bad 1 | 11.5 s
+2026-11-30 14:17:01 [sweep_c0] ep  27 train nll 4.8666 kep 0.101 drag 0.0489 | val obj 4.7766 nll 4.7766 | lr 1.00e-03 * bad 0 | 8.1 s
+2026-11-30 14:17:10 [sweep_c0] ep  28 train nll 5.0782 kep 0.109 drag 0.0489 | val obj 5.5712 nll 5.5712 | lr 1.00e-03   bad 1 | 8.0 s
+2026-11-30 14:17:18 [sweep_c0] ep  29 train nll 4.5681 kep 0.115 drag 0.0477 | val obj 4.8885 nll 4.8885 | lr 1.00e-03   bad 2 | 7.9 s
+2026-11-30 14:17:21 [sweep_c0] done: best ep 27 of 30, train 294 s, eval 3 s | val joint cov@0.954 0.9530 med logdet 1.0570 nll 4.7766 | isolated cov 0.9519 logdet 1.2671 | golden 1.5e-14
+2026-11-30 14:17:21 [sweep_c1] arm A4 (PI-GAT (production arm)) seed 0 params 130603 hp {"lr": 0.001, "lam_kep": 0.1, "lam_drag": 0.1, "huber_delta": 3.0, "max_epochs": 30, "patience": 6} lambdas (0.1, 0.1)
+2026-11-30 14:17:31 [sweep_c1] ep   0 train nll 21.6573 kep 0.00467 drag 0.903 | val obj 36.0279 nll 1061.6990 | lr 1.00e-03 * bad 0 | 10.5 s
+2026-11-30 14:17:44 [sweep_c1] ep   1 train nll 13.4478 kep 0.00941 drag 0.646 | val obj 6.1682 nll 9.5700 | lr 1.00e-03 * bad 0 | 12.5 s
+2026-11-30 14:17:56 [sweep_c1] ep   2 train nll 6.1195 kep 0.0338 drag 0.102 | val obj 5.3294 nll 7.3382 | lr 1.00e-03 * bad 0 | 11.7 s
+2026-11-30 14:18:07 [sweep_c1] ep   3 train nll 5.1857 kep 0.0429 drag 0.0562 | val obj 5.0453 nll 7.4996 | lr 1.00e-03 * bad 0 | 11.1 s
+2026-11-30 14:18:18 [sweep_c1] ep   4 train nll 5.0087 kep 0.0501 drag 0.0535 | val obj 4.9301 nll 7.1441 | lr 1.00e-03 * bad 0 | 10.8 s
+2026-11-30 14:18:31 [sweep_c1] ep   5 train nll 4.9964 kep 0.0685 drag 0.0528 | val obj 4.9190 nll 11.9324 | lr 1.00e-03 * bad 0 | 12.9 s
+2026-11-30 14:18:45 [sweep_c1] ep   6 train nll 4.7373 kep 0.0687 drag 0.0501 | val obj 5.3663 nll 15.8954 | lr 1.00e-03   bad 1 | 14.0 s
+2026-11-30 14:18:57 [sweep_c1] ep   7 train nll 4.7267 kep 0.0791 drag 0.0607 | val obj 4.7165 nll 8.7408 | lr 1.00e-03 * bad 0 | 11.9 s
+2026-11-30 14:19:07 [sweep_c1] ep   8 train nll 4.5660 kep 0.0859 drag 0.0575 | val obj 4.6865 nll 11.8873 | lr 1.00e-03 * bad 0 | 10.5 s
+2026-11-30 14:19:16 [sweep_c1] ep   9 train nll 4.5075 kep 0.0903 drag 0.0466 | val obj 4.6295 nll 10.5114 | lr 1.00e-03 * bad 0 | 8.4 s
+2026-11-30 14:19:25 [sweep_c1] ep  10 train nll 4.5515 kep 0.0925 drag 0.0499 | val obj 4.6196 nll 7.7645 | lr 1.00e-03 * bad 0 | 9.6 s
+2026-11-30 14:19:39 [sweep_c1] ep  11 train nll 4.3804 kep 0.112 drag 0.0453 | val obj 4.4868 nll 6.8878 | lr 1.00e-03 * bad 0 | 13.5 s
+2026-11-30 14:19:52 [sweep_c1] ep  12 train nll 4.3229 kep 0.126 drag 0.0641 | val obj 4.6564 nll 15.9368 | lr 1.00e-03   bad 1 | 13.7 s
+2026-11-30 14:20:05 [sweep_c1] ep  13 train nll 4.2608 kep 0.125 drag 0.0553 | val obj 4.3328 nll 6.5071 | lr 1.00e-03 * bad 0 | 12.2 s
+2026-11-30 14:20:15 [sweep_c1] ep  14 train nll 4.1183 kep 0.125 drag 0.0519 | val obj 4.1788 nll 8.1511 | lr 1.00e-03 * bad 0 | 10.4 s
+2026-11-30 14:20:26 [sweep_c1] ep  15 train nll 4.1053 kep 0.137 drag 0.0547 | val obj 4.2515 nll 6.8577 | lr 1.00e-03   bad 1 | 10.4 s
+2026-11-30 14:20:39 [sweep_c1] ep  16 train nll 4.0265 kep 0.142 drag 0.0515 | val obj 4.2821 nll 8.0046 | lr 1.00e-03   bad 2 | 12.9 s
+2026-11-30 14:20:55 [sweep_c1] ep  17 train nll 4.0363 kep 0.149 drag 0.0495 | val obj 4.2485 nll 5.9029 | lr 1.00e-03   bad 3 | 16.4 s
+2026-11-30 14:21:07 [sweep_c1] ep  18 train nll 4.0479 kep 0.122 drag 0.0477 | val obj 4.0554 nll 5.8238 | lr 1.00e-03 * bad 0 | 11.5 s
+2026-11-30 14:21:18 [sweep_c1] ep  19 train nll 3.9895 kep 0.147 drag 0.055 | val obj 4.9911 nll 8.5919 | lr 1.00e-03   bad 1 | 11.0 s
+2026-11-30 14:21:28 [sweep_c1] ep  20 train nll 3.8906 kep 0.165 drag 0.0605 | val obj 4.3364 nll 11.8039 | lr 1.00e-03   bad 2 | 10.5 s
+2026-11-30 14:21:42 [sweep_c1] ep  21 train nll 3.7866 kep 0.172 drag 0.0633 | val obj 3.9829 nll 5.6816 | lr 1.00e-03 * bad 0 | 14.1 s
+2026-11-30 14:21:55 [sweep_c1] ep  22 train nll 3.7751 kep 0.181 drag 0.0631 | val obj 4.0268 nll 8.0431 | lr 1.00e-03   bad 1 | 13.0 s
+2026-11-30 14:22:08 [sweep_c1] ep  23 train nll 3.8276 kep 0.188 drag 0.0695 | val obj 4.1887 nll 7.5501 | lr 1.00e-03   bad 2 | 12.2 s
+2026-11-30 14:22:18 [sweep_c1] ep  24 train nll 3.7580 kep 0.192 drag 0.0699 | val obj 4.1969 nll 9.1894 | lr 1.00e-03   bad 3 | 10.3 s
+2026-11-30 14:22:28 [sweep_c1] ep  25 train nll 3.7136 kep 0.209 drag 0.07 | val obj 3.8567 nll 8.1296 | lr 1.00e-03 * bad 0 | 9.9 s
+2026-11-30 14:22:38 [sweep_c1] ep  26 train nll 3.7196 kep 0.207 drag 0.0803 | val obj 3.9313 nll 7.4144 | lr 1.00e-03   bad 1 | 10.4 s
+2026-11-30 14:22:49 [sweep_c1] ep  27 train nll 3.6607 kep 0.218 drag 0.0732 | val obj 4.0374 nll 11.5354 | lr 1.00e-03   bad 2 | 10.3 s
+2026-11-30 14:22:59 [sweep_c1] ep  28 train nll 3.6612 kep 0.211 drag 0.0809 | val obj 4.1510 nll 8.7422 | lr 1.00e-03   bad 3 | 9.8 s
+2026-11-30 14:23:10 [sweep_c1] ep  29 train nll 3.5222 kep 0.222 drag 0.0852 | val obj 3.9704 nll 8.5081 | lr 1.00e-03   bad 4 | 11.5 s
+2026-11-30 14:23:15 [sweep_c1] done: best ep 25 of 30, train 349 s, eval 4 s | val joint cov@0.954 0.9581 med logdet 0.7402 nll 8.1296 | isolated cov 0.9539 logdet 0.8772 | golden 2.7e-14
+2026-11-30 14:23:15 [sweep_c2] arm A4 (PI-GAT (production arm)) seed 0 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": null, "max_epochs": 30, "patience": 6} lambdas (1.0, 1.0)
+2026-11-30 14:23:27 [sweep_c2] ep   0 train nll 325.5441 kep 0.00306 drag 0.988 | val obj 163.3933 nll 163.3933 | lr 1.00e-03 * bad 0 | 12.1 s
+2026-11-30 14:23:38 [sweep_c2] ep   1 train nll 51.5222 kep 0.00209 drag 0.241 | val obj 8.3072 nll 8.3072 | lr 1.00e-03 * bad 0 | 11.1 s
+2026-11-30 14:23:49 [sweep_c2] ep   2 train nll 8.7952 kep 0.00906 drag 0.0807 | val obj 6.5803 nll 6.5803 | lr 1.00e-03 * bad 0 | 10.7 s
+2026-11-30 14:23:59 [sweep_c2] ep   3 train nll 8.1530 kep 0.0161 drag 0.0264 | val obj 6.1065 nll 6.1065 | lr 1.00e-03 * bad 0 | 10.6 s
+2026-11-30 14:24:11 [sweep_c2] ep   4 train nll 6.3880 kep 0.00993 drag 0.03 | val obj 5.9077 nll 5.9077 | lr 1.00e-03 * bad 0 | 11.7 s
+2026-11-30 14:24:26 [sweep_c2] ep   5 train nll 7.1031 kep 0.0106 drag 0.0239 | val obj 5.8553 nll 5.8553 | lr 1.00e-03 * bad 0 | 14.8 s
+2026-11-30 14:24:39 [sweep_c2] ep   6 train nll 6.1308 kep 0.0114 drag 0.0184 | val obj 5.9020 nll 5.9020 | lr 1.00e-03   bad 1 | 12.9 s
+2026-11-30 14:24:51 [sweep_c2] ep   7 train nll 5.9417 kep 0.0109 drag 0.0172 | val obj 5.4265 nll 5.4265 | lr 1.00e-03 * bad 0 | 11.8 s
+2026-11-30 14:25:02 [sweep_c2] ep   8 train nll 6.1130 kep 0.0132 drag 0.0276 | val obj 6.4292 nll 6.4292 | lr 1.00e-03   bad 1 | 11.3 s
+2026-11-30 14:25:12 [sweep_c2] ep   9 train nll 6.1534 kep 0.0147 drag 0.0218 | val obj 5.7695 nll 5.7695 | lr 1.00e-03   bad 2 | 10.4 s
+2026-11-30 14:25:23 [sweep_c2] ep  10 train nll 6.2171 kep 0.0151 drag 0.017 | val obj 5.4144 nll 5.4144 | lr 1.00e-03 * bad 0 | 10.7 s
+2026-11-30 14:25:33 [sweep_c2] ep  11 train nll 5.6267 kep 0.0172 drag 0.0171 | val obj 5.4201 nll 5.4201 | lr 1.00e-03   bad 1 | 10.1 s
+2026-11-30 14:25:42 [sweep_c2] ep  12 train nll 6.0444 kep 0.0175 drag 0.0239 | val obj 5.4825 nll 5.4825 | lr 1.00e-03   bad 2 | 8.2 s
+2026-11-30 14:25:49 [sweep_c2] ep  13 train nll 5.4271 kep 0.0226 drag 0.0264 | val obj 5.4432 nll 5.4432 | lr 1.00e-03   bad 3 | 7.8 s
+2026-11-30 14:25:57 [sweep_c2] ep  14 train nll 5.3837 kep 0.0197 drag 0.0163 | val obj 5.5971 nll 5.5971 | lr 1.00e-03   bad 4 | 7.7 s
+2026-11-30 14:26:06 [sweep_c2] ep  15 train nll 5.7568 kep 0.0239 drag 0.0161 | val obj 5.6954 nll 5.6954 | lr 5.00e-04   bad 5 | 9.0 s
+2026-11-30 14:26:15 [sweep_c2] ep  16 train nll 5.1417 kep 0.0214 drag 0.0116 | val obj 5.2338 nll 5.2338 | lr 5.00e-04 * bad 0 | 8.9 s
+2026-11-30 14:26:24 [sweep_c2] ep  17 train nll 5.0244 kep 0.024 drag 0.0117 | val obj 6.1558 nll 6.1558 | lr 5.00e-04   bad 1 | 8.6 s
+2026-11-30 14:26:32 [sweep_c2] ep  18 train nll 4.8076 kep 0.0234 drag 0.0102 | val obj 4.7705 nll 4.7705 | lr 5.00e-04 * bad 0 | 8.0 s
+2026-11-30 14:26:40 [sweep_c2] ep  19 train nll 4.8206 kep 0.0284 drag 0.0126 | val obj 5.3791 nll 5.3791 | lr 5.00e-04   bad 1 | 7.8 s
+2026-11-30 14:26:48 [sweep_c2] ep  20 train nll 4.5875 kep 0.0307 drag 0.0117 | val obj 5.0110 nll 5.0110 | lr 5.00e-04   bad 2 | 8.2 s
+2026-11-30 14:26:56 [sweep_c2] ep  21 train nll 4.7796 kep 0.0331 drag 0.0115 | val obj 4.9984 nll 4.9984 | lr 5.00e-04   bad 3 | 7.8 s
+2026-11-30 14:27:04 [sweep_c2] ep  22 train nll 4.4233 kep 0.037 drag 0.016 | val obj 5.6187 nll 5.6187 | lr 5.00e-04   bad 4 | 8.6 s
+2026-11-30 14:27:14 [sweep_c2] ep  23 train nll 4.7562 kep 0.0325 drag 0.0128 | val obj 5.4299 nll 5.4299 | lr 2.50e-04   bad 5 | 9.7 s
+2026-11-30 14:27:25 [sweep_c2] ep  24 train nll 4.3388 kep 0.036 drag 0.013 | val obj 5.6754 nll 5.6754 | lr 2.50e-04   bad 6 | 10.3 s
+2026-11-30 14:27:28 [sweep_c2] done: best ep 18 of 25, train 250 s, eval 3 s | val joint cov@0.954 0.9569 med logdet 1.5952 nll 4.7705 | isolated cov 0.9523 logdet 1.7147 | golden 1.3e-14
+2026-11-30 14:27:28 [sweep_c3] arm A4 (PI-GAT (production arm)) seed 0 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 30, "patience": 6} lambdas (1.0, 1.0)
+2026-11-30 14:27:37 [sweep_c3] ep   0 train nll 21.7406 kep 0.00335 drag 0.974 | val obj 17.6514 nll 214.3251 | lr 1.00e-03 * bad 0 | 8.4 s
+2026-11-30 14:27:45 [sweep_c3] ep   1 train nll 11.1153 kep 0.0046 drag 0.263 | val obj 6.3125 nll 11.9956 | lr 1.00e-03 * bad 0 | 8.2 s
+2026-11-30 14:27:53 [sweep_c3] ep   2 train nll 6.1788 kep 0.0187 drag 0.0639 | val obj 5.4536 nll 7.4656 | lr 1.00e-03 * bad 0 | 8.3 s
+2026-11-30 14:28:01 [sweep_c3] ep   3 train nll 5.1801 kep 0.0149 drag 0.0223 | val obj 4.9835 nll 7.2406 | lr 1.00e-03 * bad 0 | 8.0 s
+2026-11-30 14:28:09 [sweep_c3] ep   4 train nll 5.1074 kep 0.0217 drag 0.0231 | val obj 5.0071 nll 6.3316 | lr 1.00e-03   bad 1 | 8.2 s
+2026-11-30 14:28:18 [sweep_c3] ep   5 train nll 4.9043 kep 0.0294 drag 0.0193 | val obj 5.0247 nll 8.6058 | lr 1.00e-03   bad 2 | 8.2 s
+2026-11-30 14:28:26 [sweep_c3] ep   6 train nll 4.7828 kep 0.0253 drag 0.0254 | val obj 4.9216 nll 8.2719 | lr 1.00e-03 * bad 0 | 8.3 s
+2026-11-30 14:28:34 [sweep_c3] ep   7 train nll 4.8215 kep 0.0232 drag 0.0183 | val obj 4.7905 nll 8.7014 | lr 1.00e-03 * bad 0 | 8.1 s
+2026-11-30 14:28:43 [sweep_c3] ep   8 train nll 4.5506 kep 0.0256 drag 0.024 | val obj 4.6651 nll 10.1515 | lr 1.00e-03 * bad 0 | 8.9 s
+2026-11-30 14:28:52 [sweep_c3] ep   9 train nll 4.6866 kep 0.033 drag 0.0253 | val obj 4.7326 nll 8.1218 | lr 1.00e-03   bad 1 | 9.0 s
+2026-11-30 14:29:01 [sweep_c3] ep  10 train nll 4.5760 kep 0.0282 drag 0.0156 | val obj 4.4734 nll 8.6785 | lr 1.00e-03 * bad 0 | 9.1 s
+2026-11-30 14:29:10 [sweep_c3] ep  11 train nll 4.4562 kep 0.031 drag 0.0186 | val obj 4.5675 nll 6.6332 | lr 1.00e-03   bad 1 | 8.9 s
+2026-11-30 14:29:19 [sweep_c3] ep  12 train nll 4.4388 kep 0.033 drag 0.0239 | val obj 4.4777 nll 17.1074 | lr 1.00e-03   bad 2 | 8.9 s
+2026-11-30 14:29:28 [sweep_c3] ep  13 train nll 4.2887 kep 0.0346 drag 0.0314 | val obj 4.4337 nll 9.1233 | lr 1.00e-03 * bad 0 | 8.9 s
+2026-11-30 14:29:37 [sweep_c3] ep  14 train nll 4.2124 kep 0.0321 drag 0.0171 | val obj 4.3051 nll 12.2430 | lr 1.00e-03 * bad 0 | 9.1 s
+2026-11-30 14:29:47 [sweep_c3] ep  15 train nll 4.1809 kep 0.0387 drag 0.0194 | val obj 4.4158 nll 7.9171 | lr 1.00e-03   bad 1 | 9.9 s
+2026-11-30 14:29:56 [sweep_c3] ep  16 train nll 4.1646 kep 0.0329 drag 0.0171 | val obj 4.5588 nll 12.2110 | lr 1.00e-03   bad 2 | 9.2 s
+2026-11-30 14:30:06 [sweep_c3] ep  17 train nll 4.1805 kep 0.0404 drag 0.0155 | val obj 4.2466 nll 11.2449 | lr 1.00e-03 * bad 0 | 9.3 s
+2026-11-30 14:30:15 [sweep_c3] ep  18 train nll 4.2055 kep 0.0357 drag 0.0156 | val obj 4.1987 nll 8.3474 | lr 1.00e-03 * bad 0 | 9.0 s
+2026-11-30 14:30:24 [sweep_c3] ep  19 train nll 4.0200 kep 0.0478 drag 0.0265 | val obj 4.5244 nll 9.6494 | lr 1.00e-03   bad 1 | 9.1 s
+2026-11-30 14:30:36 [sweep_c3] ep  20 train nll 4.0114 kep 0.0415 drag 0.0175 | val obj 4.2166 nll 11.2592 | lr 1.00e-03   bad 2 | 12.3 s
+2026-11-30 14:30:50 [sweep_c3] ep  21 train nll 3.9535 kep 0.0474 drag 0.0163 | val obj 4.1581 nll 8.9093 | lr 1.00e-03 * bad 0 | 14.1 s
+2026-11-30 14:31:03 [sweep_c3] ep  22 train nll 3.9273 kep 0.0483 drag 0.0242 | val obj 4.3588 nll 18.6208 | lr 1.00e-03   bad 1 | 12.7 s
+2026-11-30 14:31:15 [sweep_c3] ep  23 train nll 3.8606 kep 0.0426 drag 0.0185 | val obj 4.2147 nll 14.0539 | lr 1.00e-03   bad 2 | 12.5 s
+2026-11-30 14:31:28 [sweep_c3] ep  24 train nll 3.8432 kep 0.0492 drag 0.0202 | val obj 4.1988 nll 13.8620 | lr 1.00e-03   bad 3 | 12.7 s
+2026-11-30 14:31:41 [sweep_c3] ep  25 train nll 3.7987 kep 0.0514 drag 0.0229 | val obj 4.0052 nll 9.6987 | lr 1.00e-03 * bad 0 | 13.0 s
+2026-11-30 14:31:55 [sweep_c3] ep  26 train nll 3.7285 kep 0.0531 drag 0.0202 | val obj 4.4852 nll 22.3727 | lr 1.00e-03   bad 1 | 13.4 s
+2026-11-30 14:32:08 [sweep_c3] ep  27 train nll 3.7072 kep 0.058 drag 0.0227 | val obj 4.0540 nll 9.0666 | lr 1.00e-03   bad 2 | 12.9 s
+2026-11-30 14:32:22 [sweep_c3] ep  28 train nll 3.7060 kep 0.052 drag 0.0231 | val obj 4.0419 nll 8.7244 | lr 1.00e-03   bad 3 | 14.0 s
+2026-11-30 14:32:34 [sweep_c3] ep  29 train nll 3.6426 kep 0.0537 drag 0.0214 | val obj 3.9585 nll 7.5299 | lr 1.00e-03 * bad 0 | 12.6 s
+2026-11-30 14:32:39 [sweep_c3] done: best ep 29 of 30, train 306 s, eval 4 s | val joint cov@0.954 0.9543 med logdet 0.3038 nll 7.5299 | isolated cov 0.9530 logdet 0.6005 | golden 1.2e-13
+2026-11-30 14:32:39 [sweep_c4] arm A4 (PI-GAT (production arm)) seed 0 params 130603 hp {"lr": 0.003, "lam_kep": 0.1, "lam_drag": 0.1, "huber_delta": null, "max_epochs": 30, "patience": 6} lambdas (0.1, 0.1)
+2026-11-30 14:32:52 [sweep_c4] ep   0 train nll 265.7069 kep 0.00226 drag 0.835 | val obj 962.2659 nll 962.2659 | lr 3.00e-03 * bad 0 | 12.2 s
+2026-11-30 14:33:04 [sweep_c4] ep   1 train nll 29.9254 kep 0.00539 drag 0.361 | val obj 7.2909 nll 7.2909 | lr 3.00e-03 * bad 0 | 12.3 s
+2026-11-30 14:33:17 [sweep_c4] ep   2 train nll 7.8795 kep 0.0213 drag 0.0694 | val obj 6.7225 nll 6.7225 | lr 3.00e-03 * bad 0 | 12.7 s
+2026-11-30 14:33:29 [sweep_c4] ep   3 train nll 7.1282 kep 0.0178 drag 0.0604 | val obj 6.2943 nll 6.2943 | lr 3.00e-03 * bad 0 | 12.2 s
+2026-11-30 14:33:41 [sweep_c4] ep   4 train nll 6.3766 kep 0.0265 drag 0.0478 | val obj 6.3845 nll 6.3845 | lr 3.00e-03   bad 1 | 11.9 s
+2026-11-30 14:33:53 [sweep_c4] ep   5 train nll 7.0398 kep 0.0194 drag 0.0494 | val obj 7.3534 nll 7.3534 | lr 3.00e-03   bad 2 | 12.0 s
+2026-11-30 14:34:06 [sweep_c4] ep   6 train nll 6.3358 kep 0.0299 drag 0.0468 | val obj 6.0886 nll 6.0886 | lr 3.00e-03 * bad 0 | 12.8 s
+2026-11-30 14:34:18 [sweep_c4] ep   7 train nll 6.4237 kep 0.0273 drag 0.0517 | val obj 6.0663 nll 6.0663 | lr 3.00e-03 * bad 0 | 12.2 s
+2026-11-30 14:34:30 [sweep_c4] ep   8 train nll 6.2582 kep 0.0237 drag 0.0545 | val obj 6.1576 nll 6.1576 | lr 3.00e-03   bad 1 | 12.1 s
+2026-11-30 14:34:42 [sweep_c4] ep   9 train nll 6.5042 kep 0.0279 drag 0.0531 | val obj 5.9028 nll 5.9028 | lr 3.00e-03 * bad 0 | 12.1 s
+2026-11-30 14:34:54 [sweep_c4] ep  10 train nll 6.7161 kep 0.0324 drag 0.0502 | val obj 6.4292 nll 6.4292 | lr 3.00e-03   bad 1 | 11.9 s
+2026-11-30 14:35:06 [sweep_c4] ep  11 train nll 6.2568 kep 0.0322 drag 0.0732 | val obj 5.9828 nll 5.9828 | lr 3.00e-03   bad 2 | 11.6 s
+2026-11-30 14:35:18 [sweep_c4] ep  12 train nll 5.7046 kep 0.0275 drag 0.0606 | val obj 7.8977 nll 7.8977 | lr 3.00e-03   bad 3 | 12.0 s
+2026-11-30 14:35:29 [sweep_c4] ep  13 train nll 6.1911 kep 0.043 drag 0.0616 | val obj 5.9015 nll 5.9015 | lr 3.00e-03 * bad 0 | 11.5 s
+2026-11-30 14:35:41 [sweep_c4] ep  14 train nll 5.5607 kep 0.0287 drag 0.0587 | val obj 7.3649 nll 7.3649 | lr 3.00e-03   bad 1 | 11.4 s
+2026-11-30 14:35:52 [sweep_c4] ep  15 train nll 5.9704 kep 0.0481 drag 0.0688 | val obj 6.8160 nll 6.8160 | lr 3.00e-03   bad 2 | 10.6 s
+2026-11-30 14:36:04 [sweep_c4] ep  16 train nll 6.0107 kep 0.0313 drag 0.0621 | val obj 6.1232 nll 6.1232 | lr 3.00e-03   bad 3 | 12.0 s
+2026-11-30 14:36:16 [sweep_c4] ep  17 train nll 5.8160 kep 0.0446 drag 0.0693 | val obj 5.3949 nll 5.3949 | lr 3.00e-03 * bad 0 | 12.1 s
+2026-11-30 14:36:28 [sweep_c4] ep  18 train nll 5.4041 kep 0.0566 drag 0.0591 | val obj 5.2268 nll 5.2268 | lr 3.00e-03 * bad 0 | 12.0 s
+2026-11-30 14:36:39 [sweep_c4] ep  19 train nll 5.3390 kep 0.0489 drag 0.0605 | val obj 6.7427 nll 6.7427 | lr 3.00e-03   bad 1 | 11.3 s
+2026-11-30 14:36:48 [sweep_c4] ep  20 train nll 6.0560 kep 0.0486 drag 0.0645 | val obj 6.8259 nll 6.8259 | lr 3.00e-03   bad 2 | 8.9 s
+2026-11-30 14:36:57 [sweep_c4] ep  21 train nll 5.6211 kep 0.0439 drag 0.0703 | val obj 5.5664 nll 5.5664 | lr 3.00e-03   bad 3 | 8.8 s
+2026-11-30 14:37:06 [sweep_c4] ep  22 train nll 5.0754 kep 0.0719 drag 0.0704 | val obj 5.8370 nll 5.8370 | lr 3.00e-03   bad 4 | 8.6 s
+2026-11-30 14:37:15 [sweep_c4] ep  23 train nll 5.4245 kep 0.0778 drag 0.0779 | val obj 5.6819 nll 5.6819 | lr 1.50e-03   bad 5 | 9.0 s
+2026-11-30 14:37:29 [sweep_c4] ep  24 train nll 5.0361 kep 0.0651 drag 0.0669 | val obj 5.3737 nll 5.3737 | lr 1.50e-03   bad 6 | 13.7 s
+2026-11-30 14:37:35 [sweep_c4] done: best ep 18 of 25, train 289 s, eval 6 s | val joint cov@0.954 0.9504 med logdet 2.0249 nll 5.2268 | isolated cov 0.9480 logdet 2.0250 | golden 2.8e-14
+2026-11-30 14:37:35 [sweep_c5] arm A4 (PI-GAT (production arm)) seed 0 params 130603 hp {"lr": 0.003, "lam_kep": 0.1, "lam_drag": 0.1, "huber_delta": 3.0, "max_epochs": 30, "patience": 6} lambdas (0.1, 0.1)
+2026-11-30 14:37:51 [sweep_c5] ep   0 train nll 17.0438 kep 0.00441 drag 0.888 | val obj 42.0267 nll 1348.4611 | lr 3.00e-03 * bad 0 | 15.9 s
+2026-11-30 14:38:05 [sweep_c5] ep   1 train nll 7.7021 kep 0.028 drag 0.176 | val obj 5.6547 nll 8.4224 | lr 3.00e-03 * bad 0 | 13.9 s
+2026-11-30 14:38:20 [sweep_c5] ep   2 train nll 5.5765 kep 0.039 drag 0.0777 | val obj 5.3205 nll 7.6292 | lr 3.00e-03 * bad 0 | 14.5 s
+2026-11-30 14:38:35 [sweep_c5] ep   3 train nll 5.2204 kep 0.0334 drag 0.0648 | val obj 5.0018 nll 7.1870 | lr 3.00e-03 * bad 0 | 15.7 s
+2026-11-30 14:38:51 [sweep_c5] ep   4 train nll 5.0765 kep 0.0575 drag 0.0689 | val obj 5.1027 nll 8.1488 | lr 3.00e-03   bad 1 | 15.1 s
+2026-11-30 14:39:05 [sweep_c5] ep   5 train nll 5.0663 kep 0.0663 drag 0.0606 | val obj 5.3089 nll 9.3303 | lr 3.00e-03   bad 2 | 14.1 s
+2026-11-30 14:39:20 [sweep_c5] ep   6 train nll 4.9352 kep 0.0556 drag 0.0614 | val obj 5.7949 nll 20.6875 | lr 3.00e-03   bad 3 | 14.8 s
+2026-11-30 14:39:34 [sweep_c5] ep   7 train nll 4.8632 kep 0.0708 drag 0.0686 | val obj 4.7701 nll 9.4967 | lr 3.00e-03 * bad 0 | 14.7 s
+2026-11-30 14:39:49 [sweep_c5] ep   8 train nll 4.7165 kep 0.0735 drag 0.0728 | val obj 4.5650 nll 10.3814 | lr 3.00e-03 * bad 0 | 14.9 s
+2026-11-30 14:40:03 [sweep_c5] ep   9 train nll 4.6781 kep 0.0858 drag 0.0601 | val obj 4.5513 nll 11.5596 | lr 3.00e-03 * bad 0 | 13.9 s
+2026-11-30 14:40:18 [sweep_c5] ep  10 train nll 4.6886 kep 0.104 drag 0.0657 | val obj 4.5209 nll 8.3732 | lr 3.00e-03 * bad 0 | 14.1 s
+2026-11-30 14:40:32 [sweep_c5] ep  11 train nll 4.4466 kep 0.088 drag 0.0567 | val obj 4.4900 nll 7.2734 | lr 3.00e-03 * bad 0 | 14.3 s
+2026-11-30 14:40:46 [sweep_c5] ep  12 train nll 4.4251 kep 0.103 drag 0.0748 | val obj 5.2047 nll 17.9930 | lr 3.00e-03   bad 1 | 13.9 s
+2026-11-30 14:41:00 [sweep_c5] ep  13 train nll 4.4511 kep 0.115 drag 0.0776 | val obj 4.6051 nll 6.7317 | lr 3.00e-03   bad 2 | 14.2 s
+2026-11-30 14:41:14 [sweep_c5] ep  14 train nll 4.3481 kep 0.111 drag 0.0723 | val obj 4.6189 nll 8.9741 | lr 3.00e-03   bad 3 | 13.9 s
+2026-11-30 14:41:28 [sweep_c5] ep  15 train nll 4.1918 kep 0.124 drag 0.0797 | val obj 4.3279 nll 8.8638 | lr 3.00e-03 * bad 0 | 14.1 s
+2026-11-30 14:41:42 [sweep_c5] ep  16 train nll 4.2642 kep 0.134 drag 0.0836 | val obj 4.5909 nll 9.8339 | lr 3.00e-03   bad 1 | 13.8 s
+2026-11-30 14:41:57 [sweep_c5] ep  17 train nll 4.1382 kep 0.127 drag 0.0837 | val obj 4.2699 nll 10.6964 | lr 3.00e-03 * bad 0 | 14.3 s
+2026-11-30 14:42:10 [sweep_c5] ep  18 train nll 4.1738 kep 0.147 drag 0.0946 | val obj 4.3090 nll 6.3338 | lr 3.00e-03   bad 1 | 13.9 s
+2026-11-30 14:42:23 [sweep_c5] ep  19 train nll 4.0235 kep 0.137 drag 0.0892 | val obj 4.6790 nll 14.2088 | lr 3.00e-03   bad 2 | 12.6 s
+2026-11-30 14:42:35 [sweep_c5] ep  20 train nll 3.9468 kep 0.162 drag 0.102 | val obj 4.3729 nll 12.4035 | lr 3.00e-03   bad 3 | 11.7 s
+2026-11-30 14:42:49 [sweep_c5] ep  21 train nll 3.8440 kep 0.175 drag 0.113 | val obj 4.0339 nll 8.0867 | lr 3.00e-03 * bad 0 | 13.9 s
+2026-11-30 14:43:04 [sweep_c5] ep  22 train nll 3.9730 kep 0.176 drag 0.0982 | val obj 4.1976 nll 9.1769 | lr 3.00e-03   bad 1 | 14.9 s
+2026-11-30 14:43:19 [sweep_c5] ep  23 train nll 3.9404 kep 0.169 drag 0.109 | val obj 4.4155 nll 11.2071 | lr 3.00e-03   bad 2 | 15.4 s
+2026-11-30 14:43:33 [sweep_c5] ep  24 train nll 3.9899 kep 0.158 drag 0.117 | val obj 4.1848 nll 12.8535 | lr 3.00e-03   bad 3 | 13.2 s
+2026-11-30 14:43:45 [sweep_c5] ep  25 train nll 3.8717 kep 0.194 drag 0.116 | val obj 3.9729 nll 9.4819 | lr 3.00e-03 * bad 0 | 12.4 s
+2026-11-30 14:43:57 [sweep_c5] ep  26 train nll 3.7949 kep 0.188 drag 0.119 | val obj 4.0868 nll 13.9815 | lr 3.00e-03   bad 1 | 11.7 s
+2026-11-30 14:44:09 [sweep_c5] ep  27 train nll 3.8060 kep 0.203 drag 0.129 | val obj 4.0377 nll 8.5073 | lr 3.00e-03   bad 2 | 11.8 s
+2026-11-30 14:44:21 [sweep_c5] ep  28 train nll 3.7842 kep 0.199 drag 0.122 | val obj 4.2310 nll 8.1530 | lr 3.00e-03   bad 3 | 12.3 s
+2026-11-30 14:44:36 [sweep_c5] ep  29 train nll 3.6934 kep 0.226 drag 0.13 | val obj 4.3817 nll 8.1839 | lr 3.00e-03   bad 4 | 14.5 s
+2026-11-30 14:44:42 [sweep_c5] done: best ep 25 of 30, train 420 s, eval 6 s | val joint cov@0.954 0.9508 med logdet 1.3185 nll 9.4819 | isolated cov 0.9504 logdet 1.6482 | golden 1.5e-14
+2026-11-30 14:44:42 [sweep_c6] arm A4 (PI-GAT (production arm)) seed 0 params 130603 hp {"lr": 0.003, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": null, "max_epochs": 30, "patience": 6} lambdas (1.0, 1.0)
+2026-11-30 14:44:56 [sweep_c6] ep   0 train nll 228.1773 kep 0.00192 drag 0.729 | val obj 642.4890 nll 642.4890 | lr 3.00e-03 * bad 0 | 13.6 s
+2026-11-30 14:45:07 [sweep_c6] ep   1 train nll 75.9591 kep 0.0162 drag 0.314 | val obj 7.7047 nll 7.7047 | lr 3.00e-03 * bad 0 | 11.7 s
+2026-11-30 14:45:19 [sweep_c6] ep   2 train nll 8.4602 kep 0.0102 drag 0.0612 | val obj 6.6646 nll 6.6646 | lr 3.00e-03 * bad 0 | 12.0 s
+2026-11-30 14:45:31 [sweep_c6] ep   3 train nll 6.8026 kep 0.00804 drag 0.0355 | val obj 6.2899 nll 6.2899 | lr 3.00e-03 * bad 0 | 11.8 s
+2026-11-30 14:45:43 [sweep_c6] ep   4 train nll 6.3528 kep 0.0108 drag 0.0306 | val obj 6.4717 nll 6.4717 | lr 3.00e-03   bad 1 | 12.0 s
+2026-11-30 14:45:55 [sweep_c6] ep   5 train nll 6.3138 kep 0.00759 drag 0.0256 | val obj 6.0219 nll 6.0219 | lr 3.00e-03 * bad 0 | 11.4 s
+2026-11-30 14:46:09 [sweep_c6] ep   6 train nll 6.0033 kep 0.00716 drag 0.0256 | val obj 5.9300 nll 5.9300 | lr 3.00e-03 * bad 0 | 14.7 s
+2026-11-30 14:46:24 [sweep_c6] ep   7 train nll 6.6624 kep 0.0118 drag 0.0365 | val obj 5.7378 nll 5.7378 | lr 3.00e-03 * bad 0 | 14.5 s
+2026-11-30 14:46:37 [sweep_c6] ep   8 train nll 6.1531 kep 0.0149 drag 0.0308 | val obj 6.0756 nll 6.0756 | lr 3.00e-03   bad 1 | 13.4 s
+2026-11-30 14:46:50 [sweep_c6] ep   9 train nll 6.0306 kep 0.0151 drag 0.0239 | val obj 5.8809 nll 5.8809 | lr 3.00e-03   bad 2 | 12.5 s
+2026-11-30 14:47:03 [sweep_c6] ep  10 train nll 6.1605 kep 0.0138 drag 0.0406 | val obj 5.5580 nll 5.5580 | lr 3.00e-03 * bad 0 | 13.3 s
+2026-11-30 14:47:17 [sweep_c6] ep  11 train nll 5.7006 kep 0.0158 drag 0.0201 | val obj 6.2211 nll 6.2211 | lr 3.00e-03   bad 1 | 13.8 s
+2026-11-30 14:47:30 [sweep_c6] ep  12 train nll 5.5886 kep 0.0163 drag 0.0307 | val obj 5.8167 nll 5.8167 | lr 3.00e-03   bad 2 | 12.4 s
+2026-11-30 14:47:42 [sweep_c6] ep  13 train nll 5.9959 kep 0.0243 drag 0.0311 | val obj 6.2950 nll 6.2950 | lr 3.00e-03   bad 3 | 12.3 s
+2026-11-30 14:47:56 [sweep_c6] ep  14 train nll 5.6251 kep 0.0233 drag 0.0223 | val obj 5.6569 nll 5.6569 | lr 3.00e-03   bad 4 | 13.6 s
+2026-11-30 14:48:09 [sweep_c6] ep  15 train nll 5.7235 kep 0.0218 drag 0.0221 | val obj 5.6337 nll 5.6337 | lr 1.50e-03   bad 5 | 13.3 s
+2026-11-30 14:48:22 [sweep_c6] ep  16 train nll 5.0814 kep 0.0179 drag 0.0252 | val obj 5.8561 nll 5.8561 | lr 1.50e-03   bad 6 | 13.3 s
+2026-11-30 14:48:28 [sweep_c6] done: best ep 10 of 17, train 221 s, eval 5 s | val joint cov@0.954 0.9528 med logdet 2.7943 nll 5.5580 | isolated cov 0.9523 logdet 2.7791 | golden 3.7e-14
+2026-11-30 14:48:28 [sweep_c7] arm A4 (PI-GAT (production arm)) seed 0 params 130603 hp {"lr": 0.003, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 30, "patience": 6} lambdas (1.0, 1.0)
+2026-11-30 14:48:41 [sweep_c7] ep   0 train nll 18.1573 kep 0.00291 drag 0.782 | val obj 46.6404 nll 1311.4555 | lr 3.00e-03 * bad 0 | 13.2 s
+2026-11-30 14:48:55 [sweep_c7] ep   1 train nll 10.4074 kep 0.0122 drag 0.334 | val obj 5.8133 nll 9.0179 | lr 3.00e-03 * bad 0 | 13.8 s
+2026-11-30 14:49:06 [sweep_c7] ep   2 train nll 5.7434 kep 0.018 drag 0.0686 | val obj 5.2326 nll 8.8500 | lr 3.00e-03 * bad 0 | 10.3 s
+2026-11-30 14:49:15 [sweep_c7] ep   3 train nll 5.4470 kep 0.0176 drag 0.0378 | val obj 5.4103 nll 6.8299 | lr 3.00e-03   bad 1 | 9.2 s
+2026-11-30 14:49:24 [sweep_c7] ep   4 train nll 5.3120 kep 0.0161 drag 0.0358 | val obj 5.0426 nll 8.9633 | lr 3.00e-03 * bad 0 | 9.1 s
+2026-11-30 14:49:33 [sweep_c7] ep   5 train nll 5.1974 kep 0.0237 drag 0.0343 | val obj 5.8817 nll 15.2659 | lr 3.00e-03   bad 1 | 9.3 s
+2026-11-30 14:49:43 [sweep_c7] ep   6 train nll 4.9864 kep 0.0251 drag 0.0351 | val obj 4.8082 nll 7.4642 | lr 3.00e-03 * bad 0 | 9.1 s
+2026-11-30 14:49:52 [sweep_c7] ep   7 train nll 5.0311 kep 0.0178 drag 0.0341 | val obj 5.3194 nll 10.9052 | lr 3.00e-03   bad 1 | 9.4 s
+2026-11-30 14:50:01 [sweep_c7] ep   8 train nll 4.8009 kep 0.0255 drag 0.039 | val obj 4.5955 nll 8.0464 | lr 3.00e-03 * bad 0 | 9.1 s
+2026-11-30 14:50:10 [sweep_c7] ep   9 train nll 4.7776 kep 0.0302 drag 0.0318 | val obj 4.7888 nll 13.9205 | lr 3.00e-03   bad 1 | 9.1 s
+2026-11-30 14:50:19 [sweep_c7] ep  10 train nll 4.9022 kep 0.0272 drag 0.0307 | val obj 4.4158 nll 9.2403 | lr 3.00e-03 * bad 0 | 9.0 s
+2026-11-30 14:50:29 [sweep_c7] ep  11 train nll 4.5177 kep 0.0329 drag 0.0272 | val obj 4.4318 nll 7.5235 | lr 3.00e-03   bad 1 | 9.3 s
+2026-11-30 14:50:38 [sweep_c7] ep  12 train nll 4.5403 kep 0.033 drag 0.0288 | val obj 4.4990 nll 10.4612 | lr 3.00e-03   bad 2 | 9.3 s
+2026-11-30 14:50:47 [sweep_c7] ep  13 train nll 4.4328 kep 0.0417 drag 0.0447 | val obj 4.4969 nll 7.1983 | lr 3.00e-03   bad 3 | 8.7 s
+2026-11-30 14:50:55 [sweep_c7] ep  14 train nll 4.2835 kep 0.0343 drag 0.0266 | val obj 4.4790 nll 8.4970 | lr 3.00e-03   bad 4 | 8.2 s
+2026-11-30 14:51:04 [sweep_c7] ep  15 train nll 4.3482 kep 0.0406 drag 0.027 | val obj 4.5943 nll 9.3137 | lr 1.50e-03   bad 5 | 9.0 s
+2026-11-30 14:51:12 [sweep_c7] ep  16 train nll 4.0409 kep 0.0368 drag 0.0267 | val obj 4.2857 nll 8.3547 | lr 1.50e-03 * bad 0 | 8.5 s
+2026-11-30 14:51:21 [sweep_c7] ep  17 train nll 3.9031 kep 0.05 drag 0.0243 | val obj 4.0512 nll 7.5474 | lr 1.50e-03 * bad 0 | 8.3 s
+2026-11-30 14:51:29 [sweep_c7] ep  18 train nll 3.8525 kep 0.0438 drag 0.0246 | val obj 3.9334 nll 6.6663 | lr 1.50e-03 * bad 0 | 8.3 s
+2026-11-30 14:51:38 [sweep_c7] ep  19 train nll 3.8028 kep 0.0465 drag 0.0244 | val obj 4.2557 nll 7.4049 | lr 1.50e-03   bad 1 | 8.7 s
+2026-11-30 14:51:47 [sweep_c7] ep  20 train nll 3.8472 kep 0.0471 drag 0.0224 | val obj 4.0210 nll 8.9022 | lr 1.50e-03   bad 2 | 8.8 s
+2026-11-30 14:51:56 [sweep_c7] ep  21 train nll 3.7548 kep 0.0563 drag 0.024 | val obj 4.0440 nll 8.8820 | lr 1.50e-03   bad 3 | 9.3 s
+2026-11-30 14:52:04 [sweep_c7] ep  22 train nll 3.7459 kep 0.0568 drag 0.0266 | val obj 3.9484 nll 6.9907 | lr 1.50e-03   bad 4 | 8.5 s
+2026-11-30 14:52:13 [sweep_c7] ep  23 train nll 3.7354 kep 0.0539 drag 0.0281 | val obj 4.0367 nll 9.0963 | lr 7.50e-04   bad 5 | 8.4 s
+2026-11-30 14:52:21 [sweep_c7] ep  24 train nll 3.5610 kep 0.0569 drag 0.0295 | val obj 3.8423 nll 7.7656 | lr 7.50e-04 * bad 0 | 8.4 s
+2026-11-30 14:52:29 [sweep_c7] ep  25 train nll 3.4876 kep 0.0598 drag 0.0258 | val obj 3.7723 nll 7.6288 | lr 7.50e-04 * bad 0 | 8.1 s
+2026-11-30 14:52:38 [sweep_c7] ep  26 train nll 3.4595 kep 0.0635 drag 0.0269 | val obj 3.8108 nll 7.7707 | lr 7.50e-04   bad 1 | 8.6 s
+2026-11-30 14:52:47 [sweep_c7] ep  27 train nll 3.4373 kep 0.066 drag 0.0272 | val obj 3.7460 nll 6.5523 | lr 7.50e-04 * bad 0 | 9.4 s
+2026-11-30 14:52:57 [sweep_c7] ep  28 train nll 3.4049 kep 0.0672 drag 0.0295 | val obj 3.7526 nll 6.7436 | lr 7.50e-04   bad 1 | 9.5 s
+2026-11-30 14:53:05 [sweep_c7] ep  29 train nll 3.3840 kep 0.0639 drag 0.028 | val obj 3.7694 nll 6.2995 | lr 7.50e-04   bad 2 | 8.5 s
+2026-11-30 14:53:10 [sweep_c7] done: best ep 27 of 30, train 277 s, eval 4 s | val joint cov@0.954 0.9596 med logdet 0.8532 nll 6.5523 | isolated cov 0.9586 logdet 1.1181 | golden 1.8e-13
+2026-11-30 14:53:10 [sweep] winner sweep_c3 {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0}: lowest val median log det among coverage-eligible candidates
+2026-11-30 14:53:36 train_pigat seeds: torch 2.14.1+cu126, device cuda
+2026-11-30 14:53:37 data: 100 snapshots, rows fit 30721 val 5342 cal 11939 (test 12430 never loaded); scale R/S/W 0.3430/8.4713/0.2653 km; cache 1.1 s
+2026-11-30 14:53:39 [A4_s0] arm A4 (PI-GAT (production arm)) seed 0 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 14:53:47 [A4_s0] ep   0 train nll 21.7407 kep 0.00335 drag 0.974 | val obj 17.6496 nll 214.2865 | lr 1.00e-03 * bad 0 | 8.3 s
+2026-11-30 14:53:56 [A4_s0] ep   1 train nll 11.1115 kep 0.0046 drag 0.263 | val obj 6.3094 nll 11.9665 | lr 1.00e-03 * bad 0 | 8.5 s
+2026-11-30 14:54:04 [A4_s0] ep   2 train nll 6.1834 kep 0.0202 drag 0.064 | val obj 5.5023 nll 7.8029 | lr 1.00e-03 * bad 0 | 8.7 s
+2026-11-30 14:54:13 [A4_s0] ep   3 train nll 5.2813 kep 0.0188 drag 0.0214 | val obj 5.3143 nll 6.4643 | lr 1.00e-03 * bad 0 | 8.4 s
+2026-11-30 14:54:21 [A4_s0] ep   4 train nll 4.9388 kep 0.0178 drag 0.0261 | val obj 4.8986 nll 6.7889 | lr 1.00e-03 * bad 0 | 8.1 s
+2026-11-30 14:54:29 [A4_s0] ep   5 train nll 4.9679 kep 0.0363 drag 0.0291 | val obj 4.9380 nll 11.1643 | lr 1.00e-03   bad 1 | 8.1 s
+2026-11-30 14:54:38 [A4_s0] ep   6 train nll 4.7275 kep 0.0229 drag 0.0272 | val obj 5.1464 nll 10.8980 | lr 1.00e-03   bad 2 | 8.5 s
+2026-11-30 14:54:48 [A4_s0] ep   7 train nll 4.7400 kep 0.0245 drag 0.018 | val obj 4.7803 nll 8.0681 | lr 1.00e-03 * bad 0 | 10.6 s
+2026-11-30 14:55:00 [A4_s0] ep   8 train nll 4.5545 kep 0.0259 drag 0.0227 | val obj 4.6228 nll 9.3917 | lr 1.00e-03 * bad 0 | 11.6 s
+2026-11-30 14:55:12 [A4_s0] ep   9 train nll 4.5157 kep 0.0261 drag 0.0197 | val obj 4.6488 nll 10.4463 | lr 1.00e-03   bad 1 | 12.0 s
+2026-11-30 14:55:21 [A4_s0] ep  10 train nll 4.5821 kep 0.0277 drag 0.0169 | val obj 4.4913 nll 9.6573 | lr 1.00e-03 * bad 0 | 8.5 s
+2026-11-30 14:55:29 [A4_s0] ep  11 train nll 4.3649 kep 0.0305 drag 0.0155 | val obj 4.5289 nll 6.9317 | lr 1.00e-03   bad 1 | 8.2 s
+2026-11-30 14:55:37 [A4_s0] ep  12 train nll 4.3398 kep 0.0329 drag 0.0237 | val obj 4.9586 nll 20.7639 | lr 1.00e-03   bad 2 | 8.3 s
+2026-11-30 14:55:46 [A4_s0] ep  13 train nll 4.3588 kep 0.0375 drag 0.025 | val obj 4.4434 nll 10.6173 | lr 1.00e-03 * bad 0 | 8.4 s
+2026-11-30 14:55:54 [A4_s0] ep  14 train nll 4.2008 kep 0.0351 drag 0.0238 | val obj 4.5493 nll 14.5657 | lr 1.00e-03   bad 1 | 8.2 s
+2026-11-30 14:56:02 [A4_s0] ep  15 train nll 4.1671 kep 0.0429 drag 0.0141 | val obj 4.4216 nll 8.5958 | lr 1.00e-03 * bad 0 | 8.4 s
+2026-11-30 14:56:11 [A4_s0] ep  16 train nll 4.1288 kep 0.0363 drag 0.015 | val obj 4.3712 nll 9.6150 | lr 1.00e-03 * bad 0 | 8.6 s
+2026-11-30 14:56:19 [A4_s0] ep  17 train nll 4.1394 kep 0.0419 drag 0.0162 | val obj 4.2222 nll 12.4577 | lr 1.00e-03 * bad 0 | 8.2 s
+2026-11-30 14:56:27 [A4_s0] ep  18 train nll 4.0585 kep 0.0366 drag 0.0223 | val obj 4.2326 nll 8.8555 | lr 1.00e-03   bad 1 | 8.2 s
+2026-11-30 14:56:36 [A4_s0] ep  19 train nll 4.0437 kep 0.0428 drag 0.0178 | val obj 4.1789 nll 9.7423 | lr 1.00e-03 * bad 0 | 8.2 s
+2026-11-30 14:56:44 [A4_s0] ep  20 train nll 4.0341 kep 0.0425 drag 0.0162 | val obj 4.2136 nll 11.6895 | lr 1.00e-03   bad 1 | 8.3 s
+2026-11-30 14:56:52 [A4_s0] ep  21 train nll 3.9213 kep 0.0456 drag 0.0157 | val obj 4.0124 nll 6.6969 | lr 1.00e-03 * bad 0 | 8.4 s
+2026-11-30 14:57:01 [A4_s0] ep  22 train nll 3.8527 kep 0.0459 drag 0.0171 | val obj 4.1259 nll 9.2300 | lr 1.00e-03   bad 1 | 8.4 s
+2026-11-30 14:57:09 [A4_s0] ep  23 train nll 3.8761 kep 0.0492 drag 0.0263 | val obj 4.2264 nll 12.0351 | lr 1.00e-03   bad 2 | 8.2 s
+2026-11-30 14:57:17 [A4_s0] ep  24 train nll 3.9224 kep 0.0458 drag 0.0247 | val obj 3.9597 nll 6.5153 | lr 1.00e-03 * bad 0 | 8.5 s
+2026-11-30 14:57:26 [A4_s0] ep  25 train nll 3.7982 kep 0.0517 drag 0.0282 | val obj 3.9535 nll 7.1514 | lr 1.00e-03 * bad 0 | 8.2 s
+2026-11-30 14:57:34 [A4_s0] ep  26 train nll 3.7129 kep 0.0546 drag 0.0233 | val obj 4.4547 nll 9.6117 | lr 1.00e-03   bad 1 | 8.3 s
+2026-11-30 14:57:42 [A4_s0] ep  27 train nll 3.7301 kep 0.0586 drag 0.0231 | val obj 3.9237 nll 7.1539 | lr 1.00e-03 * bad 0 | 8.2 s
+2026-11-30 14:57:50 [A4_s0] ep  28 train nll 3.7943 kep 0.0539 drag 0.0222 | val obj 4.0720 nll 8.6042 | lr 1.00e-03   bad 1 | 8.3 s
+2026-11-30 14:57:59 [A4_s0] ep  29 train nll 3.6498 kep 0.056 drag 0.0231 | val obj 4.0892 nll 6.6999 | lr 1.00e-03   bad 2 | 8.1 s
+2026-11-30 14:58:07 [A4_s0] ep  30 train nll 3.5683 kep 0.0586 drag 0.0255 | val obj 3.8572 nll 7.8434 | lr 1.00e-03 * bad 0 | 8.6 s
+2026-11-30 14:58:16 [A4_s0] ep  31 train nll 3.5916 kep 0.0627 drag 0.0257 | val obj 3.9895 nll 6.0775 | lr 1.00e-03   bad 1 | 8.7 s
+2026-11-30 14:58:25 [A4_s0] ep  32 train nll 3.5334 kep 0.062 drag 0.0309 | val obj 4.2703 nll 6.8973 | lr 1.00e-03   bad 2 | 8.5 s
+2026-11-30 14:58:33 [A4_s0] ep  33 train nll 3.5410 kep 0.0626 drag 0.028 | val obj 3.8778 nll 7.8213 | lr 1.00e-03   bad 3 | 8.2 s
+2026-11-30 14:58:41 [A4_s0] ep  34 train nll 3.5110 kep 0.066 drag 0.0293 | val obj 3.7912 nll 6.7968 | lr 1.00e-03 * bad 0 | 8.2 s
+2026-11-30 14:58:51 [A4_s0] ep  35 train nll 3.5076 kep 0.0656 drag 0.0384 | val obj 3.8456 nll 8.2758 | lr 1.00e-03   bad 1 | 10.4 s
+2026-11-30 14:59:03 [A4_s0] ep  36 train nll 3.4070 kep 0.0637 drag 0.0297 | val obj 4.0332 nll 6.2744 | lr 1.00e-03   bad 2 | 11.1 s
+2026-11-30 14:59:14 [A4_s0] ep  37 train nll 3.4576 kep 0.0685 drag 0.0294 | val obj 4.1999 nll 9.6226 | lr 1.00e-03   bad 3 | 11.1 s
+2026-11-30 14:59:25 [A4_s0] ep  38 train nll 3.5148 kep 0.0712 drag 0.0333 | val obj 4.7323 nll 18.8180 | lr 1.00e-03   bad 4 | 11.3 s
+2026-11-30 14:59:37 [A4_s0] ep  39 train nll 3.4077 kep 0.0769 drag 0.0287 | val obj 3.8898 nll 8.0856 | lr 5.00e-04   bad 5 | 11.3 s
+2026-11-30 14:59:49 [A4_s0] ep  40 train nll 3.1372 kep 0.0763 drag 0.0286 | val obj 3.7018 nll 9.3077 | lr 5.00e-04 * bad 0 | 12.5 s
+2026-11-30 15:00:03 [A4_s0] ep  41 train nll 3.0937 kep 0.0791 drag 0.03 | val obj 3.6117 nll 8.5972 | lr 5.00e-04 * bad 0 | 13.4 s
+2026-11-30 15:00:15 [A4_s0] ep  42 train nll 3.0186 kep 0.081 drag 0.0304 | val obj 3.6948 nll 10.3627 | lr 5.00e-04   bad 1 | 12.0 s
+2026-11-30 15:00:27 [A4_s0] ep  43 train nll 3.0145 kep 0.0821 drag 0.0318 | val obj 3.7467 nll 10.5612 | lr 5.00e-04   bad 2 | 11.9 s
+2026-11-30 15:00:39 [A4_s0] ep  44 train nll 2.9616 kep 0.0868 drag 0.0299 | val obj 3.8000 nll 12.5451 | lr 5.00e-04   bad 3 | 12.7 s
+2026-11-30 15:00:52 [A4_s0] ep  45 train nll 2.9445 kep 0.0874 drag 0.0309 | val obj 3.6427 nll 10.0979 | lr 5.00e-04   bad 4 | 12.9 s
+2026-11-30 15:01:04 [A4_s0] ep  46 train nll 2.9547 kep 0.0869 drag 0.0311 | val obj 3.7214 nll 9.1566 | lr 2.50e-04   bad 5 | 11.7 s
+2026-11-30 15:01:15 [A4_s0] ep  47 train nll 2.8324 kep 0.0914 drag 0.0324 | val obj 3.5752 nll 9.4567 | lr 2.50e-04 * bad 0 | 11.2 s
+2026-11-30 15:01:28 [A4_s0] ep  48 train nll 2.7774 kep 0.0957 drag 0.0327 | val obj 3.5964 nll 9.2095 | lr 2.50e-04   bad 1 | 12.1 s
+2026-11-30 15:01:42 [A4_s0] ep  49 train nll 2.7959 kep 0.0959 drag 0.0329 | val obj 3.6552 nll 11.4474 | lr 2.50e-04   bad 2 | 14.0 s
+2026-11-30 15:01:55 [A4_s0] ep  50 train nll 2.7737 kep 0.0976 drag 0.0342 | val obj 3.7101 nll 13.4249 | lr 2.50e-04   bad 3 | 13.4 s
+2026-11-30 15:02:07 [A4_s0] ep  51 train nll 2.7522 kep 0.0973 drag 0.0324 | val obj 3.6635 nll 12.7343 | lr 2.50e-04   bad 4 | 12.1 s
+2026-11-30 15:02:19 [A4_s0] ep  52 train nll 2.7325 kep 0.102 drag 0.0319 | val obj 3.6522 nll 12.8962 | lr 1.25e-04   bad 5 | 12.0 s
+2026-11-30 15:02:28 [A4_s0] ep  53 train nll 2.6499 kep 0.1 drag 0.0331 | val obj 3.6330 nll 12.9669 | lr 1.25e-04   bad 6 | 8.5 s
+2026-11-30 15:02:38 [A4_s0] ep  54 train nll 2.6564 kep 0.105 drag 0.0356 | val obj 3.6792 nll 13.5467 | lr 1.25e-04   bad 7 | 9.8 s
+2026-11-30 15:02:51 [A4_s0] ep  55 train nll 2.6523 kep 0.106 drag 0.0343 | val obj 3.6763 nll 12.7485 | lr 1.25e-04   bad 8 | 12.8 s
+2026-11-30 15:03:02 [A4_s0] ep  56 train nll 2.6354 kep 0.103 drag 0.035 | val obj 3.7219 nll 14.7862 | lr 1.25e-04   bad 9 | 11.3 s
+2026-11-30 15:03:15 [A4_s0] ep  57 train nll 2.6316 kep 0.108 drag 0.0352 | val obj 3.7578 nll 16.2602 | lr 6.25e-05   bad 10 | 12.8 s
+2026-11-30 15:03:20 [A4_s0] done: best ep 47 of 58, train 578 s, eval 5 s | val joint cov@0.954 0.9554 med logdet 0.8452 nll 9.4567 | isolated cov 0.9577 logdet 1.0639 | golden 1.0e-14
+2026-11-30 15:03:20 [A4_s1] arm A4 (PI-GAT (production arm)) seed 1 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 15:03:32 [A4_s1] ep   0 train nll 22.9145 kep 0.00122 drag 1.35 | val obj 9.1748 nll 25.3826 | lr 1.00e-03 * bad 0 | 11.6 s
+2026-11-30 15:03:44 [A4_s1] ep   1 train nll 10.7922 kep 0.00607 drag 0.288 | val obj 6.7807 nll 15.7047 | lr 1.00e-03 * bad 0 | 11.8 s
+2026-11-30 15:03:56 [A4_s1] ep   2 train nll 6.1620 kep 0.0197 drag 0.0428 | val obj 5.3436 nll 7.8816 | lr 1.00e-03 * bad 0 | 12.0 s
+2026-11-30 15:04:09 [A4_s1] ep   3 train nll 5.2621 kep 0.0169 drag 0.0211 | val obj 5.0222 nll 7.5038 | lr 1.00e-03 * bad 0 | 12.9 s
+2026-11-30 15:04:20 [A4_s1] ep   4 train nll 5.0233 kep 0.0195 drag 0.0228 | val obj 5.5646 nll 14.3948 | lr 1.00e-03   bad 1 | 11.6 s
+2026-11-30 15:04:32 [A4_s1] ep   5 train nll 4.9557 kep 0.0203 drag 0.0161 | val obj 5.2039 nll 7.0117 | lr 1.00e-03   bad 2 | 11.4 s
+2026-11-30 15:04:44 [A4_s1] ep   6 train nll 4.8114 kep 0.0239 drag 0.0201 | val obj 4.8574 nll 14.0198 | lr 1.00e-03 * bad 0 | 11.7 s
+2026-11-30 15:04:55 [A4_s1] ep   7 train nll 4.7279 kep 0.0246 drag 0.0226 | val obj 4.8557 nll 10.4219 | lr 1.00e-03 * bad 0 | 11.8 s
+2026-11-30 15:05:07 [A4_s1] ep   8 train nll 4.7380 kep 0.0232 drag 0.0263 | val obj 5.4251 nll 9.3668 | lr 1.00e-03   bad 1 | 11.4 s
+2026-11-30 15:05:18 [A4_s1] ep   9 train nll 4.5605 kep 0.0285 drag 0.0211 | val obj 5.0946 nll 8.1690 | lr 1.00e-03   bad 2 | 11.5 s
+2026-11-30 15:05:30 [A4_s1] ep  10 train nll 4.4888 kep 0.0259 drag 0.0237 | val obj 4.5673 nll 8.1431 | lr 1.00e-03 * bad 0 | 11.4 s
+2026-11-30 15:05:41 [A4_s1] ep  11 train nll 4.4966 kep 0.0332 drag 0.0146 | val obj 4.7102 nll 9.7164 | lr 1.00e-03   bad 1 | 11.4 s
+2026-11-30 15:05:53 [A4_s1] ep  12 train nll 4.3936 kep 0.0356 drag 0.0204 | val obj 4.8071 nll 16.8324 | lr 1.00e-03   bad 2 | 11.5 s
+2026-11-30 15:06:05 [A4_s1] ep  13 train nll 4.3388 kep 0.0341 drag 0.0154 | val obj 4.5476 nll 11.0641 | lr 1.00e-03 * bad 0 | 11.7 s
+2026-11-30 15:06:16 [A4_s1] ep  14 train nll 4.2507 kep 0.0413 drag 0.0146 | val obj 4.6709 nll 11.4352 | lr 1.00e-03   bad 1 | 11.2 s
+2026-11-30 15:06:27 [A4_s1] ep  15 train nll 4.1841 kep 0.0348 drag 0.022 | val obj 4.3986 nll 9.3960 | lr 1.00e-03 * bad 0 | 11.4 s
+2026-11-30 15:06:39 [A4_s1] ep  16 train nll 4.1687 kep 0.0446 drag 0.0217 | val obj 4.7514 nll 9.8876 | lr 1.00e-03   bad 1 | 11.6 s
+2026-11-30 15:06:51 [A4_s1] ep  17 train nll 4.1959 kep 0.0376 drag 0.015 | val obj 4.4647 nll 10.2660 | lr 1.00e-03   bad 2 | 11.5 s
+2026-11-30 15:07:02 [A4_s1] ep  18 train nll 4.1203 kep 0.0497 drag 0.016 | val obj 4.4473 nll 7.1979 | lr 1.00e-03   bad 3 | 11.2 s
+2026-11-30 15:07:14 [A4_s1] ep  19 train nll 4.0967 kep 0.0468 drag 0.0175 | val obj 4.3048 nll 8.1948 | lr 1.00e-03 * bad 0 | 11.9 s
+2026-11-30 15:07:25 [A4_s1] ep  20 train nll 4.0627 kep 0.047 drag 0.0223 | val obj 4.3168 nll 9.6124 | lr 1.00e-03   bad 1 | 11.5 s
+2026-11-30 15:07:37 [A4_s1] ep  21 train nll 4.0285 kep 0.0447 drag 0.016 | val obj 4.3152 nll 10.8182 | lr 1.00e-03   bad 2 | 11.3 s
+2026-11-30 15:07:48 [A4_s1] ep  22 train nll 3.8534 kep 0.0559 drag 0.0182 | val obj 3.9686 nll 6.6180 | lr 1.00e-03 * bad 0 | 11.3 s
+2026-11-30 15:08:02 [A4_s1] ep  23 train nll 3.8532 kep 0.0583 drag 0.0164 | val obj 4.0957 nll 9.8424 | lr 1.00e-03   bad 1 | 13.8 s
+2026-11-30 15:08:23 [A4_s1] ep  24 train nll 3.8896 kep 0.0557 drag 0.0264 | val obj 4.2238 nll 8.1898 | lr 1.00e-03   bad 2 | 20.8 s
+2026-11-30 15:08:38 [A4_s1] ep  25 train nll 3.8807 kep 0.0544 drag 0.023 | val obj 4.1270 nll 6.5661 | lr 1.00e-03   bad 3 | 15.4 s
+2026-11-30 15:08:50 [A4_s1] ep  26 train nll 3.7348 kep 0.057 drag 0.024 | val obj 4.0171 nll 7.2003 | lr 1.00e-03   bad 4 | 11.7 s
+2026-11-30 15:09:02 [A4_s1] ep  27 train nll 3.7344 kep 0.0713 drag 0.0239 | val obj 4.0324 nll 7.2454 | lr 5.00e-04   bad 5 | 12.6 s
+2026-11-30 15:09:15 [A4_s1] ep  28 train nll 3.5077 kep 0.0642 drag 0.0172 | val obj 3.8311 nll 6.6688 | lr 5.00e-04 * bad 0 | 12.1 s
+2026-11-30 15:09:27 [A4_s1] ep  29 train nll 3.4681 kep 0.0688 drag 0.0181 | val obj 3.8485 nll 6.2500 | lr 5.00e-04   bad 1 | 12.5 s
+2026-11-30 15:09:39 [A4_s1] ep  30 train nll 3.4282 kep 0.0695 drag 0.0194 | val obj 3.8773 nll 7.4837 | lr 5.00e-04   bad 2 | 11.3 s
+2026-11-30 15:09:50 [A4_s1] ep  31 train nll 3.3724 kep 0.071 drag 0.0205 | val obj 3.7994 nll 7.8882 | lr 5.00e-04 * bad 0 | 11.2 s
+2026-11-30 15:10:01 [A4_s1] ep  32 train nll 3.3846 kep 0.0714 drag 0.0231 | val obj 3.7949 nll 7.8869 | lr 5.00e-04 * bad 0 | 10.8 s
+2026-11-30 15:10:13 [A4_s1] ep  33 train nll 3.3533 kep 0.0732 drag 0.0237 | val obj 3.8873 nll 9.5685 | lr 5.00e-04   bad 1 | 12.2 s
+2026-11-30 15:10:24 [A4_s1] ep  34 train nll 3.3327 kep 0.0765 drag 0.0237 | val obj 3.7718 nll 8.8290 | lr 5.00e-04 * bad 0 | 10.8 s
+2026-11-30 15:10:36 [A4_s1] ep  35 train nll 3.3169 kep 0.0797 drag 0.0239 | val obj 3.8060 nll 10.3451 | lr 5.00e-04   bad 1 | 11.9 s
+2026-11-30 15:10:47 [A4_s1] ep  36 train nll 3.2504 kep 0.078 drag 0.0247 | val obj 3.8990 nll 10.4208 | lr 5.00e-04   bad 2 | 11.4 s
+2026-11-30 15:10:59 [A4_s1] ep  37 train nll 3.3295 kep 0.0803 drag 0.0231 | val obj 3.7726 nll 9.4911 | lr 5.00e-04   bad 3 | 11.3 s
+2026-11-30 15:11:10 [A4_s1] ep  38 train nll 3.2625 kep 0.0828 drag 0.0261 | val obj 3.7795 nll 9.5055 | lr 5.00e-04   bad 4 | 11.2 s
+2026-11-30 15:11:21 [A4_s1] ep  39 train nll 3.1973 kep 0.0798 drag 0.0311 | val obj 3.7502 nll 8.5214 | lr 5.00e-04 * bad 0 | 11.2 s
+2026-11-30 15:11:32 [A4_s1] ep  40 train nll 3.2890 kep 0.0777 drag 0.0276 | val obj 3.7122 nll 7.3149 | lr 5.00e-04 * bad 0 | 11.3 s
+2026-11-30 15:11:41 [A4_s1] ep  41 train nll 3.1737 kep 0.0837 drag 0.0317 | val obj 4.1461 nll 12.7751 | lr 5.00e-04   bad 1 | 8.6 s
+2026-11-30 15:11:49 [A4_s1] ep  42 train nll 3.2129 kep 0.0819 drag 0.0247 | val obj 3.8094 nll 8.6237 | lr 5.00e-04   bad 2 | 8.2 s
+2026-11-30 15:11:58 [A4_s1] ep  43 train nll 3.1774 kep 0.0885 drag 0.0258 | val obj 3.6946 nll 8.8221 | lr 5.00e-04 * bad 0 | 8.3 s
+2026-11-30 15:12:06 [A4_s1] ep  44 train nll 3.1440 kep 0.0829 drag 0.0286 | val obj 3.7427 nll 10.4277 | lr 5.00e-04   bad 1 | 8.2 s
+2026-11-30 15:12:14 [A4_s1] ep  45 train nll 3.1309 kep 0.0823 drag 0.0256 | val obj 3.7810 nll 12.7112 | lr 5.00e-04   bad 2 | 8.3 s
+2026-11-30 15:12:23 [A4_s1] ep  46 train nll 3.0759 kep 0.0869 drag 0.0249 | val obj 3.8678 nll 13.5542 | lr 5.00e-04   bad 3 | 8.3 s
+2026-11-30 15:12:31 [A4_s1] ep  47 train nll 3.0249 kep 0.0903 drag 0.0242 | val obj 3.9221 nll 16.6825 | lr 5.00e-04   bad 4 | 8.3 s
+2026-11-30 15:12:39 [A4_s1] ep  48 train nll 3.0262 kep 0.0838 drag 0.0234 | val obj 3.7604 nll 16.1356 | lr 2.50e-04   bad 5 | 8.3 s
+2026-11-30 15:12:47 [A4_s1] ep  49 train nll 2.9013 kep 0.0953 drag 0.0246 | val obj 3.6618 nll 14.0452 | lr 2.50e-04 * bad 0 | 8.2 s
+2026-11-30 15:12:56 [A4_s1] ep  50 train nll 2.9552 kep 0.0943 drag 0.0235 | val obj 3.7890 nll 17.4680 | lr 2.50e-04   bad 1 | 8.3 s
+2026-11-30 15:13:04 [A4_s1] ep  51 train nll 2.8679 kep 0.0977 drag 0.0253 | val obj 3.7042 nll 15.9677 | lr 2.50e-04   bad 2 | 8.2 s
+2026-11-30 15:13:13 [A4_s1] ep  52 train nll 2.8607 kep 0.0965 drag 0.0235 | val obj 3.6837 nll 15.5510 | lr 2.50e-04   bad 3 | 8.7 s
+2026-11-30 15:13:21 [A4_s1] ep  53 train nll 2.8813 kep 0.0985 drag 0.0233 | val obj 3.7123 nll 17.8666 | lr 2.50e-04   bad 4 | 8.4 s
+2026-11-30 15:13:29 [A4_s1] ep  54 train nll 2.8688 kep 0.1 drag 0.0267 | val obj 3.8394 nll 19.4969 | lr 1.25e-04   bad 5 | 8.2 s
+2026-11-30 15:13:38 [A4_s1] ep  55 train nll 2.7838 kep 0.103 drag 0.0252 | val obj 3.5934 nll 14.4762 | lr 1.25e-04 * bad 0 | 8.3 s
+2026-11-30 15:13:46 [A4_s1] ep  56 train nll 2.7795 kep 0.104 drag 0.0246 | val obj 3.6666 nll 16.3109 | lr 1.25e-04   bad 1 | 8.6 s
+2026-11-30 15:13:55 [A4_s1] ep  57 train nll 2.7380 kep 0.106 drag 0.0253 | val obj 3.6582 nll 16.5384 | lr 1.25e-04   bad 2 | 8.6 s
+2026-11-30 15:14:03 [A4_s1] ep  58 train nll 2.7081 kep 0.104 drag 0.025 | val obj 3.6352 nll 16.6154 | lr 1.25e-04   bad 3 | 8.2 s
+2026-11-30 15:14:11 [A4_s1] ep  59 train nll 2.7093 kep 0.107 drag 0.0265 | val obj 3.6984 nll 17.2480 | lr 1.25e-04   bad 4 | 8.3 s
+2026-11-30 15:14:20 [A4_s1] ep  60 train nll 2.6856 kep 0.108 drag 0.026 | val obj 3.6041 nll 14.8777 | lr 6.25e-05   bad 5 | 8.2 s
+2026-11-30 15:14:28 [A4_s1] ep  61 train nll 2.6503 kep 0.108 drag 0.026 | val obj 3.6388 nll 17.0933 | lr 6.25e-05   bad 6 | 8.3 s
+2026-11-30 15:14:36 [A4_s1] ep  62 train nll 2.6574 kep 0.109 drag 0.026 | val obj 3.6475 nll 17.3680 | lr 6.25e-05   bad 7 | 8.4 s
+2026-11-30 15:14:45 [A4_s1] ep  63 train nll 2.6925 kep 0.109 drag 0.0261 | val obj 3.6251 nll 17.1369 | lr 6.25e-05   bad 8 | 8.7 s
+2026-11-30 15:14:54 [A4_s1] ep  64 train nll 2.6732 kep 0.11 drag 0.0257 | val obj 3.6091 nll 16.6595 | lr 6.25e-05   bad 9 | 8.5 s
+2026-11-30 15:15:02 [A4_s1] ep  65 train nll 2.6411 kep 0.109 drag 0.0256 | val obj 3.6220 nll 16.6700 | lr 3.13e-05   bad 10 | 8.3 s
+2026-11-30 15:15:05 [A4_s1] done: best ep 55 of 66, train 702 s, eval 3 s | val joint cov@0.954 0.9581 med logdet 0.7844 nll 14.4762 | isolated cov 0.9594 logdet 1.1662 | golden 1.1e-14
+2026-11-30 15:15:06 [A4_s2] arm A4 (PI-GAT (production arm)) seed 2 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 15:15:15 [A4_s2] ep   0 train nll 23.2406 kep 0.0027 drag 1.39 | val obj 10.2979 nll 47.8815 | lr 1.00e-03 * bad 0 | 9.1 s
+2026-11-30 15:15:23 [A4_s2] ep   1 train nll 9.2137 kep 0.00597 drag 0.154 | val obj 7.8414 nll 19.9093 | lr 1.00e-03 * bad 0 | 8.6 s
+2026-11-30 15:15:32 [A4_s2] ep   2 train nll 5.8390 kep 0.0183 drag 0.0452 | val obj 5.2867 nll 8.0765 | lr 1.00e-03 * bad 0 | 8.5 s
+2026-11-30 15:15:40 [A4_s2] ep   3 train nll 5.2606 kep 0.0211 drag 0.0276 | val obj 5.2578 nll 6.1008 | lr 1.00e-03 * bad 0 | 8.2 s
+2026-11-30 15:15:51 [A4_s2] ep   4 train nll 5.0320 kep 0.0262 drag 0.0245 | val obj 4.8024 nll 7.1947 | lr 1.00e-03 * bad 0 | 11.3 s
+2026-11-30 15:16:04 [A4_s2] ep   5 train nll 4.8038 kep 0.0264 drag 0.0221 | val obj 5.1014 nll 6.2638 | lr 1.00e-03   bad 1 | 12.9 s
+2026-11-30 15:16:15 [A4_s2] ep   6 train nll 4.7537 kep 0.0284 drag 0.0266 | val obj 4.6766 nll 9.3574 | lr 1.00e-03 * bad 0 | 10.8 s
+2026-11-30 15:16:27 [A4_s2] ep   7 train nll 4.6183 kep 0.0246 drag 0.023 | val obj 4.9082 nll 9.5097 | lr 1.00e-03   bad 1 | 11.3 s
+2026-11-30 15:16:39 [A4_s2] ep   8 train nll 4.5935 kep 0.0274 drag 0.0203 | val obj 5.3616 nll 9.5622 | lr 1.00e-03   bad 2 | 12.7 s
+2026-11-30 15:16:51 [A4_s2] ep   9 train nll 4.7129 kep 0.0319 drag 0.0295 | val obj 4.5895 nll 8.7530 | lr 1.00e-03 * bad 0 | 12.1 s
+2026-11-30 15:17:03 [A4_s2] ep  10 train nll 4.4034 kep 0.0311 drag 0.0219 | val obj 5.1586 nll 15.1924 | lr 1.00e-03   bad 1 | 11.5 s
+2026-11-30 15:17:14 [A4_s2] ep  11 train nll 4.4605 kep 0.0407 drag 0.0217 | val obj 4.6713 nll 9.9771 | lr 1.00e-03   bad 2 | 11.3 s
+2026-11-30 15:17:25 [A4_s2] ep  12 train nll 4.3390 kep 0.0328 drag 0.0183 | val obj 4.4626 nll 16.2298 | lr 1.00e-03 * bad 0 | 11.0 s
+2026-11-30 15:17:37 [A4_s2] ep  13 train nll 4.2793 kep 0.0361 drag 0.017 | val obj 4.4158 nll 8.6258 | lr 1.00e-03 * bad 0 | 11.2 s
+2026-11-30 15:17:48 [A4_s2] ep  14 train nll 4.2399 kep 0.0369 drag 0.0225 | val obj 4.3506 nll 7.2429 | lr 1.00e-03 * bad 0 | 10.8 s
+2026-11-30 15:17:59 [A4_s2] ep  15 train nll 4.0931 kep 0.0453 drag 0.0165 | val obj 4.4104 nll 12.4367 | lr 1.00e-03   bad 1 | 11.1 s
+2026-11-30 15:18:13 [A4_s2] ep  16 train nll 4.0900 kep 0.0479 drag 0.0171 | val obj 4.6576 nll 16.0605 | lr 1.00e-03   bad 2 | 13.8 s
+2026-11-30 15:18:25 [A4_s2] ep  17 train nll 4.0405 kep 0.0405 drag 0.0179 | val obj 4.4379 nll 12.1106 | lr 1.00e-03   bad 3 | 12.4 s
+2026-11-30 15:18:37 [A4_s2] ep  18 train nll 4.0774 kep 0.042 drag 0.018 | val obj 4.3345 nll 11.9146 | lr 1.00e-03 * bad 0 | 11.7 s
+2026-11-30 15:18:48 [A4_s2] ep  19 train nll 4.0062 kep 0.0517 drag 0.0166 | val obj 4.2101 nll 11.0744 | lr 1.00e-03 * bad 0 | 11.5 s
+2026-11-30 15:19:00 [A4_s2] ep  20 train nll 3.9401 kep 0.0467 drag 0.0192 | val obj 5.5267 nll 41.1454 | lr 1.00e-03   bad 1 | 11.5 s
+2026-11-30 15:19:13 [A4_s2] ep  21 train nll 3.9256 kep 0.0543 drag 0.023 | val obj 4.0622 nll 11.1830 | lr 1.00e-03 * bad 0 | 13.5 s
+2026-11-30 15:19:27 [A4_s2] ep  22 train nll 3.8823 kep 0.0594 drag 0.0162 | val obj 4.1938 nll 7.7894 | lr 1.00e-03   bad 1 | 13.2 s
+2026-11-30 15:19:40 [A4_s2] ep  23 train nll 3.8033 kep 0.0532 drag 0.018 | val obj 4.1760 nll 11.8395 | lr 1.00e-03   bad 2 | 13.1 s
+2026-11-30 15:19:52 [A4_s2] ep  24 train nll 3.8184 kep 0.0569 drag 0.0216 | val obj 3.9867 nll 8.5561 | lr 1.00e-03 * bad 0 | 11.7 s
+2026-11-30 15:20:03 [A4_s2] ep  25 train nll 3.7544 kep 0.051 drag 0.0252 | val obj 3.9746 nll 7.0914 | lr 1.00e-03 * bad 0 | 11.1 s
+2026-11-30 15:20:14 [A4_s2] ep  26 train nll 3.6712 kep 0.0591 drag 0.0193 | val obj 4.3961 nll 13.0585 | lr 1.00e-03   bad 1 | 11.1 s
+2026-11-30 15:20:26 [A4_s2] ep  27 train nll 3.7374 kep 0.0627 drag 0.0326 | val obj 3.8858 nll 7.1002 | lr 1.00e-03 * bad 0 | 11.6 s
+2026-11-30 15:20:37 [A4_s2] ep  28 train nll 3.6211 kep 0.0635 drag 0.0193 | val obj 3.9144 nll 7.7439 | lr 1.00e-03   bad 1 | 11.0 s
+2026-11-30 15:20:48 [A4_s2] ep  29 train nll 3.6218 kep 0.0669 drag 0.0225 | val obj 3.9335 nll 8.7618 | lr 1.00e-03   bad 2 | 11.4 s
+2026-11-30 15:21:00 [A4_s2] ep  30 train nll 3.5658 kep 0.0679 drag 0.0232 | val obj 3.8932 nll 6.9691 | lr 1.00e-03   bad 3 | 11.5 s
+2026-11-30 15:21:15 [A4_s2] ep  31 train nll 3.5891 kep 0.0617 drag 0.0255 | val obj 3.9157 nll 7.5893 | lr 1.00e-03   bad 4 | 15.6 s
+2026-11-30 15:21:29 [A4_s2] ep  32 train nll 3.5645 kep 0.0706 drag 0.0238 | val obj 3.8982 nll 8.4258 | lr 5.00e-04   bad 5 | 13.5 s
+2026-11-30 15:21:42 [A4_s2] ep  33 train nll 3.4607 kep 0.0738 drag 0.0257 | val obj 3.8395 nll 9.3749 | lr 5.00e-04 * bad 0 | 13.1 s
+2026-11-30 15:21:54 [A4_s2] ep  34 train nll 3.2838 kep 0.0735 drag 0.0239 | val obj 3.6829 nll 8.0981 | lr 5.00e-04 * bad 0 | 12.3 s
+2026-11-30 15:22:08 [A4_s2] ep  35 train nll 3.2660 kep 0.071 drag 0.0289 | val obj 3.9195 nll 11.9764 | lr 5.00e-04   bad 1 | 14.2 s
+2026-11-30 15:22:23 [A4_s2] ep  36 train nll 3.2910 kep 0.0717 drag 0.0204 | val obj 3.7134 nll 7.9594 | lr 5.00e-04   bad 2 | 14.4 s
+2026-11-30 15:22:36 [A4_s2] ep  37 train nll 3.1937 kep 0.0735 drag 0.0226 | val obj 3.6834 nll 9.2558 | lr 5.00e-04   bad 3 | 12.5 s
+2026-11-30 15:22:46 [A4_s2] ep  38 train nll 3.1601 kep 0.0747 drag 0.0226 | val obj 3.7256 nll 9.1190 | lr 5.00e-04   bad 4 | 10.8 s
+2026-11-30 15:22:59 [A4_s2] ep  39 train nll 3.1366 kep 0.077 drag 0.0222 | val obj 3.7360 nll 8.3407 | lr 2.50e-04   bad 5 | 12.4 s
+2026-11-30 15:23:11 [A4_s2] ep  40 train nll 3.0395 kep 0.0776 drag 0.0218 | val obj 3.6364 nll 12.4506 | lr 2.50e-04 * bad 0 | 11.9 s
+2026-11-30 15:23:23 [A4_s2] ep  41 train nll 2.9945 kep 0.0811 drag 0.0218 | val obj 3.6063 nll 9.9084 | lr 2.50e-04 * bad 0 | 11.8 s
+2026-11-30 15:23:34 [A4_s2] ep  42 train nll 2.9690 kep 0.0812 drag 0.022 | val obj 3.6505 nll 13.0528 | lr 2.50e-04   bad 1 | 11.5 s
+2026-11-30 15:23:47 [A4_s2] ep  43 train nll 2.9512 kep 0.0869 drag 0.0221 | val obj 3.8511 nll 14.1333 | lr 2.50e-04   bad 2 | 12.3 s
+2026-11-30 15:23:58 [A4_s2] ep  44 train nll 2.9490 kep 0.084 drag 0.0228 | val obj 3.6896 nll 14.0424 | lr 2.50e-04   bad 3 | 11.2 s
+2026-11-30 15:24:09 [A4_s2] ep  45 train nll 2.9563 kep 0.0861 drag 0.022 | val obj 3.6864 nll 15.3229 | lr 2.50e-04   bad 4 | 11.0 s
+2026-11-30 15:24:20 [A4_s2] ep  46 train nll 3.0255 kep 0.083 drag 0.0223 | val obj 3.6241 nll 11.9303 | lr 1.25e-04   bad 5 | 11.3 s
+2026-11-30 15:24:32 [A4_s2] ep  47 train nll 2.8548 kep 0.0862 drag 0.0223 | val obj 3.6267 nll 12.3971 | lr 1.25e-04   bad 6 | 11.5 s
+2026-11-30 15:24:43 [A4_s2] ep  48 train nll 2.8663 kep 0.0886 drag 0.023 | val obj 3.6445 nll 14.9516 | lr 1.25e-04   bad 7 | 11.3 s
+2026-11-30 15:24:56 [A4_s2] ep  49 train nll 2.8283 kep 0.0875 drag 0.0231 | val obj 3.6122 nll 14.2015 | lr 1.25e-04   bad 8 | 12.8 s
+2026-11-30 15:25:07 [A4_s2] ep  50 train nll 2.8093 kep 0.0912 drag 0.023 | val obj 3.6275 nll 15.1628 | lr 1.25e-04   bad 9 | 11.1 s
+2026-11-30 15:25:20 [A4_s2] ep  51 train nll 2.8721 kep 0.0896 drag 0.0231 | val obj 3.6491 nll 15.2356 | lr 6.25e-05   bad 10 | 12.9 s
+2026-11-30 15:25:25 [A4_s2] done: best ep 41 of 52, train 615 s, eval 4 s | val joint cov@0.954 0.9613 med logdet 0.8460 nll 9.9084 | isolated cov 0.9571 logdet 1.0960 | golden 9.9e-14
+2026-11-30 15:25:25 [A3_s0] arm A3 (GAT, no physics) seed 0 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (0.0, 0.0)
+2026-11-30 15:25:32 [A3_s0] ep   0 train nll 21.8158 kep 0 drag 0 | val obj 44.8626 nll 1688.7932 | lr 1.00e-03 * bad 0 | 7.1 s
+2026-11-30 15:25:39 [A3_s0] ep   1 train nll 12.8010 kep 0 drag 0 | val obj 6.2446 nll 9.5123 | lr 1.00e-03 * bad 0 | 7.4 s
+2026-11-30 15:25:47 [A3_s0] ep   2 train nll 5.9128 kep 0 drag 0 | val obj 5.6252 nll 7.3866 | lr 1.00e-03 * bad 0 | 7.4 s
+2026-11-30 15:25:55 [A3_s0] ep   3 train nll 5.2883 kep 0 drag 0 | val obj 5.1527 nll 8.6818 | lr 1.00e-03 * bad 0 | 7.8 s
+2026-11-30 15:26:03 [A3_s0] ep   4 train nll 4.9207 kep 0 drag 0 | val obj 4.9191 nll 6.1546 | lr 1.00e-03 * bad 0 | 7.9 s
+2026-11-30 15:26:10 [A3_s0] ep   5 train nll 4.8575 kep 0 drag 0 | val obj 5.1357 nll 12.2281 | lr 1.00e-03   bad 1 | 7.1 s
+2026-11-30 15:26:17 [A3_s0] ep   6 train nll 4.8122 kep 0 drag 0 | val obj 4.8183 nll 8.3557 | lr 1.00e-03 * bad 0 | 7.1 s
+2026-11-30 15:26:24 [A3_s0] ep   7 train nll 4.7768 kep 0 drag 0 | val obj 4.8692 nll 7.8769 | lr 1.00e-03   bad 1 | 7.2 s
+2026-11-30 15:26:31 [A3_s0] ep   8 train nll 4.6212 kep 0 drag 0 | val obj 4.9317 nll 11.5956 | lr 1.00e-03   bad 2 | 7.2 s
+2026-11-30 15:26:39 [A3_s0] ep   9 train nll 4.5895 kep 0 drag 0 | val obj 4.6472 nll 8.5120 | lr 1.00e-03 * bad 0 | 7.3 s
+2026-11-30 15:26:46 [A3_s0] ep  10 train nll 4.5289 kep 0 drag 0 | val obj 4.4977 nll 9.3929 | lr 1.00e-03 * bad 0 | 7.2 s
+2026-11-30 15:26:53 [A3_s0] ep  11 train nll 4.4238 kep 0 drag 0 | val obj 4.4710 nll 7.3386 | lr 1.00e-03 * bad 0 | 7.3 s
+2026-11-30 15:27:01 [A3_s0] ep  12 train nll 4.3284 kep 0 drag 0 | val obj 4.4853 nll 14.5971 | lr 1.00e-03   bad 1 | 7.8 s
+2026-11-30 15:27:10 [A3_s0] ep  13 train nll 4.2750 kep 0 drag 0 | val obj 4.4095 nll 9.8248 | lr 1.00e-03 * bad 0 | 8.4 s
+2026-11-30 15:27:17 [A3_s0] ep  14 train nll 4.1546 kep 0 drag 0 | val obj 4.2966 nll 11.8275 | lr 1.00e-03 * bad 0 | 7.3 s
+2026-11-30 15:27:24 [A3_s0] ep  15 train nll 4.0862 kep 0 drag 0 | val obj 4.2163 nll 7.5862 | lr 1.00e-03 * bad 0 | 7.2 s
+2026-11-30 15:27:31 [A3_s0] ep  16 train nll 4.0258 kep 0 drag 0 | val obj 4.4309 nll 6.9758 | lr 1.00e-03   bad 1 | 7.3 s
+2026-11-30 15:27:39 [A3_s0] ep  17 train nll 4.0164 kep 0 drag 0 | val obj 4.3117 nll 10.9815 | lr 1.00e-03   bad 2 | 7.2 s
+2026-11-30 15:27:46 [A3_s0] ep  18 train nll 3.9921 kep 0 drag 0 | val obj 4.1230 nll 9.0900 | lr 1.00e-03 * bad 0 | 7.3 s
+2026-11-30 15:27:53 [A3_s0] ep  19 train nll 4.0090 kep 0 drag 0 | val obj 4.6318 nll 12.1230 | lr 1.00e-03   bad 1 | 7.3 s
+2026-11-30 15:28:01 [A3_s0] ep  20 train nll 3.8272 kep 0 drag 0 | val obj 4.6026 nll 25.1794 | lr 1.00e-03   bad 2 | 7.5 s
+2026-11-30 15:28:08 [A3_s0] ep  21 train nll 3.8186 kep 0 drag 0 | val obj 4.0912 nll 11.0232 | lr 1.00e-03 * bad 0 | 7.3 s
+2026-11-30 15:28:16 [A3_s0] ep  22 train nll 3.8116 kep 0 drag 0 | val obj 4.3312 nll 16.1603 | lr 1.00e-03   bad 1 | 7.2 s
+2026-11-30 15:28:24 [A3_s0] ep  23 train nll 3.7349 kep 0 drag 0 | val obj 4.2505 nll 8.3454 | lr 1.00e-03   bad 2 | 8.3 s
+2026-11-30 15:28:33 [A3_s0] ep  24 train nll 3.7909 kep 0 drag 0 | val obj 4.1692 nll 13.2179 | lr 1.00e-03   bad 3 | 8.4 s
+2026-11-30 15:28:39 [A3_s0] ep  25 train nll 3.6849 kep 0 drag 0 | val obj 3.9705 nll 10.2122 | lr 1.00e-03 * bad 0 | 6.8 s
+2026-11-30 15:28:45 [A3_s0] ep  26 train nll 3.6476 kep 0 drag 0 | val obj 3.9764 nll 9.7999 | lr 1.00e-03   bad 1 | 6.0 s
+2026-11-30 15:28:51 [A3_s0] ep  27 train nll 3.6382 kep 0 drag 0 | val obj 3.9905 nll 11.2497 | lr 1.00e-03   bad 2 | 6.0 s
+2026-11-30 15:28:59 [A3_s0] ep  28 train nll 3.6137 kep 0 drag 0 | val obj 4.2418 nll 9.8788 | lr 1.00e-03   bad 3 | 7.8 s
+2026-11-30 15:29:08 [A3_s0] ep  29 train nll 3.5578 kep 0 drag 0 | val obj 3.9568 nll 8.3310 | lr 1.00e-03 * bad 0 | 8.3 s
+2026-11-30 15:29:17 [A3_s0] ep  30 train nll 3.4974 kep 0 drag 0 | val obj 3.8992 nll 10.0135 | lr 1.00e-03 * bad 0 | 9.1 s
+2026-11-30 15:29:24 [A3_s0] ep  31 train nll 3.4589 kep 0 drag 0 | val obj 4.2115 nll 15.6357 | lr 1.00e-03   bad 1 | 7.3 s
+2026-11-30 15:29:31 [A3_s0] ep  32 train nll 3.4269 kep 0 drag 0 | val obj 4.1109 nll 7.6635 | lr 1.00e-03   bad 2 | 7.4 s
+2026-11-30 15:29:39 [A3_s0] ep  33 train nll 3.4364 kep 0 drag 0 | val obj 3.9279 nll 11.3426 | lr 1.00e-03   bad 3 | 7.3 s
+2026-11-30 15:29:46 [A3_s0] ep  34 train nll 3.3612 kep 0 drag 0 | val obj 3.7350 nll 7.8781 | lr 1.00e-03 * bad 0 | 7.2 s
+2026-11-30 15:29:55 [A3_s0] ep  35 train nll 3.3125 kep 0 drag 0 | val obj 3.7424 nll 8.0004 | lr 1.00e-03   bad 1 | 8.7 s
+2026-11-30 15:30:02 [A3_s0] ep  36 train nll 3.3558 kep 0 drag 0 | val obj 3.8688 nll 7.0816 | lr 1.00e-03   bad 2 | 7.5 s
+2026-11-30 15:30:10 [A3_s0] ep  37 train nll 3.2666 kep 0 drag 0 | val obj 3.9616 nll 9.8786 | lr 1.00e-03   bad 3 | 7.8 s
+2026-11-30 15:30:17 [A3_s0] ep  38 train nll 3.4149 kep 0 drag 0 | val obj 4.4362 nll 24.8446 | lr 1.00e-03   bad 4 | 6.2 s
+2026-11-30 15:30:22 [A3_s0] ep  39 train nll 3.3091 kep 0 drag 0 | val obj 4.0434 nll 11.7612 | lr 5.00e-04   bad 5 | 5.9 s
+2026-11-30 15:30:28 [A3_s0] ep  40 train nll 2.9494 kep 0 drag 0 | val obj 3.6348 nll 12.0503 | lr 5.00e-04 * bad 0 | 5.7 s
+2026-11-30 15:30:34 [A3_s0] ep  41 train nll 2.8682 kep 0 drag 0 | val obj 3.6140 nll 11.7557 | lr 5.00e-04 * bad 0 | 5.7 s
+2026-11-30 15:30:40 [A3_s0] ep  42 train nll 2.8363 kep 0 drag 0 | val obj 3.6468 nll 13.4007 | lr 5.00e-04   bad 1 | 5.8 s
+2026-11-30 15:30:46 [A3_s0] ep  43 train nll 2.7917 kep 0 drag 0 | val obj 3.7731 nll 18.1628 | lr 5.00e-04   bad 2 | 5.8 s
+2026-11-30 15:30:52 [A3_s0] ep  44 train nll 2.8055 kep 0 drag 0 | val obj 3.8202 nll 17.5250 | lr 5.00e-04   bad 3 | 5.8 s
+2026-11-30 15:30:57 [A3_s0] ep  45 train nll 2.7914 kep 0 drag 0 | val obj 3.7139 nll 17.2145 | lr 5.00e-04   bad 4 | 5.7 s
+2026-11-30 15:31:03 [A3_s0] ep  46 train nll 2.7932 kep 0 drag 0 | val obj 3.6757 nll 14.6205 | lr 2.50e-04   bad 5 | 5.7 s
+2026-11-30 15:31:09 [A3_s0] ep  47 train nll 2.6364 kep 0 drag 0 | val obj 3.5903 nll 16.8449 | lr 2.50e-04 * bad 0 | 5.8 s
+2026-11-30 15:31:15 [A3_s0] ep  48 train nll 2.5756 kep 0 drag 0 | val obj 3.6270 nll 15.0362 | lr 2.50e-04   bad 1 | 5.8 s
+2026-11-30 15:31:21 [A3_s0] ep  49 train nll 2.6101 kep 0 drag 0 | val obj 3.6335 nll 14.4670 | lr 2.50e-04   bad 2 | 6.0 s
+2026-11-30 15:31:26 [A3_s0] ep  50 train nll 2.5837 kep 0 drag 0 | val obj 3.7377 nll 19.4659 | lr 2.50e-04   bad 3 | 5.8 s
+2026-11-30 15:31:34 [A3_s0] ep  51 train nll 2.5406 kep 0 drag 0 | val obj 3.6726 nll 17.9514 | lr 2.50e-04   bad 4 | 7.1 s
+2026-11-30 15:31:41 [A3_s0] ep  52 train nll 2.5587 kep 0 drag 0 | val obj 3.8094 nll 26.8326 | lr 1.25e-04   bad 5 | 7.1 s
+2026-11-30 15:31:49 [A3_s0] ep  53 train nll 2.4583 kep 0 drag 0 | val obj 3.7086 nll 20.5298 | lr 1.25e-04   bad 6 | 7.8 s
+2026-11-30 15:31:56 [A3_s0] ep  54 train nll 2.4381 kep 0 drag 0 | val obj 3.7632 nll 25.8040 | lr 1.25e-04   bad 7 | 7.5 s
+2026-11-30 15:32:03 [A3_s0] ep  55 train nll 2.4433 kep 0 drag 0 | val obj 3.7610 nll 24.8110 | lr 1.25e-04   bad 8 | 7.4 s
+2026-11-30 15:32:11 [A3_s0] ep  56 train nll 2.4280 kep 0 drag 0 | val obj 3.8140 nll 27.5940 | lr 1.25e-04   bad 9 | 7.6 s
+2026-11-30 15:32:19 [A3_s0] ep  57 train nll 2.4249 kep 0 drag 0 | val obj 3.7800 nll 26.5360 | lr 6.25e-05   bad 10 | 7.4 s
+2026-11-30 15:32:23 [A3_s0] done: best ep 47 of 58, train 414 s, eval 4 s | val joint cov@0.954 0.9539 med logdet 0.7794 nll 16.8449 | isolated cov 0.9560 logdet 1.0035 | golden 3.9e-14
+2026-11-30 15:32:23 [A3_s1] arm A3 (GAT, no physics) seed 1 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (0.0, 0.0)
+2026-11-30 15:32:31 [A3_s1] ep   0 train nll 25.3935 kep 0 drag 0 | val obj 10.9057 nll 90.0087 | lr 1.00e-03 * bad 0 | 7.6 s
+2026-11-30 15:32:38 [A3_s1] ep   1 train nll 11.7232 kep 0 drag 0 | val obj 6.2492 nll 11.6786 | lr 1.00e-03 * bad 0 | 7.4 s
+2026-11-30 15:32:46 [A3_s1] ep   2 train nll 5.6415 kep 0 drag 0 | val obj 5.2363 nll 9.8035 | lr 1.00e-03 * bad 0 | 7.5 s
+2026-11-30 15:32:53 [A3_s1] ep   3 train nll 5.1163 kep 0 drag 0 | val obj 5.0502 nll 9.2186 | lr 1.00e-03 * bad 0 | 6.6 s
+2026-11-30 15:32:58 [A3_s1] ep   4 train nll 5.0320 kep 0 drag 0 | val obj 5.1214 nll 14.2366 | lr 1.00e-03   bad 1 | 5.8 s
+2026-11-30 15:33:04 [A3_s1] ep   5 train nll 4.8199 kep 0 drag 0 | val obj 5.1352 nll 10.8957 | lr 1.00e-03   bad 2 | 5.7 s
+2026-11-30 15:33:10 [A3_s1] ep   6 train nll 4.7547 kep 0 drag 0 | val obj 4.9899 nll 11.8098 | lr 1.00e-03 * bad 0 | 5.7 s
+2026-11-30 15:33:16 [A3_s1] ep   7 train nll 4.6784 kep 0 drag 0 | val obj 5.0467 nll 7.1122 | lr 1.00e-03   bad 1 | 5.9 s
+2026-11-30 15:33:21 [A3_s1] ep   8 train nll 4.7641 kep 0 drag 0 | val obj 5.1342 nll 7.4902 | lr 1.00e-03   bad 2 | 5.6 s
+2026-11-30 15:33:27 [A3_s1] ep   9 train nll 4.5108 kep 0 drag 0 | val obj 4.7526 nll 9.1982 | lr 1.00e-03 * bad 0 | 5.8 s
+2026-11-30 15:33:33 [A3_s1] ep  10 train nll 4.4949 kep 0 drag 0 | val obj 4.6298 nll 8.9918 | lr 1.00e-03 * bad 0 | 6.0 s
+2026-11-30 15:33:39 [A3_s1] ep  11 train nll 4.4151 kep 0 drag 0 | val obj 4.7986 nll 9.3993 | lr 1.00e-03   bad 1 | 5.7 s
+2026-11-30 15:33:45 [A3_s1] ep  12 train nll 4.3337 kep 0 drag 0 | val obj 5.1688 nll 19.3227 | lr 1.00e-03   bad 2 | 5.7 s
+2026-11-30 15:33:51 [A3_s1] ep  13 train nll 4.2262 kep 0 drag 0 | val obj 4.3348 nll 11.6706 | lr 1.00e-03 * bad 0 | 5.7 s
+2026-11-30 15:33:57 [A3_s1] ep  14 train nll 4.1777 kep 0 drag 0 | val obj 4.4250 nll 11.4924 | lr 1.00e-03   bad 1 | 6.3 s
+2026-11-30 15:34:03 [A3_s1] ep  15 train nll 4.0822 kep 0 drag 0 | val obj 4.4265 nll 12.4691 | lr 1.00e-03   bad 2 | 5.9 s
+2026-11-30 15:34:09 [A3_s1] ep  16 train nll 4.1677 kep 0 drag 0 | val obj 4.4079 nll 9.4203 | lr 1.00e-03   bad 3 | 5.7 s
+2026-11-30 15:34:15 [A3_s1] ep  17 train nll 4.0456 kep 0 drag 0 | val obj 4.3703 nll 12.4454 | lr 1.00e-03   bad 4 | 5.8 s
+2026-11-30 15:34:20 [A3_s1] ep  18 train nll 3.9861 kep 0 drag 0 | val obj 4.3678 nll 8.0652 | lr 5.00e-04   bad 5 | 5.6 s
+2026-11-30 15:34:26 [A3_s1] ep  19 train nll 3.7755 kep 0 drag 0 | val obj 4.0176 nll 8.9963 | lr 5.00e-04 * bad 0 | 5.7 s
+2026-11-30 15:34:32 [A3_s1] ep  20 train nll 3.7196 kep 0 drag 0 | val obj 4.0186 nll 13.1996 | lr 5.00e-04   bad 1 | 5.8 s
+2026-11-30 15:34:38 [A3_s1] ep  21 train nll 3.6594 kep 0 drag 0 | val obj 4.0662 nll 16.7266 | lr 5.00e-04   bad 2 | 6.0 s
+2026-11-30 15:34:44 [A3_s1] ep  22 train nll 3.6018 kep 0 drag 0 | val obj 4.0201 nll 13.8875 | lr 5.00e-04   bad 3 | 6.1 s
+2026-11-30 15:34:50 [A3_s1] ep  23 train nll 3.5738 kep 0 drag 0 | val obj 4.1114 nll 18.1422 | lr 5.00e-04   bad 4 | 5.9 s
+2026-11-30 15:34:56 [A3_s1] ep  24 train nll 3.5933 kep 0 drag 0 | val obj 4.0285 nll 15.8868 | lr 2.50e-04   bad 5 | 5.8 s
+2026-11-30 15:35:02 [A3_s1] ep  25 train nll 3.4804 kep 0 drag 0 | val obj 4.0047 nll 12.3494 | lr 2.50e-04 * bad 0 | 5.8 s
+2026-11-30 15:35:07 [A3_s1] ep  26 train nll 3.3895 kep 0 drag 0 | val obj 3.9567 nll 13.2958 | lr 2.50e-04 * bad 0 | 5.7 s
+2026-11-30 15:35:13 [A3_s1] ep  27 train nll 3.3779 kep 0 drag 0 | val obj 3.9305 nll 15.0305 | lr 2.50e-04 * bad 0 | 5.9 s
+2026-11-30 15:35:19 [A3_s1] ep  28 train nll 3.3517 kep 0 drag 0 | val obj 3.9182 nll 13.0484 | lr 2.50e-04 * bad 0 | 5.9 s
+2026-11-30 15:35:25 [A3_s1] ep  29 train nll 3.3637 kep 0 drag 0 | val obj 3.8267 nll 8.1231 | lr 2.50e-04 * bad 0 | 5.8 s
+2026-11-30 15:35:31 [A3_s1] ep  30 train nll 3.2956 kep 0 drag 0 | val obj 3.9280 nll 11.8660 | lr 2.50e-04   bad 1 | 5.9 s
+2026-11-30 15:35:37 [A3_s1] ep  31 train nll 3.2785 kep 0 drag 0 | val obj 3.9006 nll 11.0643 | lr 2.50e-04   bad 2 | 5.8 s
+2026-11-30 15:35:43 [A3_s1] ep  32 train nll 3.2501 kep 0 drag 0 | val obj 3.8837 nll 12.1085 | lr 2.50e-04   bad 3 | 6.0 s
+2026-11-30 15:35:48 [A3_s1] ep  33 train nll 3.2383 kep 0 drag 0 | val obj 3.8965 nll 11.0236 | lr 2.50e-04   bad 4 | 5.8 s
+2026-11-30 15:35:55 [A3_s1] ep  34 train nll 3.2214 kep 0 drag 0 | val obj 3.8085 nll 8.8351 | lr 2.50e-04 * bad 0 | 6.1 s
+2026-11-30 15:36:01 [A3_s1] ep  35 train nll 3.2017 kep 0 drag 0 | val obj 3.8829 nll 12.6023 | lr 2.50e-04   bad 1 | 6.1 s
+2026-11-30 15:36:06 [A3_s1] ep  36 train nll 3.1826 kep 0 drag 0 | val obj 3.8413 nll 12.2657 | lr 2.50e-04   bad 2 | 5.7 s
+2026-11-30 15:36:12 [A3_s1] ep  37 train nll 3.1699 kep 0 drag 0 | val obj 3.7790 nll 10.0398 | lr 2.50e-04 * bad 0 | 5.8 s
+2026-11-30 15:36:18 [A3_s1] ep  38 train nll 3.1610 kep 0 drag 0 | val obj 3.8792 nll 12.0100 | lr 2.50e-04   bad 1 | 5.8 s
+2026-11-30 15:36:24 [A3_s1] ep  39 train nll 3.1159 kep 0 drag 0 | val obj 3.8825 nll 11.0912 | lr 2.50e-04   bad 2 | 5.9 s
+2026-11-30 15:36:30 [A3_s1] ep  40 train nll 3.1007 kep 0 drag 0 | val obj 3.8246 nll 13.1022 | lr 2.50e-04   bad 3 | 5.8 s
+2026-11-30 15:36:36 [A3_s1] ep  41 train nll 3.0752 kep 0 drag 0 | val obj 3.8610 nll 11.6306 | lr 2.50e-04   bad 4 | 5.9 s
+2026-11-30 15:36:42 [A3_s1] ep  42 train nll 3.0630 kep 0 drag 0 | val obj 3.7477 nll 9.8415 | lr 2.50e-04 * bad 0 | 5.8 s
+2026-11-30 15:36:47 [A3_s1] ep  43 train nll 3.0592 kep 0 drag 0 | val obj 3.8148 nll 20.9157 | lr 2.50e-04   bad 1 | 5.8 s
+2026-11-30 15:36:53 [A3_s1] ep  44 train nll 3.0348 kep 0 drag 0 | val obj 3.7434 nll 13.1830 | lr 2.50e-04 * bad 0 | 5.7 s
+2026-11-30 15:36:59 [A3_s1] ep  45 train nll 3.0121 kep 0 drag 0 | val obj 3.8643 nll 18.0479 | lr 2.50e-04   bad 1 | 5.8 s
+2026-11-30 15:37:05 [A3_s1] ep  46 train nll 2.9957 kep 0 drag 0 | val obj 3.8701 nll 16.0442 | lr 2.50e-04   bad 2 | 5.7 s
+2026-11-30 15:37:11 [A3_s1] ep  47 train nll 2.9376 kep 0 drag 0 | val obj 3.7306 nll 12.3128 | lr 2.50e-04 * bad 0 | 5.9 s
+2026-11-30 15:37:17 [A3_s1] ep  48 train nll 2.9530 kep 0 drag 0 | val obj 3.7939 nll 18.0010 | lr 2.50e-04   bad 1 | 6.1 s
+2026-11-30 15:37:23 [A3_s1] ep  49 train nll 2.9570 kep 0 drag 0 | val obj 3.6355 nll 11.0176 | lr 2.50e-04 * bad 0 | 5.8 s
+2026-11-30 15:37:28 [A3_s1] ep  50 train nll 2.9396 kep 0 drag 0 | val obj 3.8017 nll 16.1520 | lr 2.50e-04   bad 1 | 5.7 s
+2026-11-30 15:37:34 [A3_s1] ep  51 train nll 2.9232 kep 0 drag 0 | val obj 3.8027 nll 22.8463 | lr 2.50e-04   bad 2 | 5.7 s
+2026-11-30 15:37:40 [A3_s1] ep  52 train nll 2.9397 kep 0 drag 0 | val obj 3.7458 nll 17.8898 | lr 2.50e-04   bad 3 | 5.8 s
+2026-11-30 15:37:46 [A3_s1] ep  53 train nll 2.9068 kep 0 drag 0 | val obj 3.6549 nll 13.4951 | lr 2.50e-04   bad 4 | 5.8 s
+2026-11-30 15:37:52 [A3_s1] ep  54 train nll 2.9273 kep 0 drag 0 | val obj 3.9020 nll 20.1658 | lr 1.25e-04   bad 5 | 5.9 s
+2026-11-30 15:37:58 [A3_s1] ep  55 train nll 2.7885 kep 0 drag 0 | val obj 3.6494 nll 16.9352 | lr 1.25e-04   bad 6 | 5.8 s
+2026-11-30 15:38:04 [A3_s1] ep  56 train nll 2.7751 kep 0 drag 0 | val obj 3.6693 nll 17.8156 | lr 1.25e-04   bad 7 | 5.8 s
+2026-11-30 15:38:09 [A3_s1] ep  57 train nll 2.7663 kep 0 drag 0 | val obj 3.6187 nll 13.6023 | lr 1.25e-04 * bad 0 | 5.7 s
+2026-11-30 15:38:16 [A3_s1] ep  58 train nll 2.7262 kep 0 drag 0 | val obj 3.6268 nll 15.6819 | lr 1.25e-04   bad 1 | 6.8 s
+2026-11-30 15:38:23 [A3_s1] ep  59 train nll 2.7299 kep 0 drag 0 | val obj 3.7339 nll 25.7570 | lr 1.25e-04   bad 2 | 6.9 s
+2026-11-30 15:38:30 [A3_s1] ep  60 train nll 2.7008 kep 0 drag 0 | val obj 3.7013 nll 22.9434 | lr 1.25e-04   bad 3 | 7.0 s
+2026-11-30 15:38:36 [A3_s1] ep  61 train nll 2.6838 kep 0 drag 0 | val obj 3.7459 nll 26.5210 | lr 1.25e-04   bad 4 | 6.1 s
+2026-11-30 15:38:43 [A3_s1] ep  62 train nll 2.7019 kep 0 drag 0 | val obj 3.7633 nll 33.7788 | lr 6.25e-05   bad 5 | 6.3 s
+2026-11-30 15:38:49 [A3_s1] ep  63 train nll 2.6778 kep 0 drag 0 | val obj 3.7199 nll 35.0094 | lr 6.25e-05   bad 6 | 6.1 s
+2026-11-30 15:38:55 [A3_s1] ep  64 train nll 2.6529 kep 0 drag 0 | val obj 3.7507 nll 33.6553 | lr 6.25e-05   bad 7 | 6.6 s
+2026-11-30 15:39:02 [A3_s1] ep  65 train nll 2.6398 kep 0 drag 0 | val obj 3.6925 nll 26.5405 | lr 6.25e-05   bad 8 | 6.6 s
+2026-11-30 15:39:09 [A3_s1] ep  66 train nll 2.6423 kep 0 drag 0 | val obj 3.7283 nll 29.7804 | lr 6.25e-05   bad 9 | 6.6 s
+2026-11-30 15:39:14 [A3_s1] ep  67 train nll 2.6244 kep 0 drag 0 | val obj 3.6824 nll 24.9664 | lr 3.13e-05   bad 10 | 5.8 s
+2026-11-30 15:39:18 [A3_s1] done: best ep 57 of 68, train 411 s, eval 3 s | val joint cov@0.954 0.9599 med logdet 0.8330 nll 13.6023 | isolated cov 0.9532 logdet 0.7704 | golden 2.8e-12
+2026-11-30 15:39:18 [A3_s2] arm A3 (GAT, no physics) seed 2 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (0.0, 0.0)
+2026-11-30 15:39:24 [A3_s2] ep   0 train nll 24.6856 kep 0 drag 0 | val obj 10.4636 nll 92.2850 | lr 1.00e-03 * bad 0 | 5.9 s
+2026-11-30 15:39:30 [A3_s2] ep   1 train nll 11.2793 kep 0 drag 0 | val obj 6.3438 nll 12.3598 | lr 1.00e-03 * bad 0 | 5.8 s
+2026-11-30 15:39:36 [A3_s2] ep   2 train nll 5.9788 kep 0 drag 0 | val obj 5.3590 nll 8.4197 | lr 1.00e-03 * bad 0 | 5.8 s
+2026-11-30 15:39:41 [A3_s2] ep   3 train nll 5.3025 kep 0 drag 0 | val obj 5.4295 nll 6.1437 | lr 1.00e-03   bad 1 | 5.8 s
+2026-11-30 15:39:47 [A3_s2] ep   4 train nll 4.9326 kep 0 drag 0 | val obj 4.7429 nll 7.9453 | lr 1.00e-03 * bad 0 | 5.9 s
+2026-11-30 15:39:53 [A3_s2] ep   5 train nll 4.8473 kep 0 drag 0 | val obj 5.0891 nll 6.0700 | lr 1.00e-03   bad 1 | 5.8 s
+2026-11-30 15:39:59 [A3_s2] ep   6 train nll 4.7153 kep 0 drag 0 | val obj 4.6421 nll 8.4576 | lr 1.00e-03 * bad 0 | 5.8 s
+2026-11-30 15:40:05 [A3_s2] ep   7 train nll 4.6844 kep 0 drag 0 | val obj 5.6574 nll 15.1396 | lr 1.00e-03   bad 1 | 5.8 s
+2026-11-30 15:40:11 [A3_s2] ep   8 train nll 4.6085 kep 0 drag 0 | val obj 5.1238 nll 7.9879 | lr 1.00e-03   bad 2 | 5.9 s
+2026-11-30 15:40:17 [A3_s2] ep   9 train nll 4.6293 kep 0 drag 0 | val obj 4.4037 nll 7.8260 | lr 1.00e-03 * bad 0 | 6.2 s
+2026-11-30 15:40:23 [A3_s2] ep  10 train nll 4.3438 kep 0 drag 0 | val obj 4.6338 nll 14.5099 | lr 1.00e-03   bad 1 | 6.2 s
+2026-11-30 15:40:29 [A3_s2] ep  11 train nll 4.3883 kep 0 drag 0 | val obj 4.7280 nll 11.2680 | lr 1.00e-03   bad 2 | 5.8 s
+2026-11-30 15:40:35 [A3_s2] ep  12 train nll 4.3043 kep 0 drag 0 | val obj 4.2665 nll 9.7770 | lr 1.00e-03 * bad 0 | 5.8 s
+2026-11-30 15:40:40 [A3_s2] ep  13 train nll 4.2667 kep 0 drag 0 | val obj 4.3669 nll 9.3936 | lr 1.00e-03   bad 1 | 5.7 s
+2026-11-30 15:40:46 [A3_s2] ep  14 train nll 4.2039 kep 0 drag 0 | val obj 4.2743 nll 6.4676 | lr 1.00e-03   bad 2 | 5.8 s
+2026-11-30 15:40:52 [A3_s2] ep  15 train nll 4.0784 kep 0 drag 0 | val obj 4.3624 nll 9.6608 | lr 1.00e-03   bad 3 | 5.8 s
+2026-11-30 15:40:58 [A3_s2] ep  16 train nll 4.0440 kep 0 drag 0 | val obj 4.4608 nll 10.2487 | lr 1.00e-03   bad 4 | 5.8 s
+2026-11-30 15:41:04 [A3_s2] ep  17 train nll 4.0295 kep 0 drag 0 | val obj 4.2150 nll 6.2929 | lr 1.00e-03 * bad 0 | 5.8 s
+2026-11-30 15:41:09 [A3_s2] ep  18 train nll 3.9598 kep 0 drag 0 | val obj 4.1804 nll 9.1181 | lr 1.00e-03 * bad 0 | 5.7 s
+2026-11-30 15:41:15 [A3_s2] ep  19 train nll 3.9935 kep 0 drag 0 | val obj 4.1515 nll 6.7813 | lr 1.00e-03 * bad 0 | 5.9 s
+2026-11-30 15:41:21 [A3_s2] ep  20 train nll 3.8694 kep 0 drag 0 | val obj 4.3083 nll 11.9030 | lr 1.00e-03   bad 1 | 5.8 s
+2026-11-30 15:41:27 [A3_s2] ep  21 train nll 3.8160 kep 0 drag 0 | val obj 3.9460 nll 6.8615 | lr 1.00e-03 * bad 0 | 5.8 s
+2026-11-30 15:41:33 [A3_s2] ep  22 train nll 3.7600 kep 0 drag 0 | val obj 3.9488 nll 6.1555 | lr 1.00e-03   bad 1 | 5.8 s
+2026-11-30 15:41:38 [A3_s2] ep  23 train nll 3.6436 kep 0 drag 0 | val obj 3.9411 nll 6.0123 | lr 1.00e-03 * bad 0 | 5.6 s
+2026-11-30 15:41:44 [A3_s2] ep  24 train nll 3.6874 kep 0 drag 0 | val obj 3.8535 nll 6.8493 | lr 1.00e-03 * bad 0 | 5.7 s
+2026-11-30 15:41:50 [A3_s2] ep  25 train nll 3.6358 kep 0 drag 0 | val obj 4.1867 nll 6.5610 | lr 1.00e-03   bad 1 | 5.8 s
+2026-11-30 15:41:56 [A3_s2] ep  26 train nll 3.7068 kep 0 drag 0 | val obj 4.0160 nll 10.6926 | lr 1.00e-03   bad 2 | 5.7 s
+2026-11-30 15:42:02 [A3_s2] ep  27 train nll 3.6039 kep 0 drag 0 | val obj 3.8286 nll 8.0971 | lr 1.00e-03 * bad 0 | 5.9 s
+2026-11-30 15:42:07 [A3_s2] ep  28 train nll 3.5613 kep 0 drag 0 | val obj 4.0368 nll 10.1624 | lr 1.00e-03   bad 1 | 5.7 s
+2026-11-30 15:42:13 [A3_s2] ep  29 train nll 3.4865 kep 0 drag 0 | val obj 3.9273 nll 13.5431 | lr 1.00e-03   bad 2 | 5.7 s
+2026-11-30 15:42:19 [A3_s2] ep  30 train nll 3.4711 kep 0 drag 0 | val obj 3.9689 nll 10.5617 | lr 1.00e-03   bad 3 | 5.9 s
+2026-11-30 15:42:25 [A3_s2] ep  31 train nll 3.4102 kep 0 drag 0 | val obj 3.8310 nll 5.5297 | lr 1.00e-03   bad 4 | 6.0 s
+2026-11-30 15:42:31 [A3_s2] ep  32 train nll 3.4387 kep 0 drag 0 | val obj 3.8767 nll 9.7792 | lr 5.00e-04   bad 5 | 6.0 s
+2026-11-30 15:42:37 [A3_s2] ep  33 train nll 3.2209 kep 0 drag 0 | val obj 3.6361 nll 9.2311 | lr 5.00e-04 * bad 0 | 5.9 s
+2026-11-30 15:42:45 [A3_s2] ep  34 train nll 3.0857 kep 0 drag 0 | val obj 3.7076 nll 9.9022 | lr 5.00e-04   bad 1 | 7.6 s
+2026-11-30 15:42:52 [A3_s2] ep  35 train nll 3.0491 kep 0 drag 0 | val obj 3.9338 nll 11.3107 | lr 5.00e-04   bad 2 | 7.3 s
+2026-11-30 15:43:00 [A3_s2] ep  36 train nll 3.0642 kep 0 drag 0 | val obj 3.7032 nll 9.3319 | lr 5.00e-04   bad 3 | 7.5 s
+2026-11-30 15:43:07 [A3_s2] ep  37 train nll 2.9897 kep 0 drag 0 | val obj 3.6176 nll 11.9205 | lr 5.00e-04 * bad 0 | 7.3 s
+2026-11-30 15:43:14 [A3_s2] ep  38 train nll 2.9524 kep 0 drag 0 | val obj 3.6118 nll 8.9596 | lr 5.00e-04 * bad 0 | 7.3 s
+2026-11-30 15:43:21 [A3_s2] ep  39 train nll 2.8993 kep 0 drag 0 | val obj 3.6284 nll 9.2557 | lr 5.00e-04   bad 1 | 7.1 s
+2026-11-30 15:43:29 [A3_s2] ep  40 train nll 2.8935 kep 0 drag 0 | val obj 3.6421 nll 15.5861 | lr 5.00e-04   bad 2 | 7.7 s
+2026-11-30 15:43:37 [A3_s2] ep  41 train nll 2.8865 kep 0 drag 0 | val obj 3.5392 nll 7.9007 | lr 5.00e-04 * bad 0 | 7.3 s
+2026-11-30 15:43:44 [A3_s2] ep  42 train nll 2.8688 kep 0 drag 0 | val obj 3.6224 nll 14.4629 | lr 5.00e-04   bad 1 | 7.2 s
+2026-11-30 15:43:51 [A3_s2] ep  43 train nll 2.8736 kep 0 drag 0 | val obj 3.7918 nll 11.3124 | lr 5.00e-04   bad 2 | 7.3 s
+2026-11-30 15:43:59 [A3_s2] ep  44 train nll 2.8246 kep 0 drag 0 | val obj 3.9638 nll 34.2986 | lr 5.00e-04   bad 3 | 7.9 s
+2026-11-30 15:44:07 [A3_s2] ep  45 train nll 2.8412 kep 0 drag 0 | val obj 3.7367 nll 14.0717 | lr 5.00e-04   bad 4 | 7.5 s
+2026-11-30 15:44:14 [A3_s2] ep  46 train nll 2.9452 kep 0 drag 0 | val obj 3.7493 nll 18.6639 | lr 2.50e-04   bad 5 | 7.1 s
+2026-11-30 15:44:21 [A3_s2] ep  47 train nll 2.6582 kep 0 drag 0 | val obj 3.6673 nll 18.8892 | lr 2.50e-04   bad 6 | 7.1 s
+2026-11-30 15:44:28 [A3_s2] ep  48 train nll 2.6413 kep 0 drag 0 | val obj 3.9052 nll 36.2351 | lr 2.50e-04   bad 7 | 7.1 s
+2026-11-30 15:44:36 [A3_s2] ep  49 train nll 2.5760 kep 0 drag 0 | val obj 3.9656 nll 36.3061 | lr 2.50e-04   bad 8 | 8.0 s
+2026-11-30 15:44:44 [A3_s2] ep  50 train nll 2.5804 kep 0 drag 0 | val obj 3.9098 nll 40.0827 | lr 2.50e-04   bad 9 | 7.6 s
+2026-11-30 15:44:51 [A3_s2] ep  51 train nll 2.6371 kep 0 drag 0 | val obj 3.6739 nll 20.5697 | lr 1.25e-04   bad 10 | 7.3 s
+2026-11-30 15:44:56 [A3_s2] done: best ep 41 of 52, train 333 s, eval 4 s | val joint cov@0.954 0.9599 med logdet 0.8066 nll 7.9007 | isolated cov 0.9579 logdet 1.0919 | golden 3.9e-13
+2026-11-30 15:44:56 [A2_s0] arm A2 (MLP + physics (no graph)) seed 0 params 17323 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 15:45:02 [A2_s0] ep   0 train nll 31.1477 kep 0.00117 drag 1.26 | val obj 11.8684 nll 100.1254 | lr 1.00e-03 * bad 0 | 6.3 s
+2026-11-30 15:45:08 [A2_s0] ep   1 train nll 8.5019 kep 0.00295 drag 0.0597 | val obj 5.7040 nll 7.9403 | lr 1.00e-03 * bad 0 | 6.5 s
+2026-11-30 15:45:14 [A2_s0] ep   2 train nll 5.4561 kep 0.0121 drag 0.0268 | val obj 5.3654 nll 7.7316 | lr 1.00e-03 * bad 0 | 5.1 s
+2026-11-30 15:45:19 [A2_s0] ep   3 train nll 5.1782 kep 0.0135 drag 0.0151 | val obj 5.3259 nll 9.6279 | lr 1.00e-03 * bad 0 | 5.7 s
+2026-11-30 15:45:26 [A2_s0] ep   4 train nll 5.0610 kep 0.014 drag 0.0175 | val obj 5.1134 nll 8.1041 | lr 1.00e-03 * bad 0 | 6.4 s
+2026-11-30 15:45:31 [A2_s0] ep   5 train nll 5.0483 kep 0.0148 drag 0.0184 | val obj 5.0973 nll 10.6734 | lr 1.00e-03 * bad 0 | 5.1 s
+2026-11-30 15:45:37 [A2_s0] ep   6 train nll 4.9520 kep 0.0147 drag 0.0129 | val obj 5.1986 nll 11.1051 | lr 1.00e-03   bad 1 | 6.5 s
+2026-11-30 15:45:44 [A2_s0] ep   7 train nll 4.9234 kep 0.0171 drag 0.013 | val obj 4.9585 nll 10.0586 | lr 1.00e-03 * bad 0 | 7.0 s
+2026-11-30 15:45:51 [A2_s0] ep   8 train nll 4.7962 kep 0.0228 drag 0.0111 | val obj 4.8050 nll 9.2652 | lr 1.00e-03 * bad 0 | 6.3 s
+2026-11-30 15:45:55 [A2_s0] ep   9 train nll 4.7262 kep 0.0206 drag 0.0121 | val obj 4.8367 nll 7.6952 | lr 1.00e-03   bad 1 | 4.4 s
+2026-11-30 15:46:00 [A2_s0] ep  10 train nll 4.6755 kep 0.0178 drag 0.00983 | val obj 4.7584 nll 8.0360 | lr 1.00e-03 * bad 0 | 4.7 s
+2026-11-30 15:46:06 [A2_s0] ep  11 train nll 4.6242 kep 0.0184 drag 0.0114 | val obj 4.7361 nll 7.2425 | lr 1.00e-03 * bad 0 | 6.4 s
+2026-11-30 15:46:13 [A2_s0] ep  12 train nll 4.5876 kep 0.0197 drag 0.0123 | val obj 4.7515 nll 9.8751 | lr 1.00e-03   bad 1 | 6.4 s
+2026-11-30 15:46:18 [A2_s0] ep  13 train nll 4.5581 kep 0.021 drag 0.0102 | val obj 4.6188 nll 8.1404 | lr 1.00e-03 * bad 0 | 5.8 s
+2026-11-30 15:46:25 [A2_s0] ep  14 train nll 4.4692 kep 0.0204 drag 0.0098 | val obj 4.6548 nll 10.4665 | lr 1.00e-03   bad 1 | 6.4 s
+2026-11-30 15:46:32 [A2_s0] ep  15 train nll 4.4484 kep 0.0229 drag 0.00858 | val obj 4.5965 nll 8.8751 | lr 1.00e-03 * bad 0 | 7.5 s
+2026-11-30 15:46:39 [A2_s0] ep  16 train nll 4.3928 kep 0.0218 drag 0.0106 | val obj 4.6499 nll 7.6051 | lr 1.00e-03   bad 1 | 6.5 s
+2026-11-30 15:46:45 [A2_s0] ep  17 train nll 4.3668 kep 0.0277 drag 0.0111 | val obj 4.4940 nll 9.5317 | lr 1.00e-03 * bad 0 | 6.7 s
+2026-11-30 15:46:52 [A2_s0] ep  18 train nll 4.3770 kep 0.0208 drag 0.0107 | val obj 4.5313 nll 7.1371 | lr 1.00e-03   bad 1 | 6.4 s
+2026-11-30 15:46:58 [A2_s0] ep  19 train nll 4.3839 kep 0.0269 drag 0.0168 | val obj 4.5985 nll 7.3234 | lr 1.00e-03   bad 2 | 6.5 s
+2026-11-30 15:47:05 [A2_s0] ep  20 train nll 4.3137 kep 0.0243 drag 0.013 | val obj 4.4823 nll 8.8934 | lr 1.00e-03 * bad 0 | 6.4 s
+2026-11-30 15:47:11 [A2_s0] ep  21 train nll 4.2827 kep 0.0251 drag 0.00985 | val obj 4.4183 nll 9.0608 | lr 1.00e-03 * bad 0 | 5.8 s
+2026-11-30 15:47:15 [A2_s0] ep  22 train nll 4.2375 kep 0.032 drag 0.0107 | val obj 4.5557 nll 10.6384 | lr 1.00e-03   bad 1 | 4.8 s
+2026-11-30 15:47:21 [A2_s0] ep  23 train nll 4.1965 kep 0.0292 drag 0.0153 | val obj 4.4182 nll 8.8776 | lr 1.00e-03   bad 2 | 5.3 s
+2026-11-30 15:47:29 [A2_s0] ep  24 train nll 4.2208 kep 0.029 drag 0.0177 | val obj 4.5425 nll 11.1677 | lr 1.00e-03   bad 3 | 8.3 s
+2026-11-30 15:47:37 [A2_s0] ep  25 train nll 4.1700 kep 0.0336 drag 0.00982 | val obj 4.2694 nll 8.0356 | lr 1.00e-03 * bad 0 | 8.1 s
+2026-11-30 15:47:44 [A2_s0] ep  26 train nll 4.1314 kep 0.0318 drag 0.00897 | val obj 4.3799 nll 9.3118 | lr 1.00e-03   bad 1 | 6.9 s
+2026-11-30 15:47:50 [A2_s0] ep  27 train nll 4.1148 kep 0.0406 drag 0.011 | val obj 4.2947 nll 8.9770 | lr 1.00e-03   bad 2 | 5.5 s
+2026-11-30 15:47:56 [A2_s0] ep  28 train nll 4.0974 kep 0.0319 drag 0.0129 | val obj 4.7365 nll 11.7402 | lr 1.00e-03   bad 3 | 6.1 s
+2026-11-30 15:48:04 [A2_s0] ep  29 train nll 4.0725 kep 0.0385 drag 0.0116 | val obj 4.3886 nll 8.7999 | lr 1.00e-03   bad 4 | 8.8 s
+2026-11-30 15:48:11 [A2_s0] ep  30 train nll 4.0229 kep 0.0344 drag 0.0116 | val obj 4.3310 nll 13.4222 | lr 5.00e-04   bad 5 | 6.6 s
+2026-11-30 15:48:17 [A2_s0] ep  31 train nll 3.9563 kep 0.0344 drag 0.0112 | val obj 4.2145 nll 8.8929 | lr 5.00e-04 * bad 0 | 6.0 s
+2026-11-30 15:48:22 [A2_s0] ep  32 train nll 3.9057 kep 0.0362 drag 0.0108 | val obj 4.1657 nll 7.5084 | lr 5.00e-04 * bad 0 | 4.9 s
+2026-11-30 15:48:27 [A2_s0] ep  33 train nll 3.8980 kep 0.0384 drag 0.0107 | val obj 4.1677 nll 9.6238 | lr 5.00e-04   bad 1 | 4.9 s
+2026-11-30 15:48:32 [A2_s0] ep  34 train nll 3.8783 kep 0.038 drag 0.0102 | val obj 4.1032 nll 8.0297 | lr 5.00e-04 * bad 0 | 5.0 s
+2026-11-30 15:48:37 [A2_s0] ep  35 train nll 3.8825 kep 0.0417 drag 0.0111 | val obj 4.1678 nll 8.4855 | lr 5.00e-04   bad 1 | 4.8 s
+2026-11-30 15:48:42 [A2_s0] ep  36 train nll 3.8873 kep 0.0414 drag 0.0111 | val obj 4.1262 nll 8.2795 | lr 5.00e-04   bad 2 | 5.0 s
+2026-11-30 15:48:48 [A2_s0] ep  37 train nll 3.8492 kep 0.0421 drag 0.0112 | val obj 4.1032 nll 6.6972 | lr 5.00e-04   bad 3 | 6.1 s
+2026-11-30 15:48:53 [A2_s0] ep  38 train nll 3.8820 kep 0.0406 drag 0.0112 | val obj 4.0998 nll 8.9974 | lr 5.00e-04 * bad 0 | 5.0 s
+2026-11-30 15:48:58 [A2_s0] ep  39 train nll 3.8325 kep 0.0412 drag 0.0101 | val obj 4.0863 nll 8.2253 | lr 5.00e-04 * bad 0 | 4.8 s
+2026-11-30 15:49:03 [A2_s0] ep  40 train nll 3.8146 kep 0.0441 drag 0.0107 | val obj 4.1189 nll 9.9671 | lr 5.00e-04   bad 1 | 5.1 s
+2026-11-30 15:49:08 [A2_s0] ep  41 train nll 3.8371 kep 0.0406 drag 0.0124 | val obj 4.0552 nll 8.6179 | lr 5.00e-04 * bad 0 | 4.8 s
+2026-11-30 15:49:12 [A2_s0] ep  42 train nll 3.8155 kep 0.0425 drag 0.0112 | val obj 4.0589 nll 7.8275 | lr 5.00e-04   bad 1 | 4.4 s
+2026-11-30 15:49:16 [A2_s0] ep  43 train nll 3.7860 kep 0.047 drag 0.0109 | val obj 4.0543 nll 8.3656 | lr 5.00e-04 * bad 0 | 4.2 s
+2026-11-30 15:49:21 [A2_s0] ep  44 train nll 3.7979 kep 0.0466 drag 0.011 | val obj 4.1258 nll 10.2006 | lr 5.00e-04   bad 1 | 4.3 s
+2026-11-30 15:49:25 [A2_s0] ep  45 train nll 3.7749 kep 0.0459 drag 0.0119 | val obj 4.0426 nll 7.2909 | lr 5.00e-04 * bad 0 | 4.4 s
+2026-11-30 15:49:30 [A2_s0] ep  46 train nll 3.7854 kep 0.0454 drag 0.0111 | val obj 3.9981 nll 7.6970 | lr 5.00e-04 * bad 0 | 4.7 s
+2026-11-30 15:49:34 [A2_s0] ep  47 train nll 3.7917 kep 0.0487 drag 0.0114 | val obj 4.0754 nll 6.9257 | lr 5.00e-04   bad 1 | 4.8 s
+2026-11-30 15:49:39 [A2_s0] ep  48 train nll 3.7638 kep 0.0457 drag 0.0115 | val obj 4.0066 nll 6.6412 | lr 5.00e-04   bad 2 | 4.6 s
+2026-11-30 15:49:44 [A2_s0] ep  49 train nll 3.7523 kep 0.0464 drag 0.0121 | val obj 4.0860 nll 8.4030 | lr 5.00e-04   bad 3 | 4.6 s
+2026-11-30 15:49:49 [A2_s0] ep  50 train nll 3.7582 kep 0.0459 drag 0.0119 | val obj 4.0151 nll 8.6082 | lr 5.00e-04   bad 4 | 4.8 s
+2026-11-30 15:49:53 [A2_s0] ep  51 train nll 3.7280 kep 0.0469 drag 0.0132 | val obj 4.0207 nll 8.7115 | lr 2.50e-04   bad 5 | 4.8 s
+2026-11-30 15:49:59 [A2_s0] ep  52 train nll 3.6821 kep 0.0475 drag 0.011 | val obj 3.9744 nll 8.3597 | lr 2.50e-04 * bad 0 | 5.7 s
+2026-11-30 15:50:05 [A2_s0] ep  53 train nll 3.6725 kep 0.0457 drag 0.0111 | val obj 3.9948 nll 9.1411 | lr 2.50e-04   bad 1 | 6.0 s
+2026-11-30 15:50:13 [A2_s0] ep  54 train nll 3.6659 kep 0.0436 drag 0.0115 | val obj 3.9503 nll 7.6949 | lr 2.50e-04 * bad 0 | 8.1 s
+2026-11-30 15:50:19 [A2_s0] ep  55 train nll 3.6621 kep 0.0524 drag 0.0114 | val obj 3.9453 nll 7.3561 | lr 2.50e-04 * bad 0 | 5.6 s
+2026-11-30 15:50:26 [A2_s0] ep  56 train nll 3.6619 kep 0.0452 drag 0.012 | val obj 3.9577 nll 8.1118 | lr 2.50e-04   bad 1 | 7.1 s
+2026-11-30 15:50:31 [A2_s0] ep  57 train nll 3.6609 kep 0.0499 drag 0.0114 | val obj 3.9443 nll 7.7956 | lr 2.50e-04 * bad 0 | 4.9 s
+2026-11-30 15:50:37 [A2_s0] ep  58 train nll 3.6507 kep 0.0496 drag 0.0116 | val obj 3.9564 nll 7.0110 | lr 2.50e-04   bad 1 | 6.5 s
+2026-11-30 15:50:43 [A2_s0] ep  59 train nll 3.6462 kep 0.0466 drag 0.0117 | val obj 3.9446 nll 8.5776 | lr 2.50e-04   bad 2 | 5.9 s
+2026-11-30 15:50:49 [A2_s0] ep  60 train nll 3.6563 kep 0.0488 drag 0.013 | val obj 3.9886 nll 8.5244 | lr 2.50e-04   bad 3 | 5.9 s
+2026-11-30 15:50:56 [A2_s0] ep  61 train nll 3.6380 kep 0.0486 drag 0.0118 | val obj 3.9523 nll 8.1666 | lr 2.50e-04   bad 4 | 6.4 s
+2026-11-30 15:51:02 [A2_s0] ep  62 train nll 3.6401 kep 0.0529 drag 0.0119 | val obj 3.9626 nll 8.5789 | lr 1.25e-04   bad 5 | 5.9 s
+2026-11-30 15:51:08 [A2_s0] ep  63 train nll 3.6109 kep 0.0484 drag 0.0121 | val obj 3.9351 nll 8.9316 | lr 1.25e-04 * bad 0 | 6.5 s
+2026-11-30 15:51:16 [A2_s0] ep  64 train nll 3.6101 kep 0.0485 drag 0.0119 | val obj 3.9132 nll 8.3425 | lr 1.25e-04 * bad 0 | 8.3 s
+2026-11-30 15:51:24 [A2_s0] ep  65 train nll 3.6023 kep 0.0486 drag 0.012 | val obj 3.9347 nll 8.4150 | lr 1.25e-04   bad 1 | 7.4 s
+2026-11-30 15:51:34 [A2_s0] ep  66 train nll 3.5996 kep 0.0503 drag 0.0123 | val obj 3.9218 nll 8.7415 | lr 1.25e-04   bad 2 | 10.3 s
+2026-11-30 15:51:41 [A2_s0] ep  67 train nll 3.6076 kep 0.0509 drag 0.0125 | val obj 3.9144 nll 8.4918 | lr 1.25e-04   bad 3 | 6.7 s
+2026-11-30 15:51:47 [A2_s0] ep  68 train nll 3.5991 kep 0.0513 drag 0.0122 | val obj 3.9163 nll 7.9953 | lr 1.25e-04   bad 4 | 6.0 s
+2026-11-30 15:51:53 [A2_s0] ep  69 train nll 3.5927 kep 0.0502 drag 0.0121 | val obj 3.8952 nll 7.7364 | lr 1.25e-04 * bad 0 | 6.2 s
+2026-11-30 15:51:59 [A2_s0] ep  70 train nll 3.5878 kep 0.0466 drag 0.012 | val obj 3.9124 nll 8.2871 | lr 1.25e-04   bad 1 | 6.1 s
+2026-11-30 15:52:05 [A2_s0] ep  71 train nll 3.5916 kep 0.052 drag 0.0127 | val obj 3.9063 nll 8.1399 | lr 1.25e-04   bad 2 | 5.9 s
+2026-11-30 15:52:10 [A2_s0] ep  72 train nll 3.5859 kep 0.0509 drag 0.0123 | val obj 3.9114 nll 8.3242 | lr 1.25e-04   bad 3 | 4.7 s
+2026-11-30 15:52:15 [A2_s0] ep  73 train nll 3.5845 kep 0.0505 drag 0.0126 | val obj 3.9289 nll 8.7358 | lr 1.25e-04   bad 4 | 5.5 s
+2026-11-30 15:52:23 [A2_s0] ep  74 train nll 3.5817 kep 0.0497 drag 0.0131 | val obj 3.9144 nll 7.9646 | lr 6.25e-05   bad 5 | 7.9 s
+2026-11-30 15:52:30 [A2_s0] ep  75 train nll 3.5691 kep 0.0484 drag 0.0128 | val obj 3.8953 nll 8.3199 | lr 6.25e-05   bad 6 | 6.7 s
+2026-11-30 15:52:37 [A2_s0] ep  76 train nll 3.5663 kep 0.0484 drag 0.0123 | val obj 3.9007 nll 8.2560 | lr 6.25e-05   bad 7 | 7.2 s
+2026-11-30 15:52:44 [A2_s0] ep  77 train nll 3.5642 kep 0.0486 drag 0.013 | val obj 3.8826 nll 8.1776 | lr 6.25e-05 * bad 0 | 6.7 s
+2026-11-30 15:52:50 [A2_s0] ep  78 train nll 3.5592 kep 0.0491 drag 0.0128 | val obj 3.8954 nll 8.1871 | lr 6.25e-05   bad 1 | 6.5 s
+2026-11-30 15:52:56 [A2_s0] ep  79 train nll 3.5622 kep 0.0489 drag 0.0131 | val obj 3.8825 nll 7.9679 | lr 6.25e-05 * bad 0 | 5.5 s
+2026-11-30 15:52:57 [A2_s0] done: best ep 79 of 80, train 480 s, eval 2 s | val joint cov@0.954 0.9553 med logdet 1.1701 nll 7.9679 | isolated cov 0.9553 logdet 1.1701 | golden 2.5e-14
+2026-11-30 15:52:57 [A2_s1] arm A2 (MLP + physics (no graph)) seed 1 params 17323 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 15:53:03 [A2_s1] ep   0 train nll 27.3371 kep 0.00148 drag 1.53 | val obj 9.6160 nll 42.6259 | lr 1.00e-03 * bad 0 | 5.9 s
+2026-11-30 15:53:09 [A2_s1] ep   1 train nll 8.6158 kep 0.00186 drag 0.0706 | val obj 6.1999 nll 8.0141 | lr 1.00e-03 * bad 0 | 6.1 s
+2026-11-30 15:53:16 [A2_s1] ep   2 train nll 5.6540 kep 0.0116 drag 0.0248 | val obj 5.2342 nll 7.7569 | lr 1.00e-03 * bad 0 | 6.2 s
+2026-11-30 15:53:22 [A2_s1] ep   3 train nll 5.1234 kep 0.0224 drag 0.0196 | val obj 5.1304 nll 9.2346 | lr 1.00e-03 * bad 0 | 6.2 s
+2026-11-30 15:53:28 [A2_s1] ep   4 train nll 5.0068 kep 0.0161 drag 0.0147 | val obj 5.2645 nll 13.2856 | lr 1.00e-03   bad 1 | 6.4 s
+2026-11-30 15:53:34 [A2_s1] ep   5 train nll 5.0085 kep 0.0207 drag 0.0171 | val obj 5.0296 nll 7.8577 | lr 1.00e-03 * bad 0 | 6.1 s
+2026-11-30 15:53:40 [A2_s1] ep   6 train nll 4.9090 kep 0.0195 drag 0.0123 | val obj 4.9649 nll 8.8188 | lr 1.00e-03 * bad 0 | 5.4 s
+2026-11-30 15:53:45 [A2_s1] ep   7 train nll 4.8529 kep 0.0177 drag 0.0129 | val obj 5.0902 nll 6.8826 | lr 1.00e-03   bad 1 | 5.1 s
+2026-11-30 15:53:50 [A2_s1] ep   8 train nll 4.8923 kep 0.02 drag 0.0139 | val obj 5.2154 nll 8.9797 | lr 1.00e-03   bad 2 | 5.3 s
+2026-11-30 15:53:57 [A2_s1] ep   9 train nll 4.8481 kep 0.0238 drag 0.0142 | val obj 4.7875 nll 7.6540 | lr 1.00e-03 * bad 0 | 7.2 s
+2026-11-30 15:54:04 [A2_s1] ep  10 train nll 4.6883 kep 0.0186 drag 0.0153 | val obj 4.7652 nll 7.6020 | lr 1.00e-03 * bad 0 | 6.6 s
+2026-11-30 15:54:09 [A2_s1] ep  11 train nll 4.6543 kep 0.0272 drag 0.0114 | val obj 4.9428 nll 8.6189 | lr 1.00e-03   bad 1 | 5.4 s
+2026-11-30 15:54:15 [A2_s1] ep  12 train nll 4.6112 kep 0.0199 drag 0.0124 | val obj 5.0934 nll 14.0675 | lr 1.00e-03   bad 2 | 5.2 s
+2026-11-30 15:54:20 [A2_s1] ep  13 train nll 4.5848 kep 0.0236 drag 0.0116 | val obj 4.6385 nll 9.1240 | lr 1.00e-03 * bad 0 | 5.8 s
+2026-11-30 15:54:25 [A2_s1] ep  14 train nll 4.4835 kep 0.0216 drag 0.0101 | val obj 4.5512 nll 7.8666 | lr 1.00e-03 * bad 0 | 4.8 s
+2026-11-30 15:54:30 [A2_s1] ep  15 train nll 4.4832 kep 0.0235 drag 0.0117 | val obj 4.5429 nll 8.8964 | lr 1.00e-03 * bad 0 | 4.7 s
+2026-11-30 15:54:35 [A2_s1] ep  16 train nll 4.4478 kep 0.0266 drag 0.0106 | val obj 4.5212 nll 7.7383 | lr 1.00e-03 * bad 0 | 4.8 s
+2026-11-30 15:54:39 [A2_s1] ep  17 train nll 4.3283 kep 0.0261 drag 0.0086 | val obj 4.4912 nll 9.4853 | lr 1.00e-03 * bad 0 | 4.3 s
+2026-11-30 15:54:44 [A2_s1] ep  18 train nll 4.3440 kep 0.0273 drag 0.00869 | val obj 4.4905 nll 8.4513 | lr 1.00e-03 * bad 0 | 4.7 s
+2026-11-30 15:54:48 [A2_s1] ep  19 train nll 4.3043 kep 0.0298 drag 0.00949 | val obj 4.5539 nll 7.2781 | lr 1.00e-03   bad 1 | 4.3 s
+2026-11-30 15:54:53 [A2_s1] ep  20 train nll 4.3051 kep 0.0283 drag 0.0114 | val obj 4.3950 nll 10.5894 | lr 1.00e-03 * bad 0 | 4.7 s
+2026-11-30 15:54:58 [A2_s1] ep  21 train nll 4.2347 kep 0.0308 drag 0.00967 | val obj 4.2948 nll 9.6391 | lr 1.00e-03 * bad 0 | 4.9 s
+2026-11-30 15:55:02 [A2_s1] ep  22 train nll 4.1622 kep 0.0294 drag 0.0103 | val obj 4.3323 nll 7.5103 | lr 1.00e-03   bad 1 | 4.2 s
+2026-11-30 15:55:06 [A2_s1] ep  23 train nll 4.1568 kep 0.0335 drag 0.0101 | val obj 4.3171 nll 11.4846 | lr 1.00e-03   bad 2 | 4.3 s
+2026-11-30 15:55:10 [A2_s1] ep  24 train nll 4.1350 kep 0.0345 drag 0.0142 | val obj 4.2777 nll 8.4668 | lr 1.00e-03 * bad 0 | 4.2 s
+2026-11-30 15:55:15 [A2_s1] ep  25 train nll 4.1126 kep 0.0326 drag 0.0113 | val obj 4.4905 nll 7.0870 | lr 1.00e-03   bad 1 | 4.3 s
+2026-11-30 15:55:19 [A2_s1] ep  26 train nll 4.0932 kep 0.0322 drag 0.0118 | val obj 4.2039 nll 8.4641 | lr 1.00e-03 * bad 0 | 4.4 s
+2026-11-30 15:55:24 [A2_s1] ep  27 train nll 4.0447 kep 0.0403 drag 0.0127 | val obj 4.1962 nll 8.4156 | lr 1.00e-03 * bad 0 | 4.4 s
+2026-11-30 15:55:28 [A2_s1] ep  28 train nll 4.0433 kep 0.0368 drag 0.013 | val obj 4.4247 nll 8.5333 | lr 1.00e-03   bad 1 | 4.3 s
+2026-11-30 15:55:32 [A2_s1] ep  29 train nll 4.0412 kep 0.0386 drag 0.0209 | val obj 4.1493 nll 6.1071 | lr 1.00e-03 * bad 0 | 4.5 s
+2026-11-30 15:55:37 [A2_s1] ep  30 train nll 4.0215 kep 0.0406 drag 0.0112 | val obj 4.1771 nll 7.6075 | lr 1.00e-03   bad 1 | 4.6 s
+2026-11-30 15:55:41 [A2_s1] ep  31 train nll 4.0703 kep 0.0507 drag 0.0108 | val obj 4.2043 nll 7.5637 | lr 1.00e-03   bad 2 | 4.6 s
+2026-11-30 15:55:46 [A2_s1] ep  32 train nll 3.9522 kep 0.0432 drag 0.0109 | val obj 4.0681 nll 6.9099 | lr 1.00e-03 * bad 0 | 4.5 s
+2026-11-30 15:55:50 [A2_s1] ep  33 train nll 3.9380 kep 0.0529 drag 0.0107 | val obj 4.1219 nll 6.7146 | lr 1.00e-03   bad 1 | 4.4 s
+2026-11-30 15:55:55 [A2_s1] ep  34 train nll 3.9236 kep 0.0411 drag 0.0113 | val obj 4.0972 nll 6.5178 | lr 1.00e-03   bad 2 | 4.6 s
+2026-11-30 15:55:59 [A2_s1] ep  35 train nll 3.8970 kep 0.0489 drag 0.0114 | val obj 4.2719 nll 8.6026 | lr 1.00e-03   bad 3 | 4.4 s
+2026-11-30 15:56:04 [A2_s1] ep  36 train nll 3.9418 kep 0.0477 drag 0.011 | val obj 4.2156 nll 10.6578 | lr 1.00e-03   bad 4 | 4.6 s
+2026-11-30 15:56:09 [A2_s1] ep  37 train nll 3.9495 kep 0.0475 drag 0.011 | val obj 4.0915 nll 7.1556 | lr 5.00e-04   bad 5 | 5.2 s
+2026-11-30 15:56:16 [A2_s1] ep  38 train nll 3.7886 kep 0.0441 drag 0.0102 | val obj 4.0623 nll 7.3039 | lr 5.00e-04 * bad 0 | 6.3 s
+2026-11-30 15:56:21 [A2_s1] ep  39 train nll 3.7553 kep 0.0478 drag 0.011 | val obj 3.9624 nll 7.3102 | lr 5.00e-04 * bad 0 | 5.8 s
+2026-11-30 15:56:28 [A2_s1] ep  40 train nll 3.7555 kep 0.0463 drag 0.0121 | val obj 4.0315 nll 8.0272 | lr 5.00e-04   bad 1 | 6.9 s
+2026-11-30 15:56:35 [A2_s1] ep  41 train nll 3.7608 kep 0.0492 drag 0.0114 | val obj 4.0247 nll 6.8245 | lr 5.00e-04   bad 2 | 6.8 s
+2026-11-30 15:56:40 [A2_s1] ep  42 train nll 3.7384 kep 0.0495 drag 0.0121 | val obj 4.0070 nll 6.9848 | lr 5.00e-04   bad 3 | 4.5 s
+2026-11-30 15:56:44 [A2_s1] ep  43 train nll 3.7199 kep 0.0537 drag 0.0113 | val obj 4.0108 nll 8.7393 | lr 5.00e-04   bad 4 | 4.6 s
+2026-11-30 15:56:49 [A2_s1] ep  44 train nll 3.7165 kep 0.049 drag 0.00982 | val obj 4.0201 nll 8.4118 | lr 2.50e-04   bad 5 | 4.3 s
+2026-11-30 15:56:53 [A2_s1] ep  45 train nll 3.6652 kep 0.0491 drag 0.0107 | val obj 3.9102 nll 7.7778 | lr 2.50e-04 * bad 0 | 4.3 s
+2026-11-30 15:56:57 [A2_s1] ep  46 train nll 3.6610 kep 0.05 drag 0.0107 | val obj 3.9350 nll 7.2563 | lr 2.50e-04   bad 1 | 4.4 s
+2026-11-30 15:57:02 [A2_s1] ep  47 train nll 3.6525 kep 0.0481 drag 0.0115 | val obj 3.9051 nll 7.7360 | lr 2.50e-04 * bad 0 | 4.4 s
+2026-11-30 15:57:07 [A2_s1] ep  48 train nll 3.6467 kep 0.0493 drag 0.0107 | val obj 3.9001 nll 7.3696 | lr 2.50e-04 * bad 0 | 5.6 s
+2026-11-30 15:57:13 [A2_s1] ep  49 train nll 3.6404 kep 0.0514 drag 0.0109 | val obj 3.9055 nll 7.3270 | lr 2.50e-04   bad 1 | 5.8 s
+2026-11-30 15:57:18 [A2_s1] ep  50 train nll 3.6275 kep 0.048 drag 0.0112 | val obj 3.8963 nll 7.1198 | lr 2.50e-04 * bad 0 | 4.9 s
+2026-11-30 15:57:24 [A2_s1] ep  51 train nll 3.6310 kep 0.0511 drag 0.0112 | val obj 3.8939 nll 7.4831 | lr 2.50e-04 * bad 0 | 5.5 s
+2026-11-30 15:57:30 [A2_s1] ep  52 train nll 3.6201 kep 0.0489 drag 0.0117 | val obj 3.9150 nll 8.3385 | lr 2.50e-04   bad 1 | 6.3 s
+2026-11-30 15:57:35 [A2_s1] ep  53 train nll 3.6192 kep 0.0526 drag 0.0118 | val obj 3.8552 nll 7.4436 | lr 2.50e-04 * bad 0 | 4.7 s
+2026-11-30 15:57:41 [A2_s1] ep  54 train nll 3.6117 kep 0.0523 drag 0.0117 | val obj 3.9320 nll 7.4721 | lr 2.50e-04   bad 1 | 5.9 s
+2026-11-30 15:57:46 [A2_s1] ep  55 train nll 3.6163 kep 0.0489 drag 0.0117 | val obj 3.8985 nll 7.9754 | lr 2.50e-04   bad 2 | 5.9 s
+2026-11-30 15:57:52 [A2_s1] ep  56 train nll 3.6202 kep 0.0536 drag 0.0123 | val obj 3.8861 nll 6.8833 | lr 2.50e-04   bad 3 | 5.8 s
+2026-11-30 15:57:58 [A2_s1] ep  57 train nll 3.6084 kep 0.0537 drag 0.0119 | val obj 3.8752 nll 7.4744 | lr 2.50e-04   bad 4 | 5.6 s
+2026-11-30 15:58:04 [A2_s1] ep  58 train nll 3.5918 kep 0.0532 drag 0.0126 | val obj 3.8434 nll 6.9402 | lr 2.50e-04 * bad 0 | 6.5 s
+2026-11-30 15:58:09 [A2_s1] ep  59 train nll 3.5901 kep 0.0531 drag 0.013 | val obj 3.9001 nll 7.6543 | lr 2.50e-04   bad 1 | 4.6 s
+2026-11-30 15:58:14 [A2_s1] ep  60 train nll 3.5768 kep 0.0547 drag 0.0123 | val obj 3.8286 nll 6.2020 | lr 2.50e-04 * bad 0 | 4.7 s
+2026-11-30 15:58:18 [A2_s1] ep  61 train nll 3.5841 kep 0.0554 drag 0.0123 | val obj 3.8927 nll 7.7311 | lr 2.50e-04   bad 1 | 4.7 s
+2026-11-30 15:58:23 [A2_s1] ep  62 train nll 3.5955 kep 0.0562 drag 0.0125 | val obj 3.8502 nll 7.6526 | lr 2.50e-04   bad 2 | 4.7 s
+2026-11-30 15:58:28 [A2_s1] ep  63 train nll 3.5813 kep 0.0536 drag 0.0124 | val obj 3.8299 nll 7.2600 | lr 2.50e-04   bad 3 | 5.4 s
+2026-11-30 15:58:34 [A2_s1] ep  64 train nll 3.5688 kep 0.0553 drag 0.013 | val obj 3.8305 nll 7.1020 | lr 2.50e-04   bad 4 | 5.1 s
+2026-11-30 15:58:39 [A2_s1] ep  65 train nll 3.5914 kep 0.0552 drag 0.0125 | val obj 3.8385 nll 6.8525 | lr 1.25e-04   bad 5 | 5.6 s
+2026-11-30 15:58:46 [A2_s1] ep  66 train nll 3.5440 kep 0.0532 drag 0.0127 | val obj 3.8153 nll 7.3985 | lr 1.25e-04 * bad 0 | 6.7 s
+2026-11-30 15:58:50 [A2_s1] ep  67 train nll 3.5424 kep 0.0532 drag 0.0127 | val obj 3.7920 nll 6.9546 | lr 1.25e-04 * bad 0 | 4.3 s
+2026-11-30 15:58:55 [A2_s1] ep  68 train nll 3.5345 kep 0.0561 drag 0.0127 | val obj 3.7869 nll 6.4268 | lr 1.25e-04 * bad 0 | 4.4 s
+2026-11-30 15:58:59 [A2_s1] ep  69 train nll 3.5346 kep 0.0528 drag 0.0129 | val obj 3.7923 nll 7.1837 | lr 1.25e-04   bad 1 | 4.3 s
+2026-11-30 15:59:03 [A2_s1] ep  70 train nll 3.5253 kep 0.0548 drag 0.0126 | val obj 3.8116 nll 7.6049 | lr 1.25e-04   bad 2 | 4.3 s
+2026-11-30 15:59:08 [A2_s1] ep  71 train nll 3.5235 kep 0.0559 drag 0.0129 | val obj 3.8040 nll 7.2642 | lr 1.25e-04   bad 3 | 4.5 s
+2026-11-30 15:59:12 [A2_s1] ep  72 train nll 3.5224 kep 0.056 drag 0.0127 | val obj 3.8036 nll 6.9693 | lr 1.25e-04   bad 4 | 4.4 s
+2026-11-30 15:59:16 [A2_s1] ep  73 train nll 3.5265 kep 0.055 drag 0.013 | val obj 3.8070 nll 7.3218 | lr 6.25e-05   bad 5 | 4.2 s
+2026-11-30 15:59:21 [A2_s1] ep  74 train nll 3.5064 kep 0.0548 drag 0.0128 | val obj 3.7928 nll 7.2029 | lr 6.25e-05   bad 6 | 4.2 s
+2026-11-30 15:59:25 [A2_s1] ep  75 train nll 3.5045 kep 0.0555 drag 0.013 | val obj 3.8086 nll 7.6899 | lr 6.25e-05   bad 7 | 4.2 s
+2026-11-30 15:59:29 [A2_s1] ep  76 train nll 3.5029 kep 0.0537 drag 0.0128 | val obj 3.7986 nll 7.5239 | lr 6.25e-05   bad 8 | 4.3 s
+2026-11-30 15:59:34 [A2_s1] ep  77 train nll 3.5010 kep 0.0564 drag 0.0132 | val obj 3.8001 nll 7.6692 | lr 6.25e-05   bad 9 | 4.5 s
+2026-11-30 15:59:38 [A2_s1] ep  78 train nll 3.5004 kep 0.0554 drag 0.0128 | val obj 3.7978 nll 7.4270 | lr 3.13e-05   bad 10 | 4.4 s
+2026-11-30 15:59:39 [A2_s1] done: best ep 68 of 79, train 401 s, eval 1 s | val joint cov@0.954 0.9579 med logdet 1.1887 nll 6.4268 | isolated cov 0.9579 logdet 1.1887 | golden 9.2e-15
+2026-11-30 15:59:39 [A2_s2] arm A2 (MLP + physics (no graph)) seed 2 params 17323 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 15:59:44 [A2_s2] ep   0 train nll 28.9192 kep 0.0011 drag 1.26 | val obj 10.4455 nll 41.8764 | lr 1.00e-03 * bad 0 | 4.3 s
+2026-11-30 15:59:48 [A2_s2] ep   1 train nll 7.8544 kep 0.00511 drag 0.0506 | val obj 5.8023 nll 7.8984 | lr 1.00e-03 * bad 0 | 4.3 s
+2026-11-30 15:59:52 [A2_s2] ep   2 train nll 5.4596 kep 0.0113 drag 0.0231 | val obj 5.2913 nll 7.9471 | lr 1.00e-03 * bad 0 | 4.5 s
+2026-11-30 15:59:57 [A2_s2] ep   3 train nll 5.2092 kep 0.0144 drag 0.0217 | val obj 5.1261 nll 6.9815 | lr 1.00e-03 * bad 0 | 4.3 s
+2026-11-30 16:00:01 [A2_s2] ep   4 train nll 5.0166 kep 0.0206 drag 0.0167 | val obj 5.0393 nll 9.3245 | lr 1.00e-03 * bad 0 | 4.4 s
+2026-11-30 16:00:05 [A2_s2] ep   5 train nll 4.9520 kep 0.0192 drag 0.0152 | val obj 5.1589 nll 6.8395 | lr 1.00e-03   bad 1 | 4.3 s
+2026-11-30 16:00:10 [A2_s2] ep   6 train nll 4.8980 kep 0.0262 drag 0.0129 | val obj 5.2527 nll 11.9276 | lr 1.00e-03   bad 2 | 4.4 s
+2026-11-30 16:00:14 [A2_s2] ep   7 train nll 4.9013 kep 0.0203 drag 0.0137 | val obj 5.2020 nll 13.2957 | lr 1.00e-03   bad 3 | 4.5 s
+2026-11-30 16:00:19 [A2_s2] ep   8 train nll 4.9816 kep 0.0238 drag 0.0125 | val obj 5.2204 nll 9.2233 | lr 1.00e-03   bad 4 | 4.5 s
+2026-11-30 16:00:23 [A2_s2] ep   9 train nll 4.9441 kep 0.0229 drag 0.0155 | val obj 4.7731 nll 7.6599 | lr 1.00e-03 * bad 0 | 4.1 s
+2026-11-30 16:00:27 [A2_s2] ep  10 train nll 4.6762 kep 0.0264 drag 0.012 | val obj 4.8326 nll 9.3567 | lr 1.00e-03   bad 1 | 4.2 s
+2026-11-30 16:00:31 [A2_s2] ep  11 train nll 4.6505 kep 0.0236 drag 0.0122 | val obj 4.7136 nll 8.0370 | lr 1.00e-03 * bad 0 | 4.4 s
+2026-11-30 16:00:36 [A2_s2] ep  12 train nll 4.6094 kep 0.0248 drag 0.01 | val obj 4.7092 nll 13.1962 | lr 1.00e-03 * bad 0 | 4.4 s
+2026-11-30 16:00:40 [A2_s2] ep  13 train nll 4.6110 kep 0.0226 drag 0.0147 | val obj 4.5927 nll 9.5116 | lr 1.00e-03 * bad 0 | 4.5 s
+2026-11-30 16:00:45 [A2_s2] ep  14 train nll 4.4940 kep 0.0236 drag 0.0118 | val obj 4.5565 nll 8.7139 | lr 1.00e-03 * bad 0 | 4.2 s
+2026-11-30 16:00:49 [A2_s2] ep  15 train nll 4.4878 kep 0.0276 drag 0.00989 | val obj 4.7069 nll 11.7518 | lr 1.00e-03   bad 1 | 4.2 s
+2026-11-30 16:00:53 [A2_s2] ep  16 train nll 4.4695 kep 0.0244 drag 0.0102 | val obj 4.9629 nll 12.6176 | lr 1.00e-03   bad 2 | 4.1 s
+2026-11-30 16:00:57 [A2_s2] ep  17 train nll 4.4207 kep 0.025 drag 0.00977 | val obj 4.4676 nll 8.5013 | lr 1.00e-03 * bad 0 | 4.3 s
+2026-11-30 16:01:01 [A2_s2] ep  18 train nll 4.4064 kep 0.0265 drag 0.00951 | val obj 4.5056 nll 9.7655 | lr 1.00e-03   bad 1 | 4.2 s
+2026-11-30 16:01:06 [A2_s2] ep  19 train nll 4.3328 kep 0.0262 drag 0.0101 | val obj 4.3938 nll 7.1877 | lr 1.00e-03 * bad 0 | 4.3 s
+2026-11-30 16:01:10 [A2_s2] ep  20 train nll 4.3405 kep 0.0286 drag 0.0116 | val obj 4.4630 nll 10.8671 | lr 1.00e-03   bad 1 | 4.4 s
+2026-11-30 16:01:14 [A2_s2] ep  21 train nll 4.3553 kep 0.0289 drag 0.0107 | val obj 4.2808 nll 9.3001 | lr 1.00e-03 * bad 0 | 4.1 s
+2026-11-30 16:01:19 [A2_s2] ep  22 train nll 4.2458 kep 0.0323 drag 0.00895 | val obj 4.3666 nll 8.1479 | lr 1.00e-03   bad 1 | 4.3 s
+2026-11-30 16:01:23 [A2_s2] ep  23 train nll 4.2248 kep 0.0342 drag 0.0113 | val obj 4.3036 nll 9.3736 | lr 1.00e-03   bad 2 | 4.3 s
+2026-11-30 16:01:27 [A2_s2] ep  24 train nll 4.2195 kep 0.0357 drag 0.00992 | val obj 4.3486 nll 9.2468 | lr 1.00e-03   bad 3 | 4.4 s
+2026-11-30 16:01:32 [A2_s2] ep  25 train nll 4.2155 kep 0.0382 drag 0.0125 | val obj 4.3246 nll 7.8468 | lr 1.00e-03   bad 4 | 4.6 s
+2026-11-30 16:01:36 [A2_s2] ep  26 train nll 4.1469 kep 0.0396 drag 0.0095 | val obj 4.2702 nll 8.1199 | lr 1.00e-03 * bad 0 | 4.4 s
+2026-11-30 16:01:41 [A2_s2] ep  27 train nll 4.1308 kep 0.0348 drag 0.0151 | val obj 4.2085 nll 6.6952 | lr 1.00e-03 * bad 0 | 4.2 s
+2026-11-30 16:01:45 [A2_s2] ep  28 train nll 4.0735 kep 0.04 drag 0.0123 | val obj 4.3022 nll 7.2230 | lr 1.00e-03   bad 1 | 4.1 s
+2026-11-30 16:01:49 [A2_s2] ep  29 train nll 4.0910 kep 0.0385 drag 0.013 | val obj 4.1239 nll 7.4380 | lr 1.00e-03 * bad 0 | 4.1 s
+2026-11-30 16:01:53 [A2_s2] ep  30 train nll 4.0905 kep 0.0431 drag 0.0121 | val obj 4.3278 nll 5.7990 | lr 1.00e-03   bad 1 | 4.3 s
+2026-11-30 16:01:57 [A2_s2] ep  31 train nll 4.0627 kep 0.0447 drag 0.0109 | val obj 4.1449 nll 6.5772 | lr 1.00e-03   bad 2 | 4.4 s
+2026-11-30 16:02:02 [A2_s2] ep  32 train nll 4.0808 kep 0.0422 drag 0.0115 | val obj 4.1898 nll 9.0873 | lr 1.00e-03   bad 3 | 4.5 s
+2026-11-30 16:02:06 [A2_s2] ep  33 train nll 4.0371 kep 0.0449 drag 0.0118 | val obj 4.1527 nll 7.6485 | lr 1.00e-03   bad 4 | 4.4 s
+2026-11-30 16:02:11 [A2_s2] ep  34 train nll 3.9774 kep 0.0449 drag 0.0115 | val obj 4.1953 nll 6.6452 | lr 5.00e-04   bad 5 | 4.3 s
+2026-11-30 16:02:15 [A2_s2] ep  35 train nll 3.8786 kep 0.041 drag 0.0125 | val obj 4.0891 nll 8.6305 | lr 5.00e-04 * bad 0 | 4.5 s
+2026-11-30 16:02:21 [A2_s2] ep  36 train nll 3.8559 kep 0.0428 drag 0.0108 | val obj 4.0602 nll 7.0525 | lr 5.00e-04 * bad 0 | 5.7 s
+2026-11-30 16:02:30 [A2_s2] ep  37 train nll 3.8330 kep 0.0441 drag 0.0116 | val obj 4.0022 nll 7.1350 | lr 5.00e-04 * bad 0 | 9.0 s
+2026-11-30 16:02:39 [A2_s2] ep  38 train nll 3.8090 kep 0.0462 drag 0.0116 | val obj 4.0863 nll 5.8173 | lr 5.00e-04   bad 1 | 9.1 s
+2026-11-30 16:02:45 [A2_s2] ep  39 train nll 3.8381 kep 0.0445 drag 0.0123 | val obj 3.9728 nll 6.6754 | lr 5.00e-04 * bad 0 | 5.6 s
+2026-11-30 16:02:51 [A2_s2] ep  40 train nll 3.7772 kep 0.0459 drag 0.0131 | val obj 4.0500 nll 9.2745 | lr 5.00e-04   bad 1 | 6.3 s
+2026-11-30 16:02:58 [A2_s2] ep  41 train nll 3.7906 kep 0.0492 drag 0.0125 | val obj 4.0261 nll 6.4193 | lr 5.00e-04   bad 2 | 6.9 s
+2026-11-30 16:03:05 [A2_s2] ep  42 train nll 3.7871 kep 0.046 drag 0.0136 | val obj 3.9447 nll 6.8157 | lr 5.00e-04 * bad 0 | 6.9 s
+2026-11-30 16:03:16 [A2_s2] ep  43 train nll 3.7682 kep 0.0485 drag 0.0135 | val obj 4.0118 nll 7.9335 | lr 5.00e-04   bad 1 | 11.5 s
+2026-11-30 16:03:27 [A2_s2] ep  44 train nll 3.7699 kep 0.0496 drag 0.0139 | val obj 3.9893 nll 7.1446 | lr 5.00e-04   bad 2 | 10.4 s
+2026-11-30 16:03:35 [A2_s2] ep  45 train nll 3.7371 kep 0.0506 drag 0.014 | val obj 3.9372 nll 7.0731 | lr 5.00e-04 * bad 0 | 8.3 s
+2026-11-30 16:03:41 [A2_s2] ep  46 train nll 3.7844 kep 0.0461 drag 0.0133 | val obj 3.9167 nll 6.5034 | lr 5.00e-04 * bad 0 | 5.7 s
+2026-11-30 16:03:48 [A2_s2] ep  47 train nll 3.7043 kep 0.0503 drag 0.0142 | val obj 3.8995 nll 7.5460 | lr 5.00e-04 * bad 0 | 7.1 s
+2026-11-30 16:03:54 [A2_s2] ep  48 train nll 3.7180 kep 0.0506 drag 0.0143 | val obj 3.8935 nll 7.3065 | lr 5.00e-04 * bad 0 | 6.1 s
+2026-11-30 16:04:00 [A2_s2] ep  49 train nll 3.7107 kep 0.0494 drag 0.0144 | val obj 3.9457 nll 7.7077 | lr 5.00e-04   bad 1 | 5.6 s
+2026-11-30 16:04:05 [A2_s2] ep  50 train nll 3.7144 kep 0.0511 drag 0.0137 | val obj 3.9609 nll 6.5071 | lr 5.00e-04   bad 2 | 5.0 s
+2026-11-30 16:04:09 [A2_s2] ep  51 train nll 3.7035 kep 0.0546 drag 0.0143 | val obj 4.0440 nll 6.8071 | lr 5.00e-04   bad 3 | 4.6 s
+2026-11-30 16:04:14 [A2_s2] ep  52 train nll 3.6805 kep 0.0635 drag 0.0143 | val obj 3.9555 nll 6.3677 | lr 5.00e-04   bad 4 | 4.5 s
+2026-11-30 16:04:18 [A2_s2] ep  53 train nll 3.6659 kep 0.0578 drag 0.0144 | val obj 3.9151 nll 7.2846 | lr 2.50e-04   bad 5 | 4.5 s
+2026-11-30 16:04:23 [A2_s2] ep  54 train nll 3.6213 kep 0.0504 drag 0.0148 | val obj 3.8640 nll 6.2705 | lr 2.50e-04 * bad 0 | 4.9 s
+2026-11-30 16:04:28 [A2_s2] ep  55 train nll 3.6102 kep 0.0503 drag 0.014 | val obj 3.9192 nll 6.5771 | lr 2.50e-04   bad 1 | 5.1 s
+2026-11-30 16:04:33 [A2_s2] ep  56 train nll 3.6080 kep 0.0525 drag 0.0151 | val obj 3.8324 nll 6.6210 | lr 2.50e-04 * bad 0 | 4.9 s
+2026-11-30 16:04:38 [A2_s2] ep  57 train nll 3.6046 kep 0.0527 drag 0.0142 | val obj 3.8695 nll 7.2429 | lr 2.50e-04   bad 1 | 4.9 s
+2026-11-30 16:04:45 [A2_s2] ep  58 train nll 3.5949 kep 0.0528 drag 0.0141 | val obj 3.8427 nll 6.9091 | lr 2.50e-04   bad 2 | 6.7 s
+2026-11-30 16:04:51 [A2_s2] ep  59 train nll 3.5894 kep 0.0508 drag 0.0145 | val obj 3.8411 nll 6.8589 | lr 2.50e-04   bad 3 | 6.4 s
+2026-11-30 16:04:57 [A2_s2] ep  60 train nll 3.5880 kep 0.0535 drag 0.0142 | val obj 3.9139 nll 7.4342 | lr 2.50e-04   bad 4 | 5.4 s
+2026-11-30 16:05:02 [A2_s2] ep  61 train nll 3.5821 kep 0.0552 drag 0.014 | val obj 3.8631 nll 7.5486 | lr 1.25e-04   bad 5 | 5.0 s
+2026-11-30 16:05:07 [A2_s2] ep  62 train nll 3.5559 kep 0.054 drag 0.015 | val obj 3.8269 nll 7.1871 | lr 1.25e-04 * bad 0 | 5.4 s
+2026-11-30 16:05:13 [A2_s2] ep  63 train nll 3.5535 kep 0.0536 drag 0.0149 | val obj 3.8121 nll 6.5442 | lr 1.25e-04 * bad 0 | 5.2 s
+2026-11-30 16:05:19 [A2_s2] ep  64 train nll 3.5479 kep 0.0548 drag 0.0145 | val obj 3.8528 nll 6.8140 | lr 1.25e-04   bad 1 | 6.6 s
+2026-11-30 16:05:25 [A2_s2] ep  65 train nll 3.5458 kep 0.0551 drag 0.0144 | val obj 3.8226 nll 7.0135 | lr 1.25e-04   bad 2 | 5.5 s
+2026-11-30 16:05:31 [A2_s2] ep  66 train nll 3.5393 kep 0.0534 drag 0.0142 | val obj 3.8041 nll 6.8691 | lr 1.25e-04 * bad 0 | 6.0 s
+2026-11-30 16:05:36 [A2_s2] ep  67 train nll 3.5327 kep 0.0579 drag 0.0145 | val obj 3.8230 nll 6.4856 | lr 1.25e-04   bad 1 | 5.7 s
+2026-11-30 16:05:43 [A2_s2] ep  68 train nll 3.5317 kep 0.0538 drag 0.0145 | val obj 3.8173 nll 6.8906 | lr 1.25e-04   bad 2 | 6.2 s
+2026-11-30 16:05:47 [A2_s2] ep  69 train nll 3.5332 kep 0.0561 drag 0.0142 | val obj 3.8118 nll 6.9208 | lr 1.25e-04   bad 3 | 4.8 s
+2026-11-30 16:05:52 [A2_s2] ep  70 train nll 3.5266 kep 0.0554 drag 0.0143 | val obj 3.8173 nll 6.8934 | lr 1.25e-04   bad 4 | 4.4 s
+2026-11-30 16:05:56 [A2_s2] ep  71 train nll 3.5348 kep 0.0585 drag 0.0148 | val obj 3.8240 nll 6.5770 | lr 6.25e-05   bad 5 | 4.5 s
+2026-11-30 16:06:01 [A2_s2] ep  72 train nll 3.5183 kep 0.0561 drag 0.0141 | val obj 3.8123 nll 6.8556 | lr 6.25e-05   bad 6 | 4.5 s
+2026-11-30 16:06:05 [A2_s2] ep  73 train nll 3.5127 kep 0.0573 drag 0.0144 | val obj 3.8135 nll 6.8742 | lr 6.25e-05   bad 7 | 4.4 s
+2026-11-30 16:06:10 [A2_s2] ep  74 train nll 3.5123 kep 0.0545 drag 0.0143 | val obj 3.8060 nll 6.7096 | lr 6.25e-05   bad 8 | 4.9 s
+2026-11-30 16:06:16 [A2_s2] ep  75 train nll 3.5121 kep 0.055 drag 0.0146 | val obj 3.8028 nll 6.9096 | lr 6.25e-05 * bad 0 | 5.9 s
+2026-11-30 16:06:21 [A2_s2] ep  76 train nll 3.5102 kep 0.0557 drag 0.0149 | val obj 3.7912 nll 6.8236 | lr 6.25e-05 * bad 0 | 5.0 s
+2026-11-30 16:06:26 [A2_s2] ep  77 train nll 3.5103 kep 0.054 drag 0.0147 | val obj 3.7930 nll 6.6568 | lr 6.25e-05   bad 1 | 4.6 s
+2026-11-30 16:06:32 [A2_s2] ep  78 train nll 3.5059 kep 0.057 drag 0.0146 | val obj 3.7957 nll 7.0062 | lr 6.25e-05   bad 2 | 6.4 s
+2026-11-30 16:06:41 [A2_s2] ep  79 train nll 3.5063 kep 0.0555 drag 0.0145 | val obj 3.7972 nll 7.0243 | lr 6.25e-05   bad 3 | 9.3 s
+2026-11-30 16:06:44 [A2_s2] done: best ep 76 of 80, train 422 s, eval 2 s | val joint cov@0.954 0.9556 med logdet 1.0772 nll 6.8236 | isolated cov 0.9556 logdet 1.0772 | golden 1.1e-13
+2026-11-30 16:06:44 [A5_s0] arm A5 (PI-GAT diagonal) seed 0 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 16:06:56 [A5_s0] ep   0 train nll 21.7961 kep 0.00371 drag 0.937 | val obj 24.4579 nll 409.1113 | lr 1.00e-03 * bad 0 | 11.6 s
+2026-11-30 16:07:08 [A5_s0] ep   1 train nll 11.4445 kep 0.0047 drag 0.26 | val obj 6.5031 nll 10.3168 | lr 1.00e-03 * bad 0 | 12.3 s
+2026-11-30 16:07:20 [A5_s0] ep   2 train nll 6.5891 kep 0.0212 drag 0.0812 | val obj 5.7224 nll 7.1724 | lr 1.00e-03 * bad 0 | 12.2 s
+2026-11-30 16:07:31 [A5_s0] ep   3 train nll 5.4335 kep 0.0176 drag 0.0228 | val obj 5.6383 nll 6.5194 | lr 1.00e-03 * bad 0 | 10.9 s
+2026-11-30 16:07:43 [A5_s0] ep   4 train nll 5.2624 kep 0.0259 drag 0.0288 | val obj 5.2275 nll 6.7178 | lr 1.00e-03 * bad 0 | 11.7 s
+2026-11-30 16:07:54 [A5_s0] ep   5 train nll 5.2313 kep 0.0256 drag 0.022 | val obj 5.4045 nll 12.7332 | lr 1.00e-03   bad 1 | 11.1 s
+2026-11-30 16:08:05 [A5_s0] ep   6 train nll 4.9883 kep 0.0226 drag 0.0312 | val obj 5.2745 nll 11.6363 | lr 1.00e-03   bad 2 | 10.6 s
+2026-11-30 16:08:15 [A5_s0] ep   7 train nll 5.0456 kep 0.0273 drag 0.0213 | val obj 5.1774 nll 10.0304 | lr 1.00e-03 * bad 0 | 10.8 s
+2026-11-30 16:08:27 [A5_s0] ep   8 train nll 4.8619 kep 0.0282 drag 0.0199 | val obj 5.1923 nll 12.0002 | lr 1.00e-03   bad 1 | 11.8 s
+2026-11-30 16:08:38 [A5_s0] ep   9 train nll 4.9276 kep 0.0312 drag 0.0192 | val obj 4.8520 nll 10.3712 | lr 1.00e-03 * bad 0 | 10.5 s
+2026-11-30 16:08:50 [A5_s0] ep  10 train nll 4.7144 kep 0.0354 drag 0.0203 | val obj 4.6834 nll 9.5743 | lr 1.00e-03 * bad 0 | 11.8 s
+2026-11-30 16:09:03 [A5_s0] ep  11 train nll 4.5841 kep 0.0408 drag 0.0213 | val obj 4.6160 nll 6.5917 | lr 1.00e-03 * bad 0 | 13.6 s
+2026-11-30 16:09:16 [A5_s0] ep  12 train nll 4.4925 kep 0.0406 drag 0.0254 | val obj 4.9464 nll 18.3011 | lr 1.00e-03   bad 1 | 12.4 s
+2026-11-30 16:09:27 [A5_s0] ep  13 train nll 4.4752 kep 0.0458 drag 0.0365 | val obj 4.6036 nll 12.9721 | lr 1.00e-03 * bad 0 | 11.5 s
+2026-11-30 16:09:38 [A5_s0] ep  14 train nll 4.3591 kep 0.0452 drag 0.0285 | val obj 4.6125 nll 12.5072 | lr 1.00e-03   bad 1 | 11.0 s
+2026-11-30 16:09:50 [A5_s0] ep  15 train nll 4.3250 kep 0.0487 drag 0.0197 | val obj 4.7198 nll 11.6822 | lr 1.00e-03   bad 2 | 11.9 s
+2026-11-30 16:10:01 [A5_s0] ep  16 train nll 4.2655 kep 0.0535 drag 0.0185 | val obj 4.5700 nll 9.7874 | lr 1.00e-03 * bad 0 | 10.9 s
+2026-11-30 16:10:11 [A5_s0] ep  17 train nll 4.2502 kep 0.0509 drag 0.0171 | val obj 4.4570 nll 15.1770 | lr 1.00e-03 * bad 0 | 10.3 s
+2026-11-30 16:10:22 [A5_s0] ep  18 train nll 4.3609 kep 0.0472 drag 0.0213 | val obj 4.4145 nll 7.1428 | lr 1.00e-03 * bad 0 | 10.7 s
+2026-11-30 16:10:33 [A5_s0] ep  19 train nll 4.2905 kep 0.0504 drag 0.024 | val obj 4.8349 nll 10.6908 | lr 1.00e-03   bad 1 | 10.4 s
+2026-11-30 16:10:43 [A5_s0] ep  20 train nll 4.1367 kep 0.054 drag 0.0199 | val obj 4.7057 nll 21.1187 | lr 1.00e-03   bad 2 | 10.8 s
+2026-11-30 16:10:55 [A5_s0] ep  21 train nll 4.1754 kep 0.0555 drag 0.0203 | val obj 4.3949 nll 6.4787 | lr 1.00e-03 * bad 0 | 11.2 s
+2026-11-30 16:11:06 [A5_s0] ep  22 train nll 4.1331 kep 0.0609 drag 0.0203 | val obj 4.3247 nll 10.7823 | lr 1.00e-03 * bad 0 | 11.0 s
+2026-11-30 16:11:16 [A5_s0] ep  23 train nll 4.0526 kep 0.0632 drag 0.0204 | val obj 4.3739 nll 11.4573 | lr 1.00e-03   bad 1 | 10.6 s
+2026-11-30 16:11:27 [A5_s0] ep  24 train nll 4.0817 kep 0.0568 drag 0.0243 | val obj 4.4138 nll 13.0254 | lr 1.00e-03   bad 2 | 10.4 s
+2026-11-30 16:11:37 [A5_s0] ep  25 train nll 4.0287 kep 0.0668 drag 0.0259 | val obj 4.2204 nll 9.8663 | lr 1.00e-03 * bad 0 | 10.3 s
+2026-11-30 16:11:48 [A5_s0] ep  26 train nll 4.0474 kep 0.0682 drag 0.0244 | val obj 4.2607 nll 9.0583 | lr 1.00e-03   bad 1 | 10.7 s
+2026-11-30 16:11:59 [A5_s0] ep  27 train nll 3.9446 kep 0.0788 drag 0.0257 | val obj 4.3508 nll 10.6651 | lr 1.00e-03   bad 2 | 10.9 s
+2026-11-30 16:12:10 [A5_s0] ep  28 train nll 3.9722 kep 0.0637 drag 0.0339 | val obj 4.1162 nll 6.5602 | lr 1.00e-03 * bad 0 | 11.0 s
+2026-11-30 16:12:21 [A5_s0] ep  29 train nll 3.9800 kep 0.0659 drag 0.0282 | val obj 4.2044 nll 9.1294 | lr 1.00e-03   bad 1 | 10.7 s
+2026-11-30 16:12:31 [A5_s0] ep  30 train nll 3.8039 kep 0.0714 drag 0.0245 | val obj 4.1315 nll 10.8029 | lr 1.00e-03   bad 2 | 10.7 s
+2026-11-30 16:12:42 [A5_s0] ep  31 train nll 3.8432 kep 0.0694 drag 0.0319 | val obj 4.1404 nll 8.6305 | lr 1.00e-03   bad 3 | 10.6 s
+2026-11-30 16:12:54 [A5_s0] ep  32 train nll 3.8995 kep 0.0755 drag 0.031 | val obj 4.2394 nll 6.9605 | lr 1.00e-03   bad 4 | 11.6 s
+2026-11-30 16:13:05 [A5_s0] ep  33 train nll 3.7896 kep 0.0682 drag 0.0282 | val obj 4.1361 nll 9.5824 | lr 5.00e-04   bad 5 | 11.3 s
+2026-11-30 16:13:17 [A5_s0] ep  34 train nll 3.5990 kep 0.0747 drag 0.0252 | val obj 3.9417 nll 7.2034 | lr 5.00e-04 * bad 0 | 11.6 s
+2026-11-30 16:13:29 [A5_s0] ep  35 train nll 3.5524 kep 0.081 drag 0.0257 | val obj 4.0283 nll 9.7223 | lr 5.00e-04   bad 1 | 12.1 s
+2026-11-30 16:13:41 [A5_s0] ep  36 train nll 3.5404 kep 0.0877 drag 0.027 | val obj 3.9810 nll 7.5488 | lr 5.00e-04   bad 2 | 12.2 s
+2026-11-30 16:13:53 [A5_s0] ep  37 train nll 3.4725 kep 0.0858 drag 0.0271 | val obj 4.1824 nll 9.0302 | lr 5.00e-04   bad 3 | 11.2 s
+2026-11-30 16:14:04 [A5_s0] ep  38 train nll 3.5255 kep 0.0881 drag 0.0267 | val obj 4.2167 nll 13.5291 | lr 5.00e-04   bad 4 | 11.4 s
+2026-11-30 16:14:15 [A5_s0] ep  39 train nll 3.4433 kep 0.0917 drag 0.0249 | val obj 3.9997 nll 10.1332 | lr 2.50e-04   bad 5 | 10.9 s
+2026-11-30 16:14:25 [A5_s0] ep  40 train nll 3.3077 kep 0.0966 drag 0.0262 | val obj 3.9806 nll 13.1873 | lr 2.50e-04   bad 6 | 10.5 s
+2026-11-30 16:14:36 [A5_s0] ep  41 train nll 3.2567 kep 0.0937 drag 0.0269 | val obj 3.8724 nll 11.0052 | lr 2.50e-04 * bad 0 | 10.6 s
+2026-11-30 16:14:47 [A5_s0] ep  42 train nll 3.2207 kep 0.0984 drag 0.0272 | val obj 3.8526 nll 10.1494 | lr 2.50e-04 * bad 0 | 11.3 s
+2026-11-30 16:14:58 [A5_s0] ep  43 train nll 3.2147 kep 0.098 drag 0.0279 | val obj 3.9137 nll 11.6843 | lr 2.50e-04   bad 1 | 10.8 s
+2026-11-30 16:15:09 [A5_s0] ep  44 train nll 3.1829 kep 0.104 drag 0.0271 | val obj 3.9916 nll 12.5599 | lr 2.50e-04   bad 2 | 10.6 s
+2026-11-30 16:15:20 [A5_s0] ep  45 train nll 3.1864 kep 0.101 drag 0.0288 | val obj 3.8474 nll 10.6102 | lr 2.50e-04 * bad 0 | 10.7 s
+2026-11-30 16:15:31 [A5_s0] ep  46 train nll 3.1696 kep 0.102 drag 0.0271 | val obj 3.8807 nll 11.3851 | lr 2.50e-04   bad 1 | 11.0 s
+2026-11-30 16:15:42 [A5_s0] ep  47 train nll 3.1909 kep 0.112 drag 0.0287 | val obj 3.8947 nll 10.0283 | lr 2.50e-04   bad 2 | 10.9 s
+2026-11-30 16:15:54 [A5_s0] ep  48 train nll 3.1287 kep 0.108 drag 0.0271 | val obj 3.8386 nll 8.8282 | lr 2.50e-04 * bad 0 | 12.0 s
+2026-11-30 16:16:04 train_pigat select: torch 2.14.1+cu126, device cpu
+2026-11-30 16:16:06 [select] A5_s0 missing
+2026-11-30 16:16:06 [select] A5_s1 missing
+2026-11-30 16:16:06 [select] A5_s2 missing
+2026-11-30 16:16:06 [select] A6_s0 missing
+2026-11-30 16:16:06 [select] A6_s1 missing
+2026-11-30 16:16:06 [select] A6_s2 missing
+2026-11-30 16:16:06 [select] sweep winner sweep_c3 {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0} (lowest val median log det among coverage-eligible candidates)
+2026-11-30 16:16:06 [select] production = A4_s1 (lowest val median log det among coverage-eligible candidates)
+2026-11-30 19:56:57 train_pigat seeds: torch 2.14.1+cu126, device cuda:0
+2026-11-30 19:56:58 data: 100 snapshots, rows fit 30721 val 5342 cal 11939 (test 12430 never loaded); scale R/S/W 0.3430/8.4713/0.2653 km; cache 1.2 s
+2026-11-30 19:57:01 [A5_s0] resuming from checkpoint after epoch 48
+2026-11-30 19:57:01 [A5_s0] arm A5 (PI-GAT diagonal) seed 0 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 19:57:09 [A5_s0] ep  49 train nll 3.1162 kep 0.111 drag 0.0281 | val obj 3.8630 nll 11.5338 | lr 2.50e-04   bad 1 | 8.2 s
+2026-11-30 19:57:16 [A5_s0] ep  50 train nll 3.1009 kep 0.109 drag 0.0278 | val obj 3.8641 nll 11.5799 | lr 2.50e-04   bad 2 | 7.2 s
+2026-11-30 19:57:23 [A5_s0] ep  51 train nll 3.0901 kep 0.117 drag 0.0288 | val obj 3.8527 nll 8.5793 | lr 2.50e-04   bad 3 | 6.9 s
+2026-11-30 19:57:30 [A5_s0] ep  52 train nll 3.0808 kep 0.109 drag 0.0295 | val obj 3.8594 nll 12.9140 | lr 2.50e-04   bad 4 | 6.8 s
+2026-11-30 19:57:37 [A5_s0] ep  53 train nll 3.0463 kep 0.114 drag 0.0281 | val obj 3.8505 nll 11.3832 | lr 1.25e-04   bad 5 | 6.9 s
+2026-11-30 19:57:43 [A5_s0] ep  54 train nll 3.0134 kep 0.117 drag 0.0282 | val obj 3.7898 nll 11.3272 | lr 1.25e-04 * bad 0 | 6.7 s
+2026-11-30 19:57:50 [A5_s0] ep  55 train nll 2.9771 kep 0.121 drag 0.0283 | val obj 3.8421 nll 13.1989 | lr 1.25e-04   bad 1 | 6.5 s
+2026-11-30 19:57:57 [A5_s0] ep  56 train nll 2.9791 kep 0.121 drag 0.0294 | val obj 3.8688 nll 14.6717 | lr 1.25e-04   bad 2 | 6.6 s
+2026-11-30 19:58:04 [A5_s0] ep  57 train nll 2.9592 kep 0.123 drag 0.0297 | val obj 3.8250 nll 12.8260 | lr 1.25e-04   bad 3 | 7.3 s
+2026-11-30 19:58:11 [A5_s0] ep  58 train nll 2.9535 kep 0.125 drag 0.0295 | val obj 3.9133 nll 15.2876 | lr 1.25e-04   bad 4 | 7.4 s
+2026-11-30 19:58:19 [A5_s0] ep  59 train nll 2.9318 kep 0.125 drag 0.0301 | val obj 3.8307 nll 13.4882 | lr 6.25e-05   bad 5 | 7.2 s
+2026-11-30 19:58:26 [A5_s0] ep  60 train nll 2.9325 kep 0.128 drag 0.0304 | val obj 3.8398 nll 14.3012 | lr 6.25e-05   bad 6 | 7.2 s
+2026-11-30 19:58:33 [A5_s0] ep  61 train nll 2.9012 kep 0.127 drag 0.0302 | val obj 3.8669 nll 14.8896 | lr 6.25e-05   bad 7 | 7.2 s
+2026-11-30 19:58:40 [A5_s0] ep  62 train nll 2.8914 kep 0.129 drag 0.0302 | val obj 3.8870 nll 15.0905 | lr 6.25e-05   bad 8 | 7.4 s
+2026-11-30 19:58:48 [A5_s0] ep  63 train nll 2.8877 kep 0.129 drag 0.0301 | val obj 3.8595 nll 14.0531 | lr 6.25e-05   bad 9 | 7.3 s
+2026-11-30 19:58:55 [A5_s0] ep  64 train nll 2.9025 kep 0.131 drag 0.0309 | val obj 3.9012 nll 15.3709 | lr 3.13e-05   bad 10 | 7.2 s
+2026-11-30 19:58:58 [A5_s0] done: best ep 54 of 65, train 667 s, eval 3 s | val joint cov@0.954 0.9607 med logdet 1.0092 nll 11.3272 | isolated cov 0.9583 logdet 1.3480 | golden 1.4e-14
+2026-11-30 19:58:58 [A5_s1] arm A5 (PI-GAT diagonal) seed 1 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 19:59:07 [A5_s1] ep   0 train nll 23.0115 kep 0.00191 drag 1.34 | val obj 9.0648 nll 18.2589 | lr 1.00e-03 * bad 0 | 8.7 s
+2026-11-30 19:59:15 [A5_s1] ep   1 train nll 9.8939 kep 0.00721 drag 0.234 | val obj 6.6409 nll 8.5644 | lr 1.00e-03 * bad 0 | 7.7 s
+2026-11-30 19:59:22 [A5_s1] ep   2 train nll 5.7230 kep 0.0233 drag 0.0346 | val obj 5.4188 nll 8.3031 | lr 1.00e-03 * bad 0 | 7.0 s
+2026-11-30 19:59:28 [A5_s1] ep   3 train nll 5.3607 kep 0.0173 drag 0.0196 | val obj 5.2360 nll 7.3937 | lr 1.00e-03 * bad 0 | 6.9 s
+2026-11-30 19:59:35 [A5_s1] ep   4 train nll 5.2261 kep 0.0225 drag 0.0223 | val obj 5.2578 nll 8.8397 | lr 1.00e-03   bad 1 | 6.7 s
+2026-11-30 19:59:42 [A5_s1] ep   5 train nll 5.0916 kep 0.023 drag 0.0166 | val obj 5.0809 nll 8.2948 | lr 1.00e-03 * bad 0 | 7.1 s
+2026-11-30 19:59:50 [A5_s1] ep   6 train nll 4.9250 kep 0.0245 drag 0.0154 | val obj 5.0013 nll 10.5830 | lr 1.00e-03 * bad 0 | 7.1 s
+2026-11-30 19:59:56 [A5_s1] ep   7 train nll 4.8643 kep 0.0315 drag 0.0193 | val obj 4.9633 nll 7.5849 | lr 1.00e-03 * bad 0 | 6.9 s
+2026-11-30 20:00:03 [A5_s1] ep   8 train nll 4.7956 kep 0.0295 drag 0.0163 | val obj 5.1105 nll 8.3581 | lr 1.00e-03   bad 1 | 6.9 s
+2026-11-30 20:00:10 [A5_s1] ep   9 train nll 4.8067 kep 0.0402 drag 0.0226 | val obj 5.0933 nll 9.2023 | lr 1.00e-03   bad 2 | 6.9 s
+2026-11-30 20:00:18 [A5_s1] ep  10 train nll 4.7566 kep 0.0393 drag 0.0197 | val obj 4.7408 nll 9.5200 | lr 1.00e-03 * bad 0 | 7.2 s
+2026-11-30 20:00:24 [A5_s1] ep  11 train nll 4.6590 kep 0.0469 drag 0.0141 | val obj 4.7783 nll 7.9087 | lr 1.00e-03   bad 1 | 6.8 s
+2026-11-30 20:00:31 [A5_s1] ep  12 train nll 4.6026 kep 0.0456 drag 0.0224 | val obj 4.9530 nll 21.4520 | lr 1.00e-03   bad 2 | 7.0 s
+2026-11-30 20:00:38 [A5_s1] ep  13 train nll 4.4700 kep 0.058 drag 0.0281 | val obj 4.6327 nll 12.9333 | lr 1.00e-03 * bad 0 | 6.8 s
+2026-11-30 20:00:45 [A5_s1] ep  14 train nll 4.4329 kep 0.0472 drag 0.0169 | val obj 4.8410 nll 9.4133 | lr 1.00e-03   bad 1 | 6.9 s
+2026-11-30 20:00:52 [A5_s1] ep  15 train nll 4.3027 kep 0.0541 drag 0.0217 | val obj 4.9094 nll 9.7017 | lr 1.00e-03   bad 2 | 6.9 s
+2026-11-30 20:00:59 [A5_s1] ep  16 train nll 4.4806 kep 0.0477 drag 0.0185 | val obj 4.9651 nll 12.1687 | lr 1.00e-03   bad 3 | 7.0 s
+2026-11-30 20:01:06 [A5_s1] ep  17 train nll 4.3469 kep 0.0495 drag 0.0159 | val obj 4.4987 nll 11.4306 | lr 1.00e-03 * bad 0 | 6.9 s
+2026-11-30 20:01:13 [A5_s1] ep  18 train nll 4.2923 kep 0.0722 drag 0.0153 | val obj 4.5904 nll 6.3348 | lr 1.00e-03   bad 1 | 7.2 s
+2026-11-30 20:01:20 [A5_s1] ep  19 train nll 4.2120 kep 0.0617 drag 0.0198 | val obj 4.4214 nll 6.8716 | lr 1.00e-03 * bad 0 | 7.2 s
+2026-11-30 20:01:28 [A5_s1] ep  20 train nll 4.1667 kep 0.0546 drag 0.0261 | val obj 4.4955 nll 9.5431 | lr 1.00e-03   bad 1 | 7.3 s
+2026-11-30 20:01:36 [A5_s1] ep  21 train nll 4.2566 kep 0.0579 drag 0.0221 | val obj 4.2715 nll 7.1313 | lr 1.00e-03 * bad 0 | 8.5 s
+2026-11-30 20:01:46 [A5_s1] ep  22 train nll 4.0541 kep 0.0596 drag 0.0222 | val obj 4.3262 nll 7.2719 | lr 1.00e-03   bad 1 | 9.6 s
+2026-11-30 20:01:55 [A5_s1] ep  23 train nll 4.0678 kep 0.0763 drag 0.0231 | val obj 4.1422 nll 8.9022 | lr 1.00e-03 * bad 0 | 8.9 s
+2026-11-30 20:02:02 [A5_s1] ep  24 train nll 4.0746 kep 0.0612 drag 0.0241 | val obj 4.2416 nll 7.4311 | lr 1.00e-03   bad 1 | 7.5 s
+2026-11-30 20:02:10 [A5_s1] ep  25 train nll 4.0682 kep 0.0611 drag 0.0271 | val obj 4.3321 nll 5.5894 | lr 1.00e-03   bad 2 | 7.3 s
+2026-11-30 20:02:20 [A5_s1] ep  26 train nll 3.9465 kep 0.0701 drag 0.0231 | val obj 4.3710 nll 9.5769 | lr 1.00e-03   bad 3 | 9.8 s
+2026-11-30 20:02:29 [A5_s1] ep  27 train nll 3.9462 kep 0.0705 drag 0.0249 | val obj 4.3939 nll 6.9278 | lr 1.00e-03   bad 4 | 9.0 s
+2026-11-30 20:02:37 [A5_s1] ep  28 train nll 3.8907 kep 0.0723 drag 0.0268 | val obj 4.2550 nll 6.2030 | lr 5.00e-04   bad 5 | 8.7 s
+2026-11-30 20:02:46 [A5_s1] ep  29 train nll 3.7332 kep 0.0703 drag 0.0231 | val obj 4.0097 nll 6.1243 | lr 5.00e-04 * bad 0 | 8.8 s
+2026-11-30 20:02:55 [A5_s1] ep  30 train nll 3.6147 kep 0.0746 drag 0.023 | val obj 3.9540 nll 6.8696 | lr 5.00e-04 * bad 0 | 9.0 s
+2026-11-30 20:03:04 [A5_s1] ep  31 train nll 3.6143 kep 0.0776 drag 0.0236 | val obj 3.9931 nll 7.5768 | lr 5.00e-04   bad 1 | 8.6 s
+2026-11-30 20:03:13 [A5_s1] ep  32 train nll 3.6487 kep 0.0728 drag 0.0229 | val obj 3.9717 nll 7.1754 | lr 5.00e-04   bad 2 | 8.8 s
+2026-11-30 20:03:22 [A5_s1] ep  33 train nll 3.6106 kep 0.0799 drag 0.0261 | val obj 4.1040 nll 9.0903 | lr 5.00e-04   bad 3 | 8.8 s
+2026-11-30 20:03:36 [A5_s1] ep  34 train nll 3.5794 kep 0.0772 drag 0.0228 | val obj 3.9461 nll 8.0143 | lr 5.00e-04 * bad 0 | 14.5 s
+2026-11-30 20:03:50 [A5_s1] ep  35 train nll 3.5860 kep 0.082 drag 0.0239 | val obj 3.9613 nll 10.0481 | lr 5.00e-04   bad 1 | 13.5 s
+2026-11-30 20:04:01 [A5_s1] ep  36 train nll 3.4851 kep 0.0831 drag 0.0227 | val obj 3.9670 nll 9.2476 | lr 5.00e-04   bad 2 | 11.0 s
+2026-11-30 20:04:12 [A5_s1] ep  37 train nll 3.4956 kep 0.0863 drag 0.0285 | val obj 3.9360 nll 9.0091 | lr 5.00e-04 * bad 0 | 11.4 s
+2026-11-30 20:04:23 [A5_s1] ep  38 train nll 3.5048 kep 0.0833 drag 0.0265 | val obj 3.9199 nll 8.8821 | lr 5.00e-04 * bad 0 | 10.9 s
+2026-11-30 20:04:34 [A5_s1] ep  39 train nll 3.4291 kep 0.0893 drag 0.0272 | val obj 3.9204 nll 6.8422 | lr 5.00e-04   bad 1 | 11.2 s
+2026-11-30 20:04:45 [A5_s1] ep  40 train nll 3.4544 kep 0.0903 drag 0.028 | val obj 3.8650 nll 7.0856 | lr 5.00e-04 * bad 0 | 10.8 s
+2026-11-30 20:04:58 [A5_s1] ep  41 train nll 3.4497 kep 0.0903 drag 0.0278 | val obj 3.9540 nll 7.9771 | lr 5.00e-04   bad 1 | 12.6 s
+2026-11-30 20:05:12 [A5_s1] ep  42 train nll 3.5058 kep 0.0902 drag 0.0256 | val obj 4.0145 nll 7.7493 | lr 5.00e-04   bad 2 | 14.0 s
+2026-11-30 20:05:25 [A5_s1] ep  43 train nll 3.4224 kep 0.0923 drag 0.0269 | val obj 3.8307 nll 9.7494 | lr 5.00e-04 * bad 0 | 13.0 s
+2026-11-30 20:05:37 [A5_s1] ep  44 train nll 3.3757 kep 0.0907 drag 0.0287 | val obj 3.8922 nll 8.2283 | lr 5.00e-04   bad 1 | 12.0 s
+2026-11-30 20:05:49 [A5_s1] ep  45 train nll 3.3723 kep 0.0977 drag 0.0247 | val obj 3.8713 nll 14.0733 | lr 5.00e-04   bad 2 | 12.4 s
+2026-11-30 20:06:01 [A5_s1] ep  46 train nll 3.3135 kep 0.1 drag 0.0294 | val obj 3.8740 nll 10.7659 | lr 5.00e-04   bad 3 | 11.2 s
+2026-11-30 20:06:14 [A5_s1] ep  47 train nll 3.2692 kep 0.0984 drag 0.0305 | val obj 3.9077 nll 11.5224 | lr 5.00e-04   bad 4 | 13.0 s
+2026-11-30 20:06:27 [A5_s1] ep  48 train nll 3.2799 kep 0.1 drag 0.0286 | val obj 4.0150 nll 13.8418 | lr 2.50e-04   bad 5 | 13.2 s
+2026-11-30 20:06:39 [A5_s1] ep  49 train nll 3.1355 kep 0.103 drag 0.0284 | val obj 3.8160 nll 13.3768 | lr 2.50e-04 * bad 0 | 12.3 s
+2026-11-30 20:06:51 [A5_s1] ep  50 train nll 3.1708 kep 0.102 drag 0.0266 | val obj 3.9198 nll 18.3353 | lr 2.50e-04   bad 1 | 11.4 s
+2026-11-30 20:07:03 [A5_s1] ep  51 train nll 3.1240 kep 0.107 drag 0.0248 | val obj 3.8452 nll 15.4822 | lr 2.50e-04   bad 2 | 11.9 s
+2026-11-30 20:07:15 [A5_s1] ep  52 train nll 3.0773 kep 0.109 drag 0.0276 | val obj 3.8709 nll 17.3595 | lr 2.50e-04   bad 3 | 12.6 s
+2026-11-30 20:07:28 [A5_s1] ep  53 train nll 3.0958 kep 0.111 drag 0.0265 | val obj 3.8043 nll 16.2086 | lr 2.50e-04 * bad 0 | 12.1 s
+2026-11-30 20:07:40 [A5_s1] ep  54 train nll 3.0787 kep 0.109 drag 0.028 | val obj 4.0726 nll 21.5059 | lr 2.50e-04   bad 1 | 11.8 s
+2026-11-30 20:07:52 [A5_s1] ep  55 train nll 3.0840 kep 0.112 drag 0.0263 | val obj 3.8469 nll 14.6903 | lr 2.50e-04   bad 2 | 12.9 s
+2026-11-30 20:08:05 [A5_s1] ep  56 train nll 3.0684 kep 0.118 drag 0.0272 | val obj 3.9390 nll 23.3318 | lr 2.50e-04   bad 3 | 12.6 s
+2026-11-30 20:08:18 [A5_s1] ep  57 train nll 3.0151 kep 0.12 drag 0.0274 | val obj 3.9001 nll 20.9385 | lr 2.50e-04   bad 4 | 12.9 s
+2026-11-30 20:08:31 [A5_s1] ep  58 train nll 3.0122 kep 0.12 drag 0.0279 | val obj 3.9047 nll 27.4869 | lr 1.25e-04   bad 5 | 12.9 s
+2026-11-30 20:08:44 [A5_s1] ep  59 train nll 2.9519 kep 0.126 drag 0.0278 | val obj 3.8468 nll 20.8044 | lr 1.25e-04   bad 6 | 12.4 s
+2026-11-30 20:08:56 [A5_s1] ep  60 train nll 2.9166 kep 0.124 drag 0.027 | val obj 3.8321 nll 23.0298 | lr 1.25e-04   bad 7 | 12.5 s
+2026-11-30 20:09:10 [A5_s1] ep  61 train nll 2.8963 kep 0.125 drag 0.0278 | val obj 3.9047 nll 27.6155 | lr 1.25e-04   bad 8 | 13.6 s
+2026-11-30 20:09:23 [A5_s1] ep  62 train nll 2.9011 kep 0.131 drag 0.0286 | val obj 3.8791 nll 23.5942 | lr 1.25e-04   bad 9 | 12.7 s
+2026-11-30 20:09:36 [A5_s1] ep  63 train nll 2.9393 kep 0.132 drag 0.0278 | val obj 3.8500 nll 29.4128 | lr 6.25e-05   bad 10 | 13.5 s
+2026-11-30 20:09:41 [A5_s1] done: best ep 53 of 64, train 638 s, eval 5 s | val joint cov@0.954 0.9566 med logdet 0.9169 nll 16.2086 | isolated cov 0.9543 logdet 0.9925 | golden 5.1e-15
+2026-11-30 20:09:41 [A5_s2] arm A5 (PI-GAT diagonal) seed 2 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 20:09:54 [A5_s2] ep   0 train nll 23.3573 kep 0.00358 drag 1.35 | val obj 10.2776 nll 32.1813 | lr 1.00e-03 * bad 0 | 13.2 s
+2026-11-30 20:10:06 [A5_s2] ep   1 train nll 9.5906 kep 0.0071 drag 0.193 | val obj 6.5844 nll 10.3584 | lr 1.00e-03 * bad 0 | 12.0 s
+2026-11-30 20:10:19 [A5_s2] ep   2 train nll 6.1876 kep 0.0153 drag 0.0552 | val obj 5.3797 nll 7.7731 | lr 1.00e-03 * bad 0 | 12.4 s
+2026-11-30 20:10:32 [A5_s2] ep   3 train nll 5.4820 kep 0.026 drag 0.0257 | val obj 5.9042 nll 6.3890 | lr 1.00e-03   bad 1 | 12.7 s
+2026-11-30 20:10:44 [A5_s2] ep   4 train nll 5.1754 kep 0.0246 drag 0.023 | val obj 5.0695 nll 7.6842 | lr 1.00e-03 * bad 0 | 12.7 s
+2026-11-30 20:10:57 [A5_s2] ep   5 train nll 5.0513 kep 0.0263 drag 0.0206 | val obj 5.5790 nll 6.5642 | lr 1.00e-03   bad 1 | 12.7 s
+2026-11-30 20:11:08 [A5_s2] ep   6 train nll 4.9266 kep 0.0335 drag 0.0238 | val obj 5.1102 nll 10.2379 | lr 1.00e-03   bad 2 | 11.1 s
+2026-11-30 20:11:21 [A5_s2] ep   7 train nll 4.9011 kep 0.0327 drag 0.0226 | val obj 5.0182 nll 8.1786 | lr 1.00e-03 * bad 0 | 12.3 s
+2026-11-30 20:11:33 [A5_s2] ep   8 train nll 4.8838 kep 0.0303 drag 0.0151 | val obj 5.2618 nll 8.0781 | lr 1.00e-03   bad 1 | 11.9 s
+2026-11-30 20:11:45 [A5_s2] ep   9 train nll 4.8057 kep 0.0375 drag 0.0197 | val obj 4.7280 nll 7.8008 | lr 1.00e-03 * bad 0 | 12.2 s
+2026-11-30 20:11:57 [A5_s2] ep  10 train nll 4.5896 kep 0.0399 drag 0.0194 | val obj 5.3167 nll 17.0699 | lr 1.00e-03   bad 1 | 12.3 s
+2026-11-30 20:12:10 [A5_s2] ep  11 train nll 4.6293 kep 0.0521 drag 0.0198 | val obj 4.6488 nll 10.8004 | lr 1.00e-03 * bad 0 | 12.3 s
+2026-11-30 20:12:22 [A5_s2] ep  12 train nll 4.4830 kep 0.0428 drag 0.0186 | val obj 4.5229 nll 14.2735 | lr 1.00e-03 * bad 0 | 12.1 s
+2026-11-30 20:12:33 [A5_s2] ep  13 train nll 4.3778 kep 0.0487 drag 0.0199 | val obj 4.4783 nll 11.1227 | lr 1.00e-03 * bad 0 | 11.1 s
+2026-11-30 20:12:46 [A5_s2] ep  14 train nll 4.4119 kep 0.0449 drag 0.025 | val obj 4.4479 nll 7.8065 | lr 1.00e-03 * bad 0 | 12.8 s
+2026-11-30 20:13:00 [A5_s2] ep  15 train nll 4.2938 kep 0.0561 drag 0.0185 | val obj 4.6236 nll 17.3710 | lr 1.00e-03   bad 1 | 14.1 s
+2026-11-30 20:13:12 [A5_s2] ep  16 train nll 4.1966 kep 0.0572 drag 0.0215 | val obj 4.4595 nll 14.8844 | lr 1.00e-03   bad 2 | 12.1 s
+2026-11-30 20:13:24 [A5_s2] ep  17 train nll 4.1944 kep 0.0635 drag 0.0192 | val obj 4.4430 nll 10.4140 | lr 1.00e-03 * bad 0 | 11.5 s
+2026-11-30 20:13:36 [A5_s2] ep  18 train nll 4.2669 kep 0.0638 drag 0.0192 | val obj 4.4942 nll 14.2535 | lr 1.00e-03   bad 1 | 12.3 s
+2026-11-30 20:13:48 [A5_s2] ep  19 train nll 4.1563 kep 0.0584 drag 0.0198 | val obj 4.4094 nll 9.8270 | lr 1.00e-03 * bad 0 | 12.1 s
+2026-11-30 20:13:59 [A5_s2] ep  20 train nll 4.1314 kep 0.0587 drag 0.0218 | val obj 5.1716 nll 27.7941 | lr 1.00e-03   bad 1 | 11.4 s
+2026-11-30 20:14:11 [A5_s2] ep  21 train nll 4.1363 kep 0.0605 drag 0.0253 | val obj 4.3909 nll 13.6360 | lr 1.00e-03 * bad 0 | 11.6 s
+2026-11-30 20:14:22 [A5_s2] ep  22 train nll 4.1239 kep 0.0667 drag 0.0192 | val obj 4.3161 nll 9.8826 | lr 1.00e-03 * bad 0 | 10.7 s
+2026-11-30 20:14:33 [A5_s2] ep  23 train nll 3.9949 kep 0.0623 drag 0.0244 | val obj 4.3381 nll 10.0525 | lr 1.00e-03   bad 1 | 11.0 s
+2026-11-30 20:14:44 [A5_s2] ep  24 train nll 3.9638 kep 0.065 drag 0.0271 | val obj 4.3246 nll 13.0432 | lr 1.00e-03   bad 2 | 10.5 s
+2026-11-30 20:14:54 [A5_s2] ep  25 train nll 4.0478 kep 0.0588 drag 0.03 | val obj 4.3889 nll 11.6231 | lr 1.00e-03   bad 3 | 10.8 s
+2026-11-30 20:15:05 [A5_s2] ep  26 train nll 3.8915 kep 0.0664 drag 0.0262 | val obj 4.6102 nll 13.1240 | lr 1.00e-03   bad 4 | 10.9 s
+2026-11-30 20:15:16 [A5_s2] ep  27 train nll 3.9741 kep 0.0676 drag 0.0358 | val obj 4.0265 nll 6.2887 | lr 1.00e-03 * bad 0 | 11.0 s
+2026-11-30 20:15:27 [A5_s2] ep  28 train nll 3.8546 kep 0.07 drag 0.0314 | val obj 4.0913 nll 6.9613 | lr 1.00e-03   bad 1 | 11.0 s
+2026-11-30 20:15:39 [A5_s2] ep  29 train nll 3.8190 kep 0.0707 drag 0.0267 | val obj 4.1260 nll 8.0050 | lr 1.00e-03   bad 2 | 12.1 s
+2026-11-30 20:15:51 [A5_s2] ep  30 train nll 3.8379 kep 0.0775 drag 0.0282 | val obj 4.2605 nll 5.9534 | lr 1.00e-03   bad 3 | 11.4 s
+2026-11-30 20:16:03 [A5_s2] ep  31 train nll 3.8402 kep 0.0721 drag 0.0271 | val obj 4.1497 nll 7.0033 | lr 1.00e-03   bad 4 | 11.6 s
+2026-11-30 20:16:14 [A5_s2] ep  32 train nll 3.8694 kep 0.0778 drag 0.0282 | val obj 4.2409 nll 11.3702 | lr 5.00e-04   bad 5 | 11.1 s
+2026-11-30 20:16:25 [A5_s2] ep  33 train nll 3.6480 kep 0.0751 drag 0.0254 | val obj 3.9552 nll 8.5851 | lr 5.00e-04 * bad 0 | 11.6 s
+2026-11-30 20:16:37 [A5_s2] ep  34 train nll 3.5307 kep 0.078 drag 0.0297 | val obj 3.9528 nll 7.4005 | lr 5.00e-04 * bad 0 | 11.2 s
+2026-11-30 20:16:48 [A5_s2] ep  35 train nll 3.5124 kep 0.0818 drag 0.0315 | val obj 3.9208 nll 8.4975 | lr 5.00e-04 * bad 0 | 11.1 s
+2026-11-30 20:16:59 [A5_s2] ep  36 train nll 3.5073 kep 0.0847 drag 0.0246 | val obj 3.9380 nll 8.2825 | lr 5.00e-04   bad 1 | 11.0 s
+2026-11-30 20:17:10 [A5_s2] ep  37 train nll 3.4518 kep 0.0895 drag 0.0278 | val obj 3.8635 nll 7.0367 | lr 5.00e-04 * bad 0 | 11.3 s
+2026-11-30 20:17:22 [A5_s2] ep  38 train nll 3.4052 kep 0.0941 drag 0.0292 | val obj 3.9245 nll 6.5186 | lr 5.00e-04   bad 1 | 11.5 s
+2026-11-30 20:17:34 [A5_s2] ep  39 train nll 3.4238 kep 0.0857 drag 0.0267 | val obj 3.9325 nll 8.9299 | lr 5.00e-04   bad 2 | 12.0 s
+2026-11-30 20:17:46 [A5_s2] ep  40 train nll 3.4156 kep 0.0838 drag 0.0257 | val obj 3.9737 nll 11.2753 | lr 5.00e-04   bad 3 | 11.8 s
+2026-11-30 20:17:57 [A5_s2] ep  41 train nll 3.3728 kep 0.0914 drag 0.0254 | val obj 3.8904 nll 8.5023 | lr 5.00e-04   bad 4 | 11.8 s
+2026-11-30 20:18:09 [A5_s2] ep  42 train nll 3.3365 kep 0.0888 drag 0.0259 | val obj 3.8730 nll 9.4389 | lr 2.50e-04   bad 5 | 11.8 s
+2026-11-30 20:18:20 [A5_s2] ep  43 train nll 3.2504 kep 0.0935 drag 0.025 | val obj 3.8636 nll 10.2587 | lr 2.50e-04   bad 6 | 11.0 s
+2026-11-30 20:18:31 [A5_s2] ep  44 train nll 3.2251 kep 0.0958 drag 0.0262 | val obj 3.7985 nll 10.0099 | lr 2.50e-04 * bad 0 | 11.1 s
+2026-11-30 20:18:43 [A5_s2] ep  45 train nll 3.2352 kep 0.0993 drag 0.0251 | val obj 3.8242 nll 11.2174 | lr 2.50e-04   bad 1 | 11.1 s
+2026-11-30 20:18:54 [A5_s2] ep  46 train nll 3.2627 kep 0.096 drag 0.0256 | val obj 3.7754 nll 8.1220 | lr 2.50e-04 * bad 0 | 11.1 s
+2026-11-30 20:19:05 [A5_s2] ep  47 train nll 3.1786 kep 0.0998 drag 0.0255 | val obj 3.7975 nll 10.2612 | lr 2.50e-04   bad 1 | 11.0 s
+2026-11-30 20:19:16 [A5_s2] ep  48 train nll 3.1965 kep 0.0998 drag 0.0262 | val obj 3.8102 nll 10.8679 | lr 2.50e-04   bad 2 | 11.2 s
+2026-11-30 20:19:28 [A5_s2] ep  49 train nll 3.1502 kep 0.0975 drag 0.0274 | val obj 3.8195 nll 11.2888 | lr 2.50e-04   bad 3 | 11.7 s
+2026-11-30 20:19:40 [A5_s2] ep  50 train nll 3.1410 kep 0.106 drag 0.0269 | val obj 3.8186 nll 11.8824 | lr 2.50e-04   bad 4 | 11.8 s
+2026-11-30 20:19:51 [A5_s2] ep  51 train nll 3.2065 kep 0.102 drag 0.0257 | val obj 3.8034 nll 9.4328 | lr 1.25e-04   bad 5 | 11.3 s
+2026-11-30 20:20:03 [A5_s2] ep  52 train nll 3.0694 kep 0.108 drag 0.0263 | val obj 3.7989 nll 11.6912 | lr 1.25e-04   bad 6 | 12.2 s
+2026-11-30 20:20:15 [A5_s2] ep  53 train nll 3.0722 kep 0.108 drag 0.026 | val obj 3.7772 nll 13.2776 | lr 1.25e-04   bad 7 | 12.2 s
+2026-11-30 20:20:27 [A5_s2] ep  54 train nll 3.0576 kep 0.111 drag 0.0276 | val obj 3.7812 nll 12.6732 | lr 1.25e-04   bad 8 | 11.2 s
+2026-11-30 20:20:38 [A5_s2] ep  55 train nll 3.0533 kep 0.109 drag 0.0262 | val obj 3.7812 nll 11.6853 | lr 1.25e-04   bad 9 | 10.9 s
+2026-11-30 20:20:48 [A5_s2] ep  56 train nll 3.0101 kep 0.112 drag 0.0283 | val obj 3.7679 nll 11.3392 | lr 1.25e-04 * bad 0 | 10.8 s
+2026-11-30 20:21:00 [A5_s2] ep  57 train nll 3.0209 kep 0.112 drag 0.0269 | val obj 3.8338 nll 13.9699 | lr 1.25e-04   bad 1 | 11.1 s
+2026-11-30 20:21:11 [A5_s2] ep  58 train nll 3.0329 kep 0.115 drag 0.0265 | val obj 3.8688 nll 14.1306 | lr 1.25e-04   bad 2 | 10.9 s
+2026-11-30 20:21:21 [A5_s2] ep  59 train nll 2.9971 kep 0.114 drag 0.0278 | val obj 3.8660 nll 15.3609 | lr 1.25e-04   bad 3 | 10.7 s
+2026-11-30 20:21:32 [A5_s2] ep  60 train nll 2.9982 kep 0.111 drag 0.027 | val obj 3.8512 nll 15.9413 | lr 1.25e-04   bad 4 | 10.4 s
+2026-11-30 20:21:42 [A5_s2] ep  61 train nll 2.9695 kep 0.116 drag 0.0271 | val obj 3.8442 nll 14.3638 | lr 6.25e-05   bad 5 | 10.3 s
+2026-11-30 20:21:52 [A5_s2] ep  62 train nll 2.9406 kep 0.116 drag 0.0272 | val obj 3.8396 nll 15.7573 | lr 6.25e-05   bad 6 | 10.5 s
+2026-11-30 20:22:03 [A5_s2] ep  63 train nll 2.9552 kep 0.118 drag 0.0279 | val obj 3.7791 nll 13.3964 | lr 6.25e-05   bad 7 | 10.3 s
+2026-11-30 20:22:13 [A5_s2] ep  64 train nll 2.9325 kep 0.119 drag 0.0275 | val obj 3.8156 nll 14.6757 | lr 6.25e-05   bad 8 | 10.6 s
+2026-11-30 20:22:25 [A5_s2] ep  65 train nll 2.9215 kep 0.119 drag 0.0275 | val obj 3.8386 nll 16.2654 | lr 6.25e-05   bad 9 | 11.1 s
+2026-11-30 20:22:36 [A5_s2] ep  66 train nll 2.9171 kep 0.119 drag 0.0278 | val obj 3.8217 nll 15.2772 | lr 3.13e-05   bad 10 | 11.3 s
+2026-11-30 20:22:41 [A5_s2] done: best ep 56 of 67, train 775 s, eval 5 s | val joint cov@0.954 0.9618 med logdet 0.9936 nll 11.3392 | isolated cov 0.9583 logdet 1.1271 | golden 2.8e-15
+2026-11-30 20:22:41 [A6_s0] arm A6 (PI-GAT + conjunction edges) seed 0 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 20:22:54 [A6_s0] ep   0 train nll 21.6870 kep 0.00379 drag 0.89 | val obj 20.5538 nll 298.0828 | lr 1.00e-03 * bad 0 | 12.6 s
+2026-11-30 20:23:06 [A6_s0] ep   1 train nll 9.9046 kep 0.00526 drag 0.254 | val obj 6.0666 nll 10.5257 | lr 1.00e-03 * bad 0 | 12.4 s
+2026-11-30 20:23:17 [A6_s0] ep   2 train nll 6.1037 kep 0.0196 drag 0.0589 | val obj 5.6621 nll 6.4826 | lr 1.00e-03 * bad 0 | 10.9 s
+2026-11-30 20:23:29 [A6_s0] ep   3 train nll 5.2613 kep 0.022 drag 0.0195 | val obj 5.0073 nll 8.4299 | lr 1.00e-03 * bad 0 | 12.0 s
+2026-11-30 20:23:41 [A6_s0] ep   4 train nll 5.0155 kep 0.0212 drag 0.0245 | val obj 4.9160 nll 6.6695 | lr 1.00e-03 * bad 0 | 11.6 s
+2026-11-30 20:23:51 [A6_s0] ep   5 train nll 4.9294 kep 0.0316 drag 0.0243 | val obj 5.2425 nll 11.0166 | lr 1.00e-03   bad 1 | 10.7 s
+2026-11-30 20:24:02 [A6_s0] ep   6 train nll 4.7412 kep 0.0231 drag 0.0298 | val obj 4.9163 nll 8.3342 | lr 1.00e-03   bad 2 | 10.8 s
+2026-11-30 20:24:13 [A6_s0] ep   7 train nll 4.8236 kep 0.0233 drag 0.0189 | val obj 4.6756 nll 6.7197 | lr 1.00e-03 * bad 0 | 10.8 s
+2026-11-30 20:24:25 [A6_s0] ep   8 train nll 4.5745 kep 0.0282 drag 0.0225 | val obj 4.5967 nll 8.7524 | lr 1.00e-03 * bad 0 | 11.8 s
+2026-11-30 20:24:36 [A6_s0] ep   9 train nll 4.7508 kep 0.0256 drag 0.0297 | val obj 4.6759 nll 7.5968 | lr 1.00e-03   bad 1 | 10.9 s
+2026-11-30 20:24:47 [A6_s0] ep  10 train nll 4.5908 kep 0.0326 drag 0.0201 | val obj 4.4343 nll 6.3969 | lr 1.00e-03 * bad 0 | 10.6 s
+2026-11-30 20:24:58 [A6_s0] ep  11 train nll 4.3248 kep 0.0344 drag 0.0201 | val obj 4.3783 nll 5.9848 | lr 1.00e-03 * bad 0 | 11.7 s
+2026-11-30 20:25:11 [A6_s0] ep  12 train nll 4.3227 kep 0.037 drag 0.0226 | val obj 4.7447 nll 6.3130 | lr 1.00e-03   bad 1 | 12.2 s
+2026-11-30 20:25:21 [A6_s0] ep  13 train nll 4.2468 kep 0.0328 drag 0.0254 | val obj 4.2723 nll 6.4765 | lr 1.00e-03 * bad 0 | 10.8 s
+2026-11-30 20:25:33 [A6_s0] ep  14 train nll 4.1407 kep 0.0358 drag 0.0177 | val obj 4.3080 nll 6.7988 | lr 1.00e-03   bad 1 | 11.2 s
+2026-11-30 20:25:43 [A6_s0] ep  15 train nll 4.0650 kep 0.0413 drag 0.0153 | val obj 4.2076 nll 6.3811 | lr 1.00e-03 * bad 0 | 10.6 s
+2026-11-30 20:25:55 [A6_s0] ep  16 train nll 4.0937 kep 0.0358 drag 0.0164 | val obj 4.5803 nll 8.6565 | lr 1.00e-03   bad 1 | 11.1 s
+2026-11-30 20:26:05 [A6_s0] ep  17 train nll 4.0164 kep 0.0429 drag 0.0182 | val obj 4.1896 nll 7.1067 | lr 1.00e-03 * bad 0 | 10.8 s
+2026-11-30 20:26:16 [A6_s0] ep  18 train nll 3.9624 kep 0.0417 drag 0.0171 | val obj 4.0257 nll 6.2894 | lr 1.00e-03 * bad 0 | 10.7 s
+2026-11-30 20:26:27 [A6_s0] ep  19 train nll 3.8947 kep 0.0499 drag 0.0188 | val obj 4.2968 nll 4.9945 | lr 1.00e-03   bad 1 | 10.9 s
+2026-11-30 20:26:41 [A6_s0] ep  20 train nll 3.9010 kep 0.0471 drag 0.0188 | val obj 4.2940 nll 10.7123 | lr 1.00e-03   bad 2 | 14.2 s
+2026-11-30 20:26:52 [A6_s0] ep  21 train nll 3.8886 kep 0.0505 drag 0.0159 | val obj 4.2043 nll 7.0733 | lr 1.00e-03   bad 3 | 10.9 s
+2026-11-30 20:27:05 [A6_s0] ep  22 train nll 3.8259 kep 0.048 drag 0.0279 | val obj 4.0808 nll 11.2568 | lr 1.00e-03   bad 4 | 12.3 s
+2026-11-30 20:27:20 [A6_s0] ep  23 train nll 3.8319 kep 0.0493 drag 0.0226 | val obj 4.1767 nll 6.9375 | lr 5.00e-04   bad 5 | 15.2 s
+2026-11-30 20:27:32 [A6_s0] ep  24 train nll 3.6058 kep 0.0499 drag 0.0202 | val obj 4.1520 nll 14.7034 | lr 5.00e-04   bad 6 | 12.7 s
+2026-11-30 20:27:50 [A6_s0] ep  25 train nll 3.5257 kep 0.055 drag 0.0202 | val obj 3.8902 nll 9.7756 | lr 5.00e-04 * bad 0 | 17.1 s
+2026-11-30 20:28:02 [A6_s0] ep  26 train nll 3.4473 kep 0.0558 drag 0.0201 | val obj 3.8600 nll 11.8066 | lr 5.00e-04 * bad 0 | 12.0 s
+2026-11-30 20:28:13 [A6_s0] ep  27 train nll 3.4753 kep 0.0594 drag 0.0192 | val obj 3.8728 nll 7.9025 | lr 5.00e-04   bad 1 | 11.2 s
+2026-11-30 20:28:25 [A6_s0] ep  28 train nll 3.4343 kep 0.0585 drag 0.0249 | val obj 4.0736 nll 10.0501 | lr 5.00e-04   bad 2 | 12.3 s
+2026-11-30 20:28:37 [A6_s0] ep  29 train nll 3.4189 kep 0.0574 drag 0.024 | val obj 3.9496 nll 10.2325 | lr 5.00e-04   bad 3 | 11.3 s
+2026-11-30 20:28:47 [A6_s0] ep  30 train nll 3.3794 kep 0.0585 drag 0.0211 | val obj 3.8920 nll 13.2244 | lr 5.00e-04   bad 4 | 10.1 s
+2026-11-30 20:28:58 [A6_s0] ep  31 train nll 3.3984 kep 0.059 drag 0.0239 | val obj 3.9843 nll 12.0574 | lr 2.50e-04   bad 5 | 11.6 s
+2026-11-30 20:29:07 [A6_s0] ep  32 train nll 3.2575 kep 0.0624 drag 0.0252 | val obj 3.8223 nll 12.6870 | lr 2.50e-04 * bad 0 | 8.1 s
+2026-11-30 20:29:18 [A6_s0] ep  33 train nll 3.1856 kep 0.0634 drag 0.0235 | val obj 3.8092 nll 13.1903 | lr 2.50e-04 * bad 0 | 11.5 s
+2026-11-30 20:29:30 [A6_s0] ep  34 train nll 3.1706 kep 0.0643 drag 0.0223 | val obj 3.8272 nll 13.3845 | lr 2.50e-04   bad 1 | 11.4 s
+2026-11-30 20:29:44 [A6_s0] ep  35 train nll 3.1762 kep 0.0667 drag 0.0241 | val obj 3.7603 nll 10.6220 | lr 2.50e-04 * bad 0 | 14.1 s
+2026-11-30 20:30:04 [A6_s0] ep  36 train nll 3.1621 kep 0.0683 drag 0.0242 | val obj 3.7681 nll 11.2230 | lr 2.50e-04   bad 1 | 20.3 s
+2026-11-30 20:30:22 [A6_s0] ep  37 train nll 3.1366 kep 0.0676 drag 0.024 | val obj 3.8364 nll 11.7698 | lr 2.50e-04   bad 2 | 17.5 s
+2026-11-30 20:30:37 [A6_s0] ep  38 train nll 3.1676 kep 0.0668 drag 0.0255 | val obj 3.9585 nll 22.8916 | lr 2.50e-04   bad 3 | 15.4 s
+2026-11-30 20:30:51 [A6_s0] ep  39 train nll 3.1199 kep 0.0703 drag 0.025 | val obj 3.8028 nll 13.9197 | lr 2.50e-04   bad 4 | 13.9 s
+2026-11-30 20:31:02 [A6_s0] ep  40 train nll 3.0499 kep 0.0752 drag 0.0276 | val obj 3.9626 nll 24.1987 | lr 1.25e-04   bad 5 | 10.9 s
+2026-11-30 20:31:16 [A6_s0] ep  41 train nll 3.0037 kep 0.0701 drag 0.025 | val obj 3.9212 nll 22.9014 | lr 1.25e-04   bad 6 | 14.2 s
+2026-11-30 20:31:26 [A6_s0] ep  42 train nll 2.9839 kep 0.0731 drag 0.0266 | val obj 3.8184 nll 17.1660 | lr 1.25e-04   bad 7 | 9.3 s
+2026-11-30 20:31:37 [A6_s0] ep  43 train nll 2.9701 kep 0.0741 drag 0.0259 | val obj 3.8513 nll 19.9651 | lr 1.25e-04   bad 8 | 11.5 s
+2026-11-30 20:31:49 [A6_s0] ep  44 train nll 2.9436 kep 0.0757 drag 0.0265 | val obj 3.8872 nll 18.4825 | lr 1.25e-04   bad 9 | 11.9 s
+2026-11-30 20:32:01 [A6_s0] ep  45 train nll 2.9649 kep 0.0761 drag 0.0271 | val obj 3.7786 nll 16.4467 | lr 6.25e-05   bad 10 | 11.6 s
+2026-11-30 20:32:06 [A6_s0] done: best ep 35 of 46, train 560 s, eval 4 s | val joint cov@0.954 0.9598 med logdet 1.0793 nll 10.6220 | isolated cov 0.9566 logdet 1.0796 | golden 2.0e-14
+2026-11-30 20:32:06 [A6_s1] arm A6 (PI-GAT + conjunction edges) seed 1 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 20:32:19 [A6_s1] ep   0 train nll 22.9036 kep 0.0011 drag 1.33 | val obj 9.4182 nll 27.2307 | lr 1.00e-03 * bad 0 | 13.1 s
+2026-11-30 20:32:30 [A6_s1] ep   1 train nll 9.9627 kep 0.00605 drag 0.242 | val obj 6.5484 nll 14.3876 | lr 1.00e-03 * bad 0 | 11.6 s
+2026-11-30 20:32:41 [A6_s1] ep   2 train nll 5.8802 kep 0.0145 drag 0.0445 | val obj 5.8632 nll 6.4385 | lr 1.00e-03 * bad 0 | 10.9 s
+2026-11-30 20:32:52 [A6_s1] ep   3 train nll 5.5278 kep 0.0133 drag 0.0347 | val obj 5.2813 nll 6.5208 | lr 1.00e-03 * bad 0 | 11.0 s
+2026-11-30 20:33:05 [A6_s1] ep   4 train nll 5.1565 kep 0.0203 drag 0.0202 | val obj 5.1353 nll 12.6171 | lr 1.00e-03 * bad 0 | 12.8 s
+2026-11-30 20:33:17 [A6_s1] ep   5 train nll 4.8759 kep 0.019 drag 0.02 | val obj 5.1837 nll 6.6090 | lr 1.00e-03   bad 1 | 11.6 s
+2026-11-30 20:33:29 [A6_s1] ep   6 train nll 4.7967 kep 0.021 drag 0.0204 | val obj 4.8622 nll 8.6930 | lr 1.00e-03 * bad 0 | 12.2 s
+2026-11-30 20:33:41 [A6_s1] ep   7 train nll 4.6193 kep 0.0293 drag 0.0259 | val obj 4.7723 nll 5.6473 | lr 1.00e-03 * bad 0 | 11.3 s
+2026-11-30 20:33:52 [A6_s1] ep   8 train nll 4.7338 kep 0.0217 drag 0.022 | val obj 4.7498 nll 6.5568 | lr 1.00e-03 * bad 0 | 11.5 s
+2026-11-30 20:34:04 [A6_s1] ep   9 train nll 4.5116 kep 0.031 drag 0.0223 | val obj 4.8384 nll 6.3026 | lr 1.00e-03   bad 1 | 12.0 s
+2026-11-30 20:34:16 [A6_s1] ep  10 train nll 4.5213 kep 0.0252 drag 0.0273 | val obj 4.5804 nll 6.8688 | lr 1.00e-03 * bad 0 | 11.7 s
+2026-11-30 20:34:28 [A6_s1] ep  11 train nll 4.3927 kep 0.0302 drag 0.0166 | val obj 4.3981 nll 6.6361 | lr 1.00e-03 * bad 0 | 11.8 s
+2026-11-30 20:34:40 [A6_s1] ep  12 train nll 4.2451 kep 0.039 drag 0.0193 | val obj 4.7709 nll 10.5317 | lr 1.00e-03   bad 1 | 12.1 s
+2026-11-30 20:34:52 [A6_s1] ep  13 train nll 4.1988 kep 0.0369 drag 0.0126 | val obj 4.3493 nll 5.7229 | lr 1.00e-03 * bad 0 | 11.5 s
+2026-11-30 20:35:06 [A6_s1] ep  14 train nll 4.1570 kep 0.0384 drag 0.016 | val obj 4.2935 nll 6.2760 | lr 1.00e-03 * bad 0 | 14.6 s
+2026-11-30 20:35:22 [A6_s1] ep  15 train nll 4.0746 kep 0.038 drag 0.0171 | val obj 4.3506 nll 7.1547 | lr 1.00e-03   bad 1 | 15.4 s
+2026-11-30 20:35:38 [A6_s1] ep  16 train nll 4.1287 kep 0.0363 drag 0.0159 | val obj 4.3881 nll 6.4482 | lr 1.00e-03   bad 2 | 16.0 s
+2026-11-30 20:35:52 [A6_s1] ep  17 train nll 4.0490 kep 0.0394 drag 0.0192 | val obj 4.2355 nll 8.9401 | lr 1.00e-03 * bad 0 | 14.6 s
+2026-11-30 20:36:05 [A6_s1] ep  18 train nll 3.9821 kep 0.0528 drag 0.0154 | val obj 4.1408 nll 6.8002 | lr 1.00e-03 * bad 0 | 12.8 s
+2026-11-30 20:36:18 [A6_s1] ep  19 train nll 3.9705 kep 0.0466 drag 0.0171 | val obj 4.4242 nll 6.0496 | lr 1.00e-03   bad 1 | 12.7 s
+2026-11-30 20:36:31 [A6_s1] ep  20 train nll 3.9361 kep 0.047 drag 0.0206 | val obj 4.1031 nll 8.3103 | lr 1.00e-03 * bad 0 | 13.0 s
+2026-11-30 20:36:44 [A6_s1] ep  21 train nll 3.8954 kep 0.0497 drag 0.0144 | val obj 4.2541 nll 8.1029 | lr 1.00e-03   bad 1 | 12.9 s
+2026-11-30 20:36:57 [A6_s1] ep  22 train nll 3.8122 kep 0.0512 drag 0.0196 | val obj 4.0233 nll 6.6229 | lr 1.00e-03 * bad 0 | 12.8 s
+2026-11-30 20:37:10 [A6_s1] ep  23 train nll 3.7333 kep 0.0533 drag 0.0157 | val obj 4.0295 nll 9.0871 | lr 1.00e-03   bad 1 | 12.7 s
+2026-11-30 20:37:23 [A6_s1] ep  24 train nll 3.7970 kep 0.0607 drag 0.0252 | val obj 3.9621 nll 7.2261 | lr 1.00e-03 * bad 0 | 12.9 s
+2026-11-30 20:37:36 [A6_s1] ep  25 train nll 3.7025 kep 0.0525 drag 0.0173 | val obj 4.0796 nll 6.6886 | lr 1.00e-03   bad 1 | 13.0 s
+2026-11-30 20:37:49 [A6_s1] ep  26 train nll 3.5381 kep 0.0635 drag 0.0198 | val obj 3.9030 nll 7.4548 | lr 1.00e-03 * bad 0 | 12.9 s
+2026-11-30 20:38:01 [A6_s1] ep  27 train nll 3.6261 kep 0.0676 drag 0.0239 | val obj 3.9992 nll 13.0967 | lr 1.00e-03   bad 1 | 12.7 s
+2026-11-30 20:38:13 [A6_s1] ep  28 train nll 3.5097 kep 0.0614 drag 0.0258 | val obj 3.9936 nll 6.5052 | lr 1.00e-03   bad 2 | 11.9 s
+2026-11-30 20:38:26 [A6_s1] ep  29 train nll 3.6795 kep 0.0699 drag 0.0213 | val obj 3.8677 nll 5.9924 | lr 1.00e-03 * bad 0 | 12.6 s
+2026-11-30 20:38:39 [A6_s1] ep  30 train nll 3.4671 kep 0.0679 drag 0.0231 | val obj 3.8471 nll 9.3860 | lr 1.00e-03 * bad 0 | 13.1 s
+2026-11-30 20:38:52 [A6_s1] ep  31 train nll 3.4111 kep 0.0712 drag 0.0269 | val obj 3.9672 nll 9.4963 | lr 1.00e-03   bad 1 | 13.1 s
+2026-11-30 20:39:05 [A6_s1] ep  32 train nll 3.4629 kep 0.0741 drag 0.0252 | val obj 4.1376 nll 15.3388 | lr 1.00e-03   bad 2 | 13.0 s
+2026-11-30 20:39:18 [A6_s1] ep  33 train nll 3.4651 kep 0.0745 drag 0.0238 | val obj 3.8045 nll 10.5246 | lr 1.00e-03 * bad 0 | 12.5 s
+2026-11-30 20:39:31 [A6_s1] ep  34 train nll 3.3026 kep 0.0737 drag 0.0275 | val obj 4.0157 nll 21.2214 | lr 1.00e-03   bad 1 | 13.0 s
+2026-11-30 20:39:44 [A6_s1] ep  35 train nll 3.3968 kep 0.0779 drag 0.0247 | val obj 3.8975 nll 13.4769 | lr 1.00e-03   bad 2 | 13.1 s
+2026-11-30 20:39:57 [A6_s1] ep  36 train nll 3.2693 kep 0.0755 drag 0.0265 | val obj 4.0591 nll 17.4169 | lr 1.00e-03   bad 3 | 12.8 s
+2026-11-30 20:40:08 [A6_s1] ep  37 train nll 3.4326 kep 0.0774 drag 0.0266 | val obj 3.8428 nll 11.5596 | lr 1.00e-03   bad 4 | 11.0 s
+2026-11-30 20:40:20 [A6_s1] ep  38 train nll 3.2959 kep 0.0774 drag 0.0258 | val obj 3.9461 nll 13.9471 | lr 5.00e-04   bad 5 | 12.1 s
+2026-11-30 20:40:33 [A6_s1] ep  39 train nll 3.0623 kep 0.0896 drag 0.0251 | val obj 3.7835 nll 13.3340 | lr 5.00e-04 * bad 0 | 12.8 s
+2026-11-30 20:40:46 [A6_s1] ep  40 train nll 3.0489 kep 0.0847 drag 0.0278 | val obj 3.7931 nll 17.6223 | lr 5.00e-04   bad 1 | 12.9 s
+2026-11-30 20:40:59 [A6_s1] ep  41 train nll 2.9261 kep 0.0955 drag 0.0267 | val obj 3.8407 nll 17.2030 | lr 5.00e-04   bad 2 | 13.2 s
+2026-11-30 20:41:12 [A6_s1] ep  42 train nll 2.9969 kep 0.0901 drag 0.0241 | val obj 3.8028 nll 16.5786 | lr 5.00e-04   bad 3 | 12.7 s
+2026-11-30 20:41:25 [A6_s1] ep  43 train nll 2.9461 kep 0.0976 drag 0.0286 | val obj 3.8753 nll 20.1687 | lr 5.00e-04   bad 4 | 12.8 s
+2026-11-30 20:41:38 [A6_s1] ep  44 train nll 2.9467 kep 0.0993 drag 0.0257 | val obj 3.7374 nll 14.4663 | lr 5.00e-04 * bad 0 | 12.8 s
+2026-11-30 20:41:51 [A6_s1] ep  45 train nll 2.9178 kep 0.0968 drag 0.0259 | val obj 3.8567 nll 22.7404 | lr 5.00e-04   bad 1 | 12.8 s
+2026-11-30 20:42:03 [A6_s1] ep  46 train nll 2.8659 kep 0.0995 drag 0.0286 | val obj 3.8812 nll 29.5154 | lr 5.00e-04   bad 2 | 12.5 s
+2026-11-30 20:42:15 [A6_s1] ep  47 train nll 2.8577 kep 0.0997 drag 0.0269 | val obj 4.2318 nll 24.3556 | lr 5.00e-04   bad 3 | 11.4 s
+2026-11-30 20:42:27 [A6_s1] ep  48 train nll 2.8244 kep 0.102 drag 0.0316 | val obj 3.9693 nll 26.1167 | lr 5.00e-04   bad 4 | 12.0 s
+2026-11-30 20:42:39 [A6_s1] ep  49 train nll 2.8213 kep 0.108 drag 0.0299 | val obj 3.7616 nll 23.0780 | lr 2.50e-04   bad 5 | 12.8 s
+2026-11-30 20:42:52 [A6_s1] ep  50 train nll 2.7873 kep 0.11 drag 0.027 | val obj 3.9728 nll 32.7461 | lr 2.50e-04   bad 6 | 12.8 s
+2026-11-30 20:43:06 [A6_s1] ep  51 train nll 2.6941 kep 0.111 drag 0.0287 | val obj 3.8864 nll 28.4330 | lr 2.50e-04   bad 7 | 13.3 s
+2026-11-30 20:43:19 [A6_s1] ep  52 train nll 2.6788 kep 0.117 drag 0.0291 | val obj 3.8868 nll 34.3154 | lr 2.50e-04   bad 8 | 12.9 s
+2026-11-30 20:43:32 [A6_s1] ep  53 train nll 2.6788 kep 0.118 drag 0.0308 | val obj 3.8450 nll 25.8574 | lr 2.50e-04   bad 9 | 12.9 s
+2026-11-30 20:43:45 [A6_s1] ep  54 train nll 2.6776 kep 0.12 drag 0.0304 | val obj 3.9654 nll 30.1002 | lr 1.25e-04   bad 10 | 13.1 s
+2026-11-30 20:43:50 [A6_s1] done: best ep 44 of 55, train 699 s, eval 5 s | val joint cov@0.954 0.9556 med logdet 0.7632 nll 14.4663 | isolated cov 0.9569 logdet 1.0020 | golden 2.4e-14
+2026-11-30 20:43:50 [A6_s2] arm A6 (PI-GAT + conjunction edges) seed 2 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 20:44:03 [A6_s2] ep   0 train nll 23.1373 kep 0.00274 drag 1.22 | val obj 10.0855 nll 33.5519 | lr 1.00e-03 * bad 0 | 13.1 s
+2026-11-30 20:44:16 [A6_s2] ep   1 train nll 9.5427 kep 0.00566 drag 0.225 | val obj 6.5680 nll 11.9176 | lr 1.00e-03 * bad 0 | 13.2 s
+2026-11-30 20:44:29 [A6_s2] ep   2 train nll 5.9866 kep 0.0155 drag 0.0665 | val obj 5.3416 nll 6.9009 | lr 1.00e-03 * bad 0 | 12.7 s
+2026-11-30 20:44:42 [A6_s2] ep   3 train nll 5.3668 kep 0.0208 drag 0.0307 | val obj 5.2739 nll 5.8727 | lr 1.00e-03 * bad 0 | 12.7 s
+2026-11-30 20:44:55 [A6_s2] ep   4 train nll 4.9985 kep 0.0241 drag 0.0238 | val obj 4.8025 nll 6.8287 | lr 1.00e-03 * bad 0 | 12.8 s
+2026-11-30 20:45:07 [A6_s2] ep   5 train nll 4.7999 kep 0.0251 drag 0.0169 | val obj 5.0999 nll 6.3845 | lr 1.00e-03   bad 1 | 11.6 s
+2026-11-30 20:45:18 [A6_s2] ep   6 train nll 4.6969 kep 0.0265 drag 0.0218 | val obj 5.1554 nll 8.5376 | lr 1.00e-03   bad 2 | 11.2 s
+2026-11-30 20:45:30 [A6_s2] ep   7 train nll 4.6665 kep 0.0255 drag 0.0178 | val obj 5.4193 nll 12.6401 | lr 1.00e-03   bad 3 | 12.4 s
+2026-11-30 20:45:43 [A6_s2] ep   8 train nll 4.6513 kep 0.0257 drag 0.0176 | val obj 4.9299 nll 8.5856 | lr 1.00e-03   bad 4 | 12.9 s
+2026-11-30 20:45:56 [A6_s2] ep   9 train nll 4.6007 kep 0.0277 drag 0.0251 | val obj 4.5607 nll 6.5275 | lr 1.00e-03 * bad 0 | 13.1 s
+2026-11-30 20:46:09 [A6_s2] ep  10 train nll 4.4071 kep 0.03 drag 0.0216 | val obj 5.5477 nll 13.7189 | lr 1.00e-03   bad 1 | 13.2 s
+2026-11-30 20:46:22 [A6_s2] ep  11 train nll 4.3886 kep 0.0403 drag 0.0169 | val obj 4.5663 nll 7.2960 | lr 1.00e-03   bad 2 | 12.5 s
+2026-11-30 20:46:33 [A6_s2] ep  12 train nll 4.2297 kep 0.0346 drag 0.0175 | val obj 4.2823 nll 9.5201 | lr 1.00e-03 * bad 0 | 11.1 s
+2026-11-30 20:46:45 [A6_s2] ep  13 train nll 4.2220 kep 0.0369 drag 0.0169 | val obj 4.1899 nll 7.2421 | lr 1.00e-03 * bad 0 | 12.1 s
+2026-11-30 20:46:58 [A6_s2] ep  14 train nll 4.1461 kep 0.0375 drag 0.0224 | val obj 4.2298 nll 6.8900 | lr 1.00e-03   bad 1 | 13.0 s
+2026-11-30 20:47:11 [A6_s2] ep  15 train nll 4.0586 kep 0.0447 drag 0.0158 | val obj 4.3340 nll 10.5707 | lr 1.00e-03   bad 2 | 12.8 s
+2026-11-30 20:47:25 [A6_s2] ep  16 train nll 4.0257 kep 0.0524 drag 0.016 | val obj 4.4710 nll 9.1836 | lr 1.00e-03   bad 3 | 13.6 s
+2026-11-30 20:47:38 [A6_s2] ep  17 train nll 3.9945 kep 0.0461 drag 0.0206 | val obj 4.1863 nll 6.5389 | lr 1.00e-03 * bad 0 | 12.8 s
+2026-11-30 20:47:49 [A6_s2] ep  18 train nll 3.9190 kep 0.0501 drag 0.0221 | val obj 4.1692 nll 7.2252 | lr 1.00e-03 * bad 0 | 11.2 s
+2026-11-30 20:48:01 [A6_s2] ep  19 train nll 4.0046 kep 0.0485 drag 0.0161 | val obj 4.0544 nll 6.6831 | lr 1.00e-03 * bad 0 | 12.4 s
+2026-11-30 20:48:14 [A6_s2] ep  20 train nll 3.8533 kep 0.0497 drag 0.0193 | val obj 4.4161 nll 12.3010 | lr 1.00e-03   bad 1 | 13.0 s
+2026-11-30 20:48:28 [A6_s2] ep  21 train nll 3.8428 kep 0.0577 drag 0.0219 | val obj 4.2526 nll 10.4834 | lr 1.00e-03   bad 2 | 13.6 s
+2026-11-30 20:48:41 [A6_s2] ep  22 train nll 3.8281 kep 0.0612 drag 0.0177 | val obj 3.9873 nll 7.1305 | lr 1.00e-03 * bad 0 | 12.4 s
+2026-11-30 20:48:53 [A6_s2] ep  23 train nll 3.6947 kep 0.0602 drag 0.0167 | val obj 4.0317 nll 6.5826 | lr 1.00e-03   bad 1 | 12.2 s
+2026-11-30 20:49:04 [A6_s2] ep  24 train nll 3.7276 kep 0.0578 drag 0.0179 | val obj 3.9457 nll 8.5882 | lr 1.00e-03 * bad 0 | 11.7 s
+2026-11-30 20:49:16 [A6_s2] ep  25 train nll 3.6474 kep 0.0542 drag 0.033 | val obj 4.0740 nll 7.2056 | lr 1.00e-03   bad 1 | 11.8 s
+2026-11-30 20:49:28 [A6_s2] ep  26 train nll 3.6998 kep 0.0591 drag 0.0202 | val obj 4.1672 nll 10.2889 | lr 1.00e-03   bad 2 | 11.6 s
+2026-11-30 20:49:41 [A6_s2] ep  27 train nll 3.5953 kep 0.0632 drag 0.0294 | val obj 3.7848 nll 8.2857 | lr 1.00e-03 * bad 0 | 12.8 s
+2026-11-30 20:49:53 [A6_s2] ep  28 train nll 3.6035 kep 0.0652 drag 0.0244 | val obj 4.0233 nll 9.9066 | lr 1.00e-03   bad 1 | 11.9 s
+2026-11-30 20:50:05 [A6_s2] ep  29 train nll 3.5862 kep 0.0647 drag 0.0226 | val obj 3.9188 nll 13.9183 | lr 1.00e-03   bad 2 | 12.2 s
+2026-11-30 20:50:17 [A6_s2] ep  30 train nll 3.5528 kep 0.0636 drag 0.0212 | val obj 4.2180 nll 6.6916 | lr 1.00e-03   bad 3 | 12.1 s
+2026-11-30 20:50:30 [A6_s2] ep  31 train nll 3.5328 kep 0.0668 drag 0.0224 | val obj 4.1058 nll 6.8520 | lr 1.00e-03   bad 4 | 12.8 s
+2026-11-30 20:50:42 [A6_s2] ep  32 train nll 3.5564 kep 0.0674 drag 0.026 | val obj 3.8206 nll 10.8885 | lr 5.00e-04   bad 5 | 11.9 s
+2026-11-30 20:50:54 [A6_s2] ep  33 train nll 3.3215 kep 0.0755 drag 0.0237 | val obj 3.7711 nll 10.1398 | lr 5.00e-04 * bad 0 | 11.9 s
+2026-11-30 20:51:06 [A6_s2] ep  34 train nll 3.2242 kep 0.0765 drag 0.025 | val obj 3.6833 nll 9.7945 | lr 5.00e-04 * bad 0 | 11.9 s
+2026-11-30 20:51:18 [A6_s2] ep  35 train nll 3.1762 kep 0.0738 drag 0.0292 | val obj 3.9411 nll 14.2632 | lr 5.00e-04   bad 1 | 12.6 s
+2026-11-30 20:51:31 [A6_s2] ep  36 train nll 3.2017 kep 0.078 drag 0.024 | val obj 3.7270 nll 10.3233 | lr 5.00e-04   bad 2 | 12.1 s
+2026-11-30 20:51:42 [A6_s2] ep  37 train nll 3.1119 kep 0.0785 drag 0.0226 | val obj 3.6139 nll 9.8308 | lr 5.00e-04 * bad 0 | 11.7 s
+2026-11-30 20:51:55 [A6_s2] ep  38 train nll 3.0746 kep 0.0842 drag 0.0271 | val obj 3.7117 nll 9.3248 | lr 5.00e-04   bad 1 | 12.1 s
+2026-11-30 20:52:07 [A6_s2] ep  39 train nll 3.0621 kep 0.0821 drag 0.0241 | val obj 3.8723 nll 10.2346 | lr 5.00e-04   bad 2 | 12.6 s
+2026-11-30 20:52:19 [A6_s2] ep  40 train nll 3.1141 kep 0.0802 drag 0.0253 | val obj 3.6184 nll 9.9741 | lr 5.00e-04   bad 3 | 12.1 s
+2026-11-30 20:52:31 [A6_s2] ep  41 train nll 3.0295 kep 0.0835 drag 0.0237 | val obj 3.6265 nll 9.2234 | lr 5.00e-04   bad 4 | 12.0 s
+2026-11-30 20:52:44 [A6_s2] ep  42 train nll 2.9844 kep 0.0809 drag 0.0243 | val obj 3.5890 nll 11.8908 | lr 5.00e-04 * bad 0 | 12.3 s
+2026-11-30 20:52:56 [A6_s2] ep  43 train nll 2.9773 kep 0.0884 drag 0.025 | val obj 3.8145 nll 13.9605 | lr 5.00e-04   bad 1 | 11.9 s
+2026-11-30 20:53:09 [A6_s2] ep  44 train nll 3.0152 kep 0.0894 drag 0.0262 | val obj 3.6396 nll 10.3030 | lr 5.00e-04   bad 2 | 12.8 s
+2026-11-30 20:53:18 [A6_s2] ep  45 train nll 2.9992 kep 0.0951 drag 0.0269 | val obj 3.6922 nll 12.3009 | lr 5.00e-04   bad 3 | 9.5 s
+2026-11-30 20:53:27 [A6_s2] ep  46 train nll 3.0757 kep 0.0934 drag 0.028 | val obj 3.6550 nll 9.9769 | lr 5.00e-04   bad 4 | 8.3 s
+2026-11-30 20:53:35 [A6_s2] ep  47 train nll 2.9472 kep 0.0918 drag 0.0244 | val obj 3.5893 nll 10.7753 | lr 2.50e-04   bad 5 | 8.5 s
+2026-11-30 22:43:12 train_pigat seeds: torch 2.14.1+cu126, device cuda:0
+2026-11-30 22:43:13 data: 100 snapshots, rows fit 30721 val 5342 cal 11939 (test 12430 never loaded); scale R/S/W 0.3430/8.4713/0.2653 km; cache 1.4 s
+2026-11-30 22:43:13 [A5_s0] finished already -> skip (use --force to redo)
+2026-11-30 22:43:13 [A5_s1] finished already -> skip (use --force to redo)
+2026-11-30 22:43:14 [A5_s2] finished already -> skip (use --force to redo)
+2026-11-30 22:43:14 [A6_s0] finished already -> skip (use --force to redo)
+2026-11-30 22:43:14 [A6_s1] finished already -> skip (use --force to redo)
+2026-11-30 22:43:15 [A6_s2] resuming from checkpoint after epoch 47
+2026-11-30 22:43:15 [A6_s2] arm A6 (PI-GAT + conjunction edges) seed 2 params 130603 hp {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0, "max_epochs": 80, "patience": 10} lambdas (1.0, 1.0)
+2026-11-30 22:43:24 [A6_s2] ep  48 train nll 2.8431 kep 0.0976 drag 0.0243 | val obj 3.6223 nll 10.6204 | lr 2.50e-04   bad 6 | 8.4 s
+2026-11-30 22:43:31 [A6_s2] ep  49 train nll 2.7999 kep 0.101 drag 0.0253 | val obj 3.6563 nll 11.8458 | lr 2.50e-04   bad 7 | 7.2 s
+2026-11-30 22:43:38 [A6_s2] ep  50 train nll 2.7557 kep 0.101 drag 0.0262 | val obj 3.6107 nll 13.1155 | lr 2.50e-04   bad 8 | 7.1 s
+2026-11-30 22:43:46 [A6_s2] ep  51 train nll 2.7410 kep 0.103 drag 0.0269 | val obj 3.6096 nll 13.2600 | lr 2.50e-04   bad 9 | 7.4 s
+2026-11-30 22:43:53 [A6_s2] ep  52 train nll 2.7311 kep 0.107 drag 0.0265 | val obj 3.6199 nll 13.4930 | lr 1.25e-04   bad 10 | 7.5 s
+2026-11-30 22:43:57 [A6_s2] done: best ep 42 of 53, train 625 s, eval 3 s | val joint cov@0.954 0.9588 med logdet 0.9564 nll 11.8908 | isolated cov 0.9569 logdet 1.2250 | golden 3.7e-15
+2026-11-30 22:44:05 train_pigat select: torch 2.14.1+cu126, device cuda:0
+2026-11-30 22:44:06 [select] sweep winner sweep_c3 {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0} (lowest val median log det among coverage-eligible candidates)
+2026-11-30 22:44:06 [select] production = A4_s1 (lowest val median log det among coverage-eligible candidates)
+2026-11-30 22:44:06 [select] wrote C:\Users\DP\OneDrive\Documents\KIMI\Projects\Orbital Intelligence\backend\ml_artifacts\pigat_model.json (1.43 MB, golden worst rel 1.1e-14)
+2026-11-30 23:02:01 train_pigat select: torch 2.14.1+cu126, device cuda:0
+2026-11-30 23:02:02 [select] sweep winner sweep_c3 {"lr": 0.001, "lam_kep": 1.0, "lam_drag": 1.0, "huber_delta": 3.0} (lowest val median log det among coverage-eligible candidates)
+2026-11-30 23:02:02 [select] production = A4_s1 (lowest val median log det among coverage-eligible candidates)
+2026-11-30 23:02:02 [select] wrote C:\Users\DP\OneDrive\Documents\KIMI\Projects\Orbital Intelligence\backend\ml_artifacts\pigat_model.json (1.43 MB, golden worst rel 1.1e-14)

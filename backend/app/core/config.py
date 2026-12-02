@@ -123,6 +123,20 @@ class Settings(BaseSettings):
     # the SGP4-vs-physical model disagreement is measured per object.
     campaign_sigma_execution: float = 0.15
 
+    # --- position-uncertainty model ---
+    # "quantile" = the v2 quantile-regression + conformal artifact (default).
+    # "pigat" = the PI-GAT graph model (backend/ml_artifacts/pigat_model.json),
+    # opt-in; if that artifact is missing or unusable the v2 model is served
+    # and the reason is put in its provenance. docs/pigat-design.md section 7.
+    uncertainty_model: str = "quantile"
+    # Apply PI-GAT's learned mean error to positions (shift by -mu, use the
+    # "corrected" conformal set). Off: positions stay pure SGP4 and the
+    # "uncorrected" set (Sigma + mu mu^T) is used.
+    pigat_mean_correction: bool = False
+    # Build the catalog-graph context from the DB. Off (or no usable context
+    # for the query's snapshot day): isolated mode, its own conformal tables.
+    pigat_context: bool = True
+
     # --- API ---
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 

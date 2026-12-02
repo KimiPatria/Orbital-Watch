@@ -1,0 +1,6 @@
+# Hashed artifacts: stored byte-for-byte, never line-ending converted.
+# Their sha256 is checked at serving (/api/uncertainty/pigat
+# report_matches_artifact) and published in docs/pigat.md; with
+# core.autocrlf a non-Windows checkout would otherwise get different bytes.
+backend/ml_artifacts/pigat_*.json -text
+data/training/pigat_runs/** -text

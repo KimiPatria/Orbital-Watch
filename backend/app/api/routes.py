@@ -1,30 +1,43 @@
 """REST surface consumed by the React frontend."""
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import threading
 import time
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from .. import pipeline
 from ..astro.propagate import ground_track, propagate_one, time_grid
 from ..astro.frames import gmst_rad
-from ..astro.tle import parse_tle
+from ..astro.tle import parse_tle, tle_age_days
 from ..campaign import contract, planner
 from ..campaign import vehicles as campaign_vehicles
-from ..core.config import settings
+from ..core.config import ARTIFACT_DIR, settings
 from ..core.db import get_conn, tx
 from ..briefing.generator import generate_briefing
+from ..ml import artifacts as ml_artifacts
 from ..ml.anomaly import ManeuverDetector
-from ..ml.uncertainty import UncertaintyModel
+from ..ml.uncertainty import UncertaintyModel, quantile_model
+from ..services import encounter_view, synthetic_encounter
 from ..services import replay as replay_svc
 from ..services import spaceweather
 
 router = APIRouter(prefix="/api")
+
+
+# Oldest TLE age in the training pairs both uncertainty models were fitted on
+# (error_dataset.csv: max 12.0 d, p95 10.5 d). Past it a sigma is an
+# extrapolation (and v2 clips at its cap), and the API says so.
+MODEL_MAX_TRAINED_AGE_DAYS = 12.0
 
 
 def _now() -> datetime:
@@ -231,61 +244,71 @@ def conjunction_encounter(conj_id: int) -> dict:
             raise HTTPException(404, f"no current TLE for {role} {row[col]}")
         pair.append((role, row[col], tle))
 
-    fine_half_s = 180.0
-    fine_step_s = 0.5
-    fine_start = tca - timedelta(seconds=fine_half_s)
-    jd_f, fr_f, dts_f = time_grid(fine_start, 2 * fine_half_s, fine_step_s)
-
-    coarse_tracks = []
-    fine_raw = []
-    for role, norad, tle in pair:
-        # one full revolution centered on TCA (capped for near-GEO periods),
-        # ~240 segments regardless of period
-        period_min = min(1440.0 / tle.mean_motion_rev_day, 1500.0)
-        span_s = period_min * 60.0
-        jd_c, fr_c, dts_c = time_grid(tca - timedelta(seconds=span_s / 2), span_s, span_s / 240.0)
-        e, r, _ = propagate_one(tle.satrec, jd_c, fr_c)
-        coarse_tracks.append({
-            "role": role,
-            "norad_id": norad,
-            "name": tle.name,
-            "period_min": round(period_min, 2),
-            "points_teme_km": [
-                [round(float(x), 3) for x in r[i]]
-                for i in range(len(dts_c)) if e[i] == 0
-            ],
-        })
-        e_f, r_f, _ = propagate_one(tle.satrec, jd_f, fr_f)
-        fine_raw.append((role, norad, tle.name, e_f, r_f))
-
-    # The fine tracks animate on one shared clock, so they must stay
-    # index-aligned on the grid: truncate both at the first propagation error
-    # on either (rare; keeps the time step uniform).
-    n_ok = len(dts_f)
-    for _, _, _, e_f, _ in fine_raw:
-        bad = np.nonzero(e_f != 0)[0]
-        if bad.size:
-            n_ok = min(n_ok, int(bad[0]))
-    fine_tracks = [
-        {
-            "role": role,
-            "norad_id": norad,
-            "name": name,
-            "points_teme_km": [[round(float(x), 4) for x in r_f[i]] for i in range(n_ok)],
-        }
-        for role, norad, name, _, r_f in fine_raw
-    ]
-
     return {
         "id": conj_id,
         "tca": tca.isoformat(),
         "miss_km": row["miss_km"],
         "rel_speed_kms": row["rel_speed_kms"],
         "pc": row["pc"],
-        "gmst_rad_fine_t0": gmst_rad(fine_start),
-        "fine": {"t0": fine_start.isoformat(), "step_s": fine_step_s, "tracks": fine_tracks},
-        "coarse": {"tracks": coarse_tracks},
+        **encounter_view.encounter_tracks(pair, tca),
     }
+
+
+@router.get("/conjunctions/{conj_id}/encounter/uncertainty")
+def conjunction_encounter_uncertainty(conj_id: int) -> dict:
+    """What both uncertainty models say at this encounter's closest approach:
+    each object's covariance (RSW and TEME, at the calibrated band ends) with
+    its principal axes, the encounter-plane frame and combined plane
+    covariance, and the Pc each model gives -- the 3D inspector draws these.
+
+    Same current TLEs as `/encounter`, at the TCA refined from them (the
+    stored TCA is whole seconds), so the ellipsoids sit on the drawn tracks.
+    The Pc is recomputed with the screening chain's `pc_band`; it can differ
+    from the stored screening Pc if a fresher TLE has arrived since. Separate
+    from `/encounter` because PI-GAT's first query on a snapshot day builds
+    the catalogue context (~8 s), and the tracks should not wait for it."""
+    conn = get_conn()
+    row = conn.execute("SELECT * FROM conjunctions WHERE id=?", (conj_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "conjunction not found")
+    tca = datetime.fromisoformat(row["tca"])
+    if tca.tzinfo is None:
+        tca = tca.replace(tzinfo=timezone.utc)
+    asset, obj = _get_tle(conn, row["asset_norad"]), _get_tle(conn, row["object_norad"])
+    if asset is None or obj is None:
+        raise HTTPException(404, "no current TLE for one of the objects")
+    tca = encounter_view.refine_tca(asset, obj, planner._locate_tca(asset, obj, tca) or tca)
+    hbr_km = (row["hbr_m"] or 2 * settings.hbr_payload_m) / 1000.0
+    out = encounter_view.uncertainty_at_tca(asset, obj, tca, hbr_km, encounter_view.default_models())
+    out["stored_pc"] = row["pc"]
+    return _json_clean(out)
+
+
+@router.get("/scenarios/synthetic-encounter")
+def synthetic_encounter_route(
+    asset: int = 62678,
+    miss_m: float = 400.0,
+    crossing_deg: float = 60.0,
+    asset_age_d: float = 2.0,
+    object_age_d: float = 1.5,
+    miss_axis: str = "radial",
+) -> dict:
+    """A constructed close approach between a real watchlist asset (its real
+    TLE) and a synthetic secondary (NORAD 99001) solved to meet it, in the
+    same shape as `/encounter` plus its uncertainty -- so the 3D inspector can
+    always show an encounter, whatever the archive holds. Nothing is stored;
+    the payload's `synthetic` block says how it was made. See
+    `services/synthetic_encounter.py`."""
+    spec = synthetic_encounter.SyntheticSpec(
+        asset_norad=asset, asset_age_days=round(asset_age_d, 3),
+        object_age_days=round(object_age_d, 3), miss_m=round(miss_m, 1),
+        crossing_deg=round(crossing_deg, 2), miss_axis=miss_axis)
+    try:
+        return _json_clean(synthetic_encounter.cached_scenario(spec))
+    except LookupError as exc:
+        raise HTTPException(404, str(exc))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
 
 
 # ---------------------------------------------------------------- objects ---
@@ -356,10 +379,17 @@ def orbits(
     step_s: float = 60.0,
 ) -> dict:
     """TEME position tracks for the 3D view, plus GMST so the client can
-    spin the Earth correctly under the (quasi-inertial) tracks."""
+    spin the Earth correctly under the (quasi-inertial) tracks.
+
+    Each track also carries the served uncertainty model's nominal (1-sigma
+    equivalent) RSW covariance at t0 and its principal axes, so the view can
+    ride an uncertainty ellipsoid on each satellite, oriented by the
+    satellite's own RSW frame as it moves. The TLE age at t0 comes with it,
+    flagged `extrapolated` past the ages the models were fitted on."""
     conn = get_conn()
     start = _now()
     jd, fr, dts = time_grid(start, minutes * 60.0, step_s)
+    umodel = UncertaintyModel()
     tracks = []
     for raw in ids.split(","):
         try:
@@ -374,17 +404,33 @@ def orbits(
             [round(float(x), 3) for x in r[i]]
             for i in range(len(dts)) if e[i] == 0
         ]
+        unc = None
+        try:
+            band = umodel.sigma_band_for_tle(tle, start)
+            cov = encounter_view._band_cov_rsw(band, "nominal")
+            age = float(tle_age_days(tle.epoch, start))
+            unc = {
+                "age_days": age,
+                "extrapolated": age > MODEL_MAX_TRAINED_AGE_DAYS,
+                "sigma_rsw_km": [float(math.sqrt(max(cov[i, i], 0.0))) for i in range(3)],
+                "axes_rsw": encounter_view._principal_axes(cov),
+                "context_mode": band.get("context_mode"),
+            }
+        except Exception as exc:  # noqa: BLE001 -- a track without an ellipsoid, not a failed view
+            unc = {"error": f"{type(exc).__name__}: {exc}"}
         tracks.append({
             "norad_id": norad,
             "name": tle.name,
             "points_teme_km": pts,
+            "uncertainty": unc,
         })
-    return {
+    return _json_clean({
         "t0": start.isoformat(),
         "step_s": step_s,
         "gmst_rad_t0": gmst_rad(start),
+        "uncertainty_model": umodel.provenance.get("calibration"),
         "tracks": tracks,
-    }
+    })
 
 
 _catalog_cache: dict = {"at": 0.0, "data": None}
@@ -494,7 +540,12 @@ def uncertainty_model() -> dict:
     and recomputing them here against live data would quietly turn a holdout
     measurement into an in-sample one.
     """
-    umodel = UncertaintyModel()
+    # The curves are built from scalar orbit inputs (no TLE, no epoch), which
+    # only the v2 quantile model can answer -- PI-GAT needs a real TLE and its
+    # snapshot graph. So this view is always v2, and says so when PI-GAT is
+    # the active serving model.
+    umodel = quantile_model()
+    active = UncertaintyModel()
     art = umodel.art
     regimes = [
         {"name": "ISS-like (420 km)", "perigee_alt_km": 420.0, "ecc": 0.0005, "bstar": 3e-4},
@@ -538,7 +589,153 @@ def uncertainty_model() -> dict:
             "rejected_models": art.get("rejected_models"),
             "regimes": art.get("regimes"),
         } if umodel.version >= 2 else None,
+        # What screening is serving, which can differ from the curves' model
+        # (PI-GAT active -> these curves are still the v2 model's).
+        "active_model": active.provenance,
+        "curves_model": "quantile",
     }
+
+
+PIGAT_ENABLE_HINT = "OCW_UNCERTAINTY_MODEL=pigat"
+# TLE ages present in the training pairs (training/build_error_dataset.py
+# MIN_AGE_DAYS / MAX_AGE_DAYS, shared by v2 and PI-GAT). Outside it the
+# network extrapolates in tau, and the live panel says so.
+TRAINED_AGE_DAYS = (0.05, 12.0)
+
+
+def _json_clean(o):
+    """numpy -> plain JSON; NaN / inf -> null (strict JSON for the browser)."""
+    if isinstance(o, dict):
+        return {str(k): _json_clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_json_clean(v) for v in o]
+    if isinstance(o, np.ndarray):
+        return _json_clean(o.tolist())
+    if isinstance(o, (bool, np.bool_)):
+        return bool(o)
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (float, np.floating)):
+        f = float(o)
+        return f if math.isfinite(f) else None
+    return o
+
+
+@lru_cache(maxsize=4)
+def _file_sha256(path: str, mtime_ns: int, size: int) -> str:
+    """sha256 of a file, cached per (path, mtime, size)."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _pigat_artifact_sha256() -> str | None:
+    path = Path(ARTIFACT_DIR) / ml_artifacts.PIGAT_ARTIFACT
+    try:
+        st = path.stat()
+    except OSError:
+        return None
+    return _file_sha256(str(path), st.st_mtime_ns, st.st_size)
+
+
+def _pigat_model():
+    """(PigatUncertaintyModel, None) whatever the active setting, or
+    (None, reason) when the artifact is absent or fails validation."""
+    return encounter_view.pigat_model_or_reason()
+
+
+@router.get("/uncertainty/pigat")
+def uncertainty_pigat(
+    norad: int | None = None,
+    age_days: float | None = Query(default=None, ge=0.0, le=30.0,
+                                   description="evaluate at TLE epoch + age_days instead of now"),
+):
+    """PI-GAT explorer payload: availability, which model screening actually
+    serves, the artifact's provenance and the frozen test-benchmark report
+    (`pigat_report.json`, docs/pigat-design.md 6.2) -- read as stored, never
+    recomputed, for the same reason as `/uncertainty/model`.
+
+    With `?norad=<id>`: live diagnostics for that object's current TLE at
+    now (network mean, covariance and correlation, context mode, neighbours,
+    drag latents, the calibrated band) plus v2's band for the same TLE. This
+    works whatever `uncertainty_model` is set to -- PI-GAT is instantiated
+    explicitly -- and answers 503 when the artifact is absent or unusable.
+    `age_days` evaluates at TLE epoch + age_days instead (a stale archive
+    makes "now" an age the model never saw; `out_of_trained_range` flags it).
+    The first query on a new snapshot day builds that day's catalog graph
+    (seconds on a full catalog; cached afterwards)."""
+    model, reason = _pigat_model()
+
+    if norad is not None:
+        if model is None:
+            return JSONResponse(status_code=503, content={
+                "available": False, "reason": reason, "norad_id": norad,
+                "enable": PIGAT_ENABLE_HINT,
+            })
+        conn = get_conn()
+        row = conn.execute("SELECT name, line1, line2 FROM tle_current WHERE norad_id=?",
+                           (norad,)).fetchone()
+        if row is None:
+            raise HTTPException(404, f"no current TLE for NORAD {norad}")
+        try:
+            tle = parse_tle(row["line1"], row["line2"], row["name"] or "")
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(422, f"stored TLE for NORAD {norad} does not parse: {exc}")
+        at = _now() if age_days is None else tle.epoch + timedelta(days=float(age_days))
+        try:
+            diag = model.diagnostics_for_tle(tle, at)
+            v2 = quantile_model()
+            v2_band = v2.sigma_band_for_tle(tle, at)
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(500, f"pigat diagnostics failed: {type(exc).__name__}: {exc}")
+        return _json_clean({
+            "available": True,
+            "norad_id": norad,
+            "name": row["name"],
+            "frame": "RSW",
+            "units": {"mu": "km", "Sigma": "km^2", "sigma": "km"},
+            "evaluated_at": "now" if age_days is None else "tle_epoch_plus_age_days",
+            "trained_age_days": list(TRAINED_AGE_DAYS),
+            "out_of_trained_range": not (
+                TRAINED_AGE_DAYS[0] <= float(diag["tau_days"]) <= TRAINED_AGE_DAYS[1]),
+            "diagnostics": diag,
+            "v2": {
+                "lo": v2_band.get("lo"),
+                "nominal": v2_band.get("nominal"),
+                "hi": v2_band.get("hi"),
+                "calibration": v2.calibration,
+                "artifact": v2.art.get("_artifact_file"),
+            },
+            "active_model": settings.uncertainty_model,
+        })
+
+    try:
+        report = ml_artifacts.load_pigat_report()
+        report_reason = None if report is not None else (
+            f"{ml_artifacts.PIGAT_REPORT} not found in ml_artifacts")
+    except Exception as exc:  # noqa: BLE001
+        report, report_reason = None, f"report unreadable: {type(exc).__name__}: {exc}"
+
+    served = UncertaintyModel().provenance
+    sha = _pigat_artifact_sha256() if model is not None else None
+    want = ((report or {}).get("provenance") or {}).get("production_sha256")
+    return _json_clean({
+        "available": model is not None,
+        "reason": reason,
+        "active_model": settings.uncertainty_model,
+        "served_model": served.get("model", "quantile"),
+        "fallback_reason": (served.get("model_dispatch") or {}).get("fallback_reason"),
+        "default_model": "quantile",
+        "enable": PIGAT_ENABLE_HINT,
+        "provenance": model.provenance if model is not None else None,
+        "artifact_sha256": sha,
+        # The report describes one artifact; say so if the file was replaced.
+        "report_matches_artifact": (sha == want) if (sha and want) else None,
+        "report": report,
+        "report_reason": report_reason,
+    })
 
 
 @router.get("/anomalies/model")

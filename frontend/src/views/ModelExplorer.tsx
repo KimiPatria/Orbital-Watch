@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, fmt, type AnomalyModelInfo, type UncertaintyModelInfo } from "../api";
 import { LineChart, type Band, type Series } from "../components/LineChart";
 import { Loader } from "../components/Loader";
+import { PigatSection } from "./PigatExplorer";
 
 const COMPONENTS = [
   { key: "r", label: "radial (R)", color: "var(--series-1)" },
@@ -230,6 +231,9 @@ export function ModelExplorer() {
           />
         </div>
       )}
+
+      {/* PI-GAT: the opt-in graph model, from its frozen test benchmark */}
+      <PigatSection />
 
       {anom?.operating_point && <AnomalyCard info={anom} />}
 

@@ -18,7 +18,23 @@ fsw/target/
 data/*.sqlite3
 data/*.sqlite3-*
 data/cache/
+# PI-GAT graph dataset: large and regenerable (training/build_graph_dataset.py).
+# error_dataset.csv stays committed -- it is the labelled record.
+data/training/graph_dataset*.npz
+# PI-GAT training runs. The per-run weight JSONs (A*_s*.json, sweep_c*.json,
+# ~1.5 MB each) and checkpoints stay out; their sha256 are recorded in the
+# committed eval.json (hash_guard). The selection and one-shot test records are
+# committed: they cannot be regenerated (reruns are not bit-identical, and the
+# test split must not be read twice). See docs/pigat.md, Reproducibility.
+data/training/pigat_runs/*
+!data/training/pigat_runs/summary.json
+!data/training/pigat_runs/eval.json
+!data/training/pigat_runs/eval.txt
+!data/training/pigat_runs/review_checks.json
+!data/training/pigat_runs/pc_fix_checks.json
 *.log
+!data/training/pigat_runs/eval.log
+!data/training/pigat_runs/train.log
 
 # Secrets
 .env

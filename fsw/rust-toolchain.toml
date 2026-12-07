@@ -1,4 +1,8 @@
 [toolchain]
-channel = "stable"
+# Pinned, not "stable": CI installs whatever stable is current, so a floating
+# channel let a new clippy lint (needless_range_loop in 1.100) turn CI red on a
+# push that changed no Rust. Bump this deliberately and fix the new lints in the
+# same commit.
+channel = "1.100.1"
 components = ["rustfmt", "clippy", "llvm-tools"]
 targets = ["thumbv7em-none-eabihf"]

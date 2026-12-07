@@ -245,7 +245,13 @@ Vehicle properties are data, in `backend/vehicles.json`.
 - The client defaults to Space-Track's test host. Production needs both
   `OCW_SPACETRACK_BASE_URL` and `OCW_SPACETRACK_ALLOW_PRODUCTION=true`.
 - Requests are spaced at least 3 s apart and are never retried.
-- `train.yml` runs only when dispatched by hand.
+- Production requests are refused outside :10-:20 and :40-:50 UTC, the quiet
+  minutes Space-Track asks scripts to use.
+- No code touches `gp_history`. Bulk history comes from Space-Track's yearly
+  zip bundles (`training/load_tle_zip.py`, no API requests). New element sets
+  come from one GP query filtered on `CREATION_DATE` greater than the previous
+  check, at most once a day (`training/collect_history.py`).
+- CI never contacts Space-Track.
 
 These guards were added after a misbehaving CI job got the account suspended.
 
@@ -473,7 +479,8 @@ the graph or the physics. PI-GAT ships opt-in. v2 remains the default.
 ## 14. Reproducing the results
 
 ```bash
-python training/collect_history.py --days 90 --sample 200   # optional, needs Space-Track
+python training/load_tle_zip.py 2025.zip --sample 200       # optional: Space-Track yearly bulk zip
+python training/collect_history.py --sample 200             # optional: new Space-Track TLEs, once a day
 python training/build_error_dataset.py                      # TLE-vs-next-TLE pairs
 python training/train_uncertainty.py                        # v2 -> backend/ml_artifacts/
 python training/train_anomaly.py                            # maneuver detector

@@ -60,10 +60,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: thumbv7em-none-eabihf
-          components: clippy, rustfmt
+      # The toolchain, its components and the MCU target are pinned in
+      # fsw/rust-toolchain.toml. Install exactly that: "whatever stable is
+      # today" is how a new clippy lint turned CI red on a push with no Rust
+      # changes.
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install && rustup show active-toolchain
+        working-directory: fsw
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: fsw
@@ -133,18 +136,23 @@ jobs:
     name: fsw-renode (shard ${{ matrix.shard }}/3)
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: thumbv7em-none-eabihf
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install && rustup show active-toolchain
+        working-directory: fsw
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: fsw
+      # The self-contained portable build, not the .deb: the .deb's package
+      # dependencies do not resolve on current Ubuntu runners (apt exited 100
+      # on every run since this job was added). The portable build bundles
+      # .NET and needs no apt at all. xtask finds it through RENODE.
       - name: Install Renode
         run: |
-          wget -q https://github.com/renode/renode/releases/download/v1.16.0/renode_1.16.0_amd64.deb
-          sudo apt-get update
-          sudo apt-get install -y ./renode_1.16.0_amd64.deb
-          renode --version
+          mkdir -p "$RUNNER_TEMP/renode"
+          curl -fsSL https://github.com/renode/renode/releases/download/v1.16.0/renode-1.16.0.linux-portable-dotnet.tar.gz \
+            | tar xz -C "$RUNNER_TEMP/renode" --strip-components=1
+          echo "RENODE=$RUNNER_TEMP/renode/renode" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/renode/renode" --version
       - name: Tier 2 - short Renode windows (shard ${{ matrix.shard }}/3)
         run: cargo xtask t2 --duration 120 --shard ${{ matrix.shard }}/3
         working-directory: fsw
@@ -160,7 +168,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install && rustup show active-toolchain
+        working-directory: fsw
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: fsw

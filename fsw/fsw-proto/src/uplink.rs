@@ -267,9 +267,16 @@ impl UplinkPlan {
             ..Default::default()
         };
 
-        for i in 0..segment_count as usize {
+        // segment_count <= MAX_SEGMENTS was checked above, so take() visits
+        // exactly the decoded segments.
+        for (i, seg) in plan
+            .segments
+            .iter_mut()
+            .take(segment_count as usize)
+            .enumerate()
+        {
             let off = UPLINK_HEADER_BYTES + i * UPLINK_SEGMENT_BYTES;
-            plan.segments[i] = UplinkSegment {
+            *seg = UplinkSegment {
                 start_s: read_u32(data, off)?,
                 duration_s: read_u32(data, off + 4)?,
                 area_cm2: read_u16(data, off + 8)?,

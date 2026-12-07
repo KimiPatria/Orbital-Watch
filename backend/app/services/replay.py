@@ -10,9 +10,9 @@ historical data.
 Data path, in priority order:
 1. replay_tles (SQLite) — already cached, no network.
 2. data/replay/<scenario>_<norad>.tle — committed 3LE snapshots, so the
-   demo reproduces without a Space-Track account or re-hitting their API.
-3. Space-Track gp_history (free account, rate-limited) — first fetch only;
-   the result is written back to both caches above.
+   demo reproduces without a Space-Track account or any API request. A new
+   scenario needs its snapshot added by hand (e.g. extracted from Space-Track's
+   yearly bulk zips); this module never queries Space-Track.
 
 Archival TLEs live in their own table on purpose: tle_history is the
 training corpus, and replay-era data must never leak into model training.
@@ -128,38 +128,26 @@ def _store_tles(scenario: Scenario, norad_id: int, text: str) -> int:
 
 
 def ensure_scenario_tles(scenario: Scenario, progress: ProgressCb = lambda m: None) -> dict:
-    """Make sure both objects' archival TLEs are cached locally; fetch from
-    Space-Track only when neither the DB nor the flat-file snapshot has them."""
+    """Make sure both objects' archival TLEs are cached locally, loading them
+    from the committed flat-file snapshot when the DB doesn't have them yet.
+    Never queries Space-Track."""
     conn = get_conn()
     counts: dict[int, int] = {}
-    client = None
-    try:
-        for norad in (scenario.primary_norad, scenario.secondary_norad):
-            n = _cached_count(conn, scenario.id, norad)
-            if n:
-                counts[norad] = n
-                continue
-            path = _flat_file(scenario, norad)
-            if path.exists():
-                progress(f"loading cached archival TLEs for {norad} from {path.name}")
-                text = path.read_text()
-            else:
-                # late import: Space-Track is optional and only needed here
-                from .spacetrack import SpaceTrackClient
-
-                if client is None:
-                    client = SpaceTrackClient()
-                start = (scenario.outcome_utc - timedelta(days=scenario.window_days)).date()
-                end = (scenario.outcome_utc + timedelta(days=1)).date()
-                progress(f"space-track gp_history: {norad} {start} to {end}")
-                text = client.gp_history_tle(norad, start.isoformat(), end.isoformat())
-                REPLAY_DIR.mkdir(parents=True, exist_ok=True)
-                path.write_text(text)
-            counts[norad] = _store_tles(scenario, norad, text)
-            progress(f"cached {counts[norad]} archival TLEs for {norad}")
-    finally:
-        if client is not None:
-            client.close()
+    for norad in (scenario.primary_norad, scenario.secondary_norad):
+        n = _cached_count(conn, scenario.id, norad)
+        if n:
+            counts[norad] = n
+            continue
+        path = _flat_file(scenario, norad)
+        if not path.exists():
+            raise RuntimeError(
+                f"no archival TLE snapshot for {norad}: expected {path}. "
+                "Replay never queries Space-Track; add a 3LE snapshot "
+                "(e.g. extracted from their yearly bulk zip) at that path."
+            )
+        progress(f"loading cached archival TLEs for {norad} from {path.name}")
+        counts[norad] = _store_tles(scenario, norad, path.read_text())
+        progress(f"cached {counts[norad]} archival TLEs for {norad}")
     return counts
 
 
@@ -247,8 +235,7 @@ def run_replay(scenario_id: str, progress: ProgressCb = lambda m: None) -> dict:
     if not primary_tles or not secondary_tles:
         raise RuntimeError(
             f"no archival TLEs cached for scenario '{scenario_id}' — "
-            "set OCW_SPACETRACK_USER / OCW_SPACETRACK_PASSWORD (free account) "
-            "or drop 3LE snapshots into data/replay/"
+            "drop 3LE snapshots into data/replay/"
         )
 
     umodel = UncertaintyModel()

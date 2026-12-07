@@ -1,21 +1,41 @@
 name: screening-pipeline
 
 # Scheduled screening on GitHub's free runners. Each run also appends the
-# day's TLEs to tle_history (restored via cache), which is exactly the
-# corpus the training scripts need — running this daily builds the
-# training set for free.
+# catalog's new TLEs to tle_history, which is the corpus the training scripts
+# need: running this builds the training set for free.
+#
+# Persistence has two layers, because the first one alone lost data:
+#   1. The Actions cache holds the whole SQLite store between runs. Fast, but
+#      evicted after 7 days unused.
+#   2. Every run uploads what it newly collected (gzipped CSV, CelesTrak TLEs
+#      and the day's space-weather forecast) as assets of a monthly release,
+#      tle-archive-YYYY-MM. Release assets are outside git history, so clones
+#      stay small, and they are never evicted. If the cache is gone, the
+#      history is rebuilt from them. backend/scripts/tle_archive.py.
+# In 2026-10 GitHub disabled this workflow for 60 days of repository
+# inactivity and the cache was then evicted, losing Jul 28 - Oct 4. The last
+# step re-enables the workflow through the API each run, which keeps the
+# schedule from lapsing while nobody pushes.
 on:
   schedule:
     - cron: "17 */6 * * *" # every 6 hours
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # create and upload to the archive releases
+  actions: write  # keep-alive: re-enable this workflow
+
+# One run at a time: two runs would race on the cache and on the release.
+concurrency:
+  group: screening-pipeline
+  cancel-in-progress: false
 
 jobs:
   screen:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
@@ -28,15 +48,33 @@ jobs:
       - name: Install backend deps
         run: pip install -r backend/requirements.txt
 
-      # Best-effort persistence of the SQLite store between runs. GitHub
-      # cache can evict; the pipeline is idempotent and rebuilds current
-      # state from CelesTrak either way — only deep tle_history suffers.
       - name: Restore data store
+        id: cache
         uses: actions/cache/restore@v4
         with:
           path: data/ocw.sqlite3
           key: ocw-db-${{ github.run_id }}
           restore-keys: ocw-db-
+
+      - name: Rebuild TLE history from the archive (cache lost)
+        if: steps.cache.outputs.cache-matched-key == ''
+        run: |
+          dir="$RUNNER_TEMP/archive"; mkdir -p "$dir"
+          for tag in $(gh release list --limit 1000 --json tagName \
+                         --jq '.[].tagName | select(startswith("tle-archive-"))'); do
+            gh release download "$tag" --pattern 'tle-*.csv.gz' --dir "$dir"
+          done
+          shopt -s nullglob
+          files=("$dir"/tle-*.csv.gz)
+          if [ ${#files[@]} -gt 0 ]; then
+            python backend/scripts/tle_archive.py import "${files[@]}"
+          else
+            echo "no archive yet; starting from an empty history"
+          fi
+
+      - name: Mark the start of collection
+        id: start
+        run: echo "since=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
       - name: Run pipeline
         working-directory: backend
@@ -52,9 +90,28 @@ jobs:
           path: data/ocw.sqlite3
           key: ocw-db-${{ github.run_id }}
 
+      - name: Archive what this run collected
+        if: always() && hashFiles('data/ocw.sqlite3') != ''
+        run: |
+          out="$RUNNER_TEMP/out"; mkdir -p "$out"
+          python backend/scripts/tle_archive.py export --since "${{ steps.start.outputs.since }}" --out "$out"
+          shopt -s nullglob
+          files=("$out"/*.csv.gz)
+          if [ ${#files[@]} -eq 0 ]; then echo "nothing new to archive"; exit 0; fi
+          tag="tle-archive-$(date -u +%Y-%m)"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --latest=false --title "TLE archive $(date -u +%Y-%m)" \
+              --notes "CelesTrak GP element sets collected by the scheduled screening pipeline (tle-*.csv.gz), and each space-weather forecast vintage (swf-*.csv.gz). Load with backend/scripts/tle_archive.py import."
+          fi
+          gh release upload "$tag" "${files[@]}"
+
       - name: Upload database snapshot
         uses: actions/upload-artifact@v4
         with:
           name: ocw-db-${{ github.run_number }}
           path: data/ocw.sqlite3
           retention-days: 14
+
+      - name: Keep the schedule alive
+        if: always()
+        run: gh workflow enable pipeline.yml

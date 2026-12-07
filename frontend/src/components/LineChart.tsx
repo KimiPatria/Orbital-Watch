@@ -49,6 +49,8 @@ export function LineChart(props: {
   annotations?: XAnnotation[];
   refLines?: YRefLine[];
   bands?: Band[];
+  /** Narrow panels: no end labels (the legend names the series), slim margins. */
+  compact?: boolean;
 }) {
   const {
     series, height = 240, yLog = false, bands = [],
@@ -59,7 +61,9 @@ export function LineChart(props: {
   const [hover, setHover] = useState<Hover | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
 
-  const margin = { top: 12, right: 110, bottom: 34, left: 58 };
+  const margin = props.compact
+    ? { top: 8, right: 14, bottom: 34, left: 54 }
+    : { top: 12, right: 110, bottom: 34, left: 58 };
   const iw = Math.max(width - margin.left - margin.right, 50);
   const ih = height - margin.top - margin.bottom;
 
@@ -83,7 +87,8 @@ export function LineChart(props: {
     y0 -= padY; y1 += padY;
     const xs = (v: number) => ((v - x0) / (x1 - x0 || 1)) * iw;
     const ys = (v: number) => ih - ((tf(v) - y0) / (y1 - y0)) * ih;
-    const xTicks = Array.from({ length: 5 }, (_, i) => x0 + ((x1 - x0) * i) / 4);
+    const nx = iw < 260 ? 2 : 4;
+    const xTicks = Array.from({ length: nx + 1 }, (_, i) => x0 + ((x1 - x0) * i) / nx);
     const yTicks = Array.from({ length: 4 }, (_, i) => {
       const t = y0 + ((y1 - y0) * (i + 0.5)) / 4;
       return yLog ? 10 ** t : t;
@@ -111,18 +116,18 @@ export function LineChart(props: {
   const onMove = (e: React.MouseEvent<SVGRectElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const mx = ((e.clientX - rect.left) / rect.width) * iw;
-    const values: Hover["values"] = [];
-    let bestX = 0;
-    for (const s of series) {
-      if (!s.points.length) continue;
-      let best = s.points[0];
-      for (const p of s.points) {
-        if (Math.abs(xs(p.x) - mx) < Math.abs(xs(best.x) - mx)) best = p;
-      }
-      bestX = best.x;
-      values.push({ name: s.name, color: s.color, y: best.y, yPx: ys(best.y) });
-    }
-    if (values.length) setHover({ xPx: xs(bestX), x: bestX, values });
+    const nearest = series.filter((s) => s.points.length).map((s) => ({
+      s, p: s.points.reduce((a, b) => (Math.abs(xs(b.x) - mx) < Math.abs(xs(a.x) - mx) ? b : a)),
+    }));
+    if (!nearest.length) return;
+    const px = xs(nearest.reduce((a, b) =>
+      (Math.abs(xs(b.p.x) - mx) < Math.abs(xs(a.p.x) - mx) ? b : a)).p.x);
+    // a series that does not reach this x (observed vs forecast) has no value here
+    const here = nearest.filter(({ p }) => Math.abs(xs(p.x) - px) < 12);
+    setHover({
+      xPx: px, x: here[0].p.x,
+      values: here.map(({ s, p }) => ({ name: s.name, color: s.color, y: p.y, yPx: ys(p.y) })),
+    });
   };
 
   return (
@@ -222,11 +227,13 @@ export function LineChart(props: {
                 <circle cx={xs(end.x)} cy={ys(end.y)} r={3}
                   fill={s.color} stroke="var(--surface-1)" strokeWidth={2}
                   className="svg-pop" style={{ animationDelay: `${0.9 + si * 0.15}s` }} />
-                <text x={xs(end.x) + 8} y={(labelY ?? ys(end.y)) + 4} fontSize={11.5}
-                  fill="var(--text-secondary)" className="fade-in"
-                  style={{ animationDelay: `${0.9 + si * 0.15}s` }}>
-                  {s.name}
-                </text>
+                {!props.compact && (
+                  <text x={xs(end.x) + 8} y={(labelY ?? ys(end.y)) + 4} fontSize={11.5}
+                    fill="var(--text-secondary)" className="fade-in"
+                    style={{ animationDelay: `${0.9 + si * 0.15}s` }}>
+                    {s.name}
+                  </text>
+                )}
               </g>
             );
           })}

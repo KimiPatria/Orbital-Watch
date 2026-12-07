@@ -1,0 +1,182 @@
+{
+ "current/live": {
+  "ap": 0.3102016045238954,
+  "threshold": 12.225718387285525,
+  "events": 479,
+  "detected": 144,
+  "false_alarms": 103,
+  "recall": 0.30062630480167013,
+  "precision": 0.582995951417004,
+  "false_alarms_per_sat_year": 1.296880799887125
+ },
+ "rule/live": {
+  "ap": 0.5303083222882126,
+  "threshold": 4.2683810430804465,
+  "events": 479,
+  "detected": 250,
+  "false_alarms": 133,
+  "recall": 0.5219206680584552,
+  "precision": 0.6527415143603134,
+  "false_alarms_per_sat_year": 1.674613071698909
+ },
+ "gbm/live": {
+  "ap": 0.733122444937226,
+  "threshold": -0.8402016363765451,
+  "events": 479,
+  "detected": 319,
+  "false_alarms": 113,
+  "recall": 0.6659707724425887,
+  "precision": 0.7384259259259259,
+  "false_alarms_per_sat_year": 1.4227915571577197
+ },
+ "gbm+synth/live": {
+  "ap": 0.7174261916189308,
+  "threshold": -0.5979994665744467,
+  "events": 479,
+  "detected": 304,
+  "false_alarms": 77,
+  "recall": 0.6346555323590815,
+  "precision": 0.7979002624671916,
+  "false_alarms_per_sat_year": 0.9695128309835789
+ },
+ "scratch/live": {
+  "ap": 0.6443077672904514,
+  "threshold": -1.0378926992416382,
+  "events": 479,
+  "detected": 284,
+  "false_alarms": 152,
+  "recall": 0.592901878914405,
+  "precision": 0.6513761467889908,
+  "false_alarms_per_sat_year": 1.9138435105130387
+ },
+ "masked/live": {
+  "ap": 0.6819679658145069,
+  "threshold": -1.2339425086975098,
+  "events": 479,
+  "detected": 294,
+  "false_alarms": 83,
+  "recall": 0.6137787056367432,
+  "precision": 0.7798408488063661,
+  "false_alarms_per_sat_year": 1.0450592853459357
+ },
+ "synth/live": {
+  "ap": 0.6185630216213429,
+  "threshold": -2.054041624069214,
+  "events": 479,
+  "detected": 272,
+  "false_alarms": 140,
+  "recall": 0.5678496868475992,
+  "precision": 0.6601941747572816,
+  "false_alarms_per_sat_year": 1.7627506017883252
+ },
+ "blend(gbm)/live": {
+  "ap": 0.7131225297025251,
+  "threshold": -1.7422147024447223,
+  "events": 479,
+  "detected": 288,
+  "false_alarms": 86,
+  "recall": 0.6012526096033403,
+  "precision": 0.7700534759358288,
+  "false_alarms_per_sat_year": 1.082832512527114
+ },
+ "blend(gbm+synth)/live": {
+  "ap": 0.6911576465341633,
+  "threshold": -1.3933668843473888,
+  "events": 479,
+  "detected": 279,
+  "false_alarms": 85,
+  "recall": 0.5824634655532359,
+  "precision": 0.7664835164835165,
+  "false_alarms_per_sat_year": 1.0702414368000546
+ },
+ "current/review": {
+  "ap": 0.3102016045238954,
+  "threshold": 12.225718387285525,
+  "events": 479,
+  "detected": 144,
+  "false_alarms": 103,
+  "recall": 0.30062630480167013,
+  "precision": 0.582995951417004,
+  "false_alarms_per_sat_year": 1.296880799887125
+ },
+ "rule/review": {
+  "ap": 0.5250509169498911,
+  "threshold": 4.279881530900396,
+  "events": 479,
+  "detected": 251,
+  "false_alarms": 129,
+  "recall": 0.524008350730689,
+  "precision": 0.6605263157894737,
+  "false_alarms_per_sat_year": 1.624248768790671
+ },
+ "gbm/review": {
+  "ap": 0.8113772898352687,
+  "threshold": -1.189147847103865,
+  "events": 479,
+  "detected": 343,
+  "false_alarms": 75,
+  "recall": 0.7160751565762005,
+  "precision": 0.8205741626794258,
+  "false_alarms_per_sat_year": 0.9443306795294599
+ },
+ "gbm+synth/review": {
+  "ap": 0.8005562609177447,
+  "threshold": -0.6659086757384309,
+  "events": 479,
+  "detected": 340,
+  "false_alarms": 70,
+  "recall": 0.7098121085594989,
+  "precision": 0.8292682926829268,
+  "false_alarms_per_sat_year": 0.8813753008941626
+ },
+ "scratch/review": {
+  "ap": 0.7028377401972179,
+  "threshold": -1.1441960334777832,
+  "events": 479,
+  "detected": 331,
+  "false_alarms": 189,
+  "recall": 0.6910229645093946,
+  "precision": 0.6365384615384615,
+  "false_alarms_per_sat_year": 2.379713312414239
+ },
+ "masked/review": {
+  "ap": 0.7955258758887707,
+  "threshold": -1.1432939767837524,
+  "events": 479,
+  "detected": 341,
+  "false_alarms": 69,
+  "recall": 0.7118997912317327,
+  "precision": 0.8317073170731707,
+  "false_alarms_per_sat_year": 0.8687842251671031
+ },
+ "synth/review": {
+  "ap": 0.749923847757319,
+  "threshold": -1.969836950302124,
+  "events": 479,
+  "detected": 352,
+  "false_alarms": 147,
+  "recall": 0.7348643006263048,
+  "precision": 0.7054108216432866,
+  "false_alarms_per_sat_year": 1.8508881318777415
+ },
+ "blend(gbm)/review": {
+  "ap": 0.8176208873687838,
+  "threshold": -1.627991289694679,
+  "events": 479,
+  "detected": 357,
+  "false_alarms": 90,
+  "recall": 0.7453027139874739,
+  "precision": 0.7986577181208053,
+  "false_alarms_per_sat_year": 1.1331968154353518
+ },
+ "blend(gbm+synth)/review": {
+  "ap": 0.7983612049043326,
+  "threshold": -1.5678276906769293,
+  "events": 479,
+  "detected": 358,
+  "false_alarms": 108,
+  "recall": 0.7473903966597077,
+  "precision": 0.7682403433476395,
+  "false_alarms_per_sat_year": 1.3598361785224222
+ }
+}

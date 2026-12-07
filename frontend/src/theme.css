@@ -4,14 +4,15 @@
    with an icon or label, never color alone. */
 :root {
   color-scheme: dark;
-  --page: #0d0d0d;
-  --surface-1: #1a1a19;
-  --surface-2: #232322;
-  --text-primary: #ffffff;
-  --text-secondary: #c3c2b7;
-  --text-muted: #898781;
-  --grid: #2c2c2a;
-  --baseline: #383835;
+  /* surfaces and inks: Blueprint's dark gray ramp */
+  --page: #111418;
+  --surface-1: #1c2127;
+  --surface-2: #252a31;
+  --text-primary: #f6f7f9;
+  --text-secondary: #c5cbd3;
+  --text-muted: #8f99a8;
+  --grid: #2f343c;
+  --baseline: #404854;
   --border: rgba(255, 255, 255, 0.1);
 
   --series-1: #3987e5; /* blue */
@@ -19,10 +20,10 @@
   --series-3: #d55181; /* magenta */
   --series-4: #c98500; /* yellow */
 
-  --status-good: #0ca30c;
-  --status-warning: #fab219;
-  --status-serious: #ec835a;
-  --status-critical: #d03b3b;
+  --status-good: #32a467;
+  --status-warning: #fbb360;
+  --status-serious: #ec9a3c;
+  --status-critical: #e76a6e;
 
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
@@ -45,12 +46,13 @@ a { color: var(--series-1); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
 .app { display: flex; flex-direction: column; height: 100%; }
-.app-body { flex: 1; overflow: auto; padding: 20px 24px; }
+.app-body { flex: 1; overflow: auto; padding: 16px 20px; }
+.app-globe { flex: 1; min-height: 0; overflow: hidden; }
 
 /* ---- top bar ---- */
 .topbar {
-  display: flex; align-items: center; gap: 20px;
-  padding: 10px 24px;
+  display: flex; align-items: center; gap: 12px;
+  height: 40px; flex: none; padding: 0 12px;
   background: var(--surface-1);
   border-bottom: 1px solid var(--border);
 }
@@ -58,11 +60,13 @@ a:hover { text-decoration: underline; }
 .topbar .brand span { color: var(--series-1); }
 .topbar nav { display: flex; gap: 4px; }
 .topbar nav a {
-  color: var(--text-secondary); padding: 6px 12px; border-radius: 6px;
+  color: var(--text-secondary); padding: 5px 10px; border-radius: 3px; font-size: 13px;
 }
 .topbar nav a:hover { background: var(--surface-2); text-decoration: none; }
 .topbar nav a.active { color: var(--text-primary); background: var(--surface-2); }
 .topbar .spacer { flex: 1; }
+.topbar .bp6-button { font-family: inherit; font-size: 12px; }
+.topbar kbd { font: 11px var(--font); color: var(--text-muted); }
 
 .live-status {
   display: flex; align-items: center; gap: 8px;
@@ -101,7 +105,7 @@ table.data.nowrap-mono td.mono { white-space: nowrap; }
 .card {
   background: var(--surface-1);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 14px 16px;
 }
 .card h2 {
@@ -259,8 +263,6 @@ body::after {
   from { opacity: 0; transform: scale(0); }
   to { opacity: 1; transform: scale(1); }
 }
-
-.route-in { height: 100%; animation: rise-in 0.4s var(--ease-out); }
 
 .card { animation: rise-in 0.55s var(--ease-out) backwards; }
 .grid > *:nth-child(1) { animation-delay: 0.03s; }
@@ -440,9 +442,6 @@ button.run-btn:hover:not(:disabled)::after { left: 120%; }
 .legend .item:nth-child(4) { animation-delay: 0.24s; }
 .legend .item:nth-child(5) { animation-delay: 0.32s; }
 
-/* expanding content (briefings, generated markdown) */
-.expand-in { animation: expand-in 0.4s var(--ease-out); }
-@keyframes expand-in { from { opacity: 0; transform: translateY(-6px); } }
 
 .empty { animation: fade-in 0.6s ease; }
 
@@ -651,178 +650,6 @@ button.run-btn:hover:not(:disabled)::after { left: 120%; }
   96% { content: "link established"; }
 }
 
-/* ---- 3D stage loading cover (same backdrop family as the splash) ---- */
-.orbit-stage { position: relative; }
-.stage-cover {
-  position: absolute; inset: 0; z-index: 60;
-  display: flex; align-items: center; justify-content: center;
-  background:
-    radial-gradient(90% 70% at 50% 42%, rgba(19, 26, 37, 0.9), transparent 70%),
-    var(--page);
-}
-
-/* ---- encounter-plane reading guide ---- */
-.ep-guide {
-  margin-top: 10px;
-  display: grid; gap: 6px;
-  padding: 10px 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 12px; line-height: 1.5; color: var(--text-secondary);
-}
-.ep-guide b { color: var(--text-primary); font-weight: 600; }
-.ep-guide .k { display: inline-block; width: 15px; }
-
-/* ---- historical replay: the archive surface ----
-   Replay must never read as live monitoring. Inside .replay-scope the
-   accent color everywhere the live UI uses blue becomes archive amber
-   (always paired with the chip/label text — color is never the only
-   signal), and every panel keeps the app's motion language. */
-
-.topbar nav a.nav-replay,
-.topbar nav a.nav-replay.active { color: var(--status-warning); }
-.topbar nav a.nav-replay::after { background: var(--status-warning); }
-
-.replay-chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
-  color: var(--status-warning);
-  border: 1px dashed rgba(250, 178, 25, 0.5);
-  border-radius: 999px; padding: 3px 10px;
-  background: rgba(250, 178, 25, 0.07);
-  white-space: nowrap;
-}
-.replay-chip.dim {
-  color: var(--text-muted);
-  border-color: var(--border);
-  background: transparent;
-}
-.replay-chip.beacon { animation: replay-pulse 3.2s ease-in-out infinite; }
-@keyframes replay-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(250, 178, 25, 0); }
-  50% { box-shadow: 0 0 12px rgba(250, 178, 25, 0.35); }
-}
-
-.replay-banner { border-left: 3px solid var(--status-warning); }
-.replay-banner h1 { margin: 12px 0 4px; font-size: 20px; }
-.replay-banner-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.replay-banner-head .spacer { flex: 1; }
-
-.replay-progress {
-  margin-top: 10px; font-size: 11.5px; color: var(--status-warning);
-  animation: fade-in 0.4s ease;
-}
-
-/* scenario picker cards are buttons — inherit the card look, reset the rest */
-button.replay-scenario {
-  font: inherit; text-align: left; color: var(--text-primary);
-  cursor: pointer; display: grid; gap: 6px; justify-items: start;
-}
-.replay-scenario .replay-scenario-title { font-weight: 650; font-size: 14px; }
-.replay-scenario.selected {
-  border-color: rgba(250, 178, 25, 0.55);
-  box-shadow: 0 0 0 1px rgba(250, 178, 25, 0.25), 0 6px 24px rgba(0, 0, 0, 0.35);
-}
-.replay-outcome { margin-top: 4px; }
-
-/* archive-amber replaces live-blue for hover/accents inside the scope */
-.replay-scope .card:hover {
-  border-color: rgba(250, 178, 25, 0.4);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(250, 178, 25, 0.12);
-}
-.replay-scope .stat-tile::before {
-  background: linear-gradient(90deg, transparent 20%, var(--status-warning) 50%, transparent 80%);
-  background-size: 250% 100%;
-}
-.replay-scope table.data tbody tr:hover td:first-child {
-  box-shadow: inset 2px 0 0 var(--status-warning);
-}
-.replay-scope button.run-btn:hover:not(:disabled) {
-  border-color: var(--status-warning);
-  box-shadow: 0 0 12px rgba(250, 178, 25, 0.3);
-}
-
-/* the scope note reads as an annotated footnote, not another data panel */
-.replay-note { border-style: dashed; }
-
-/* ---- differential-drag campaigns: the planning surface ----
-   Replay is styled as an amber archive so it can't read as live monitoring.
-   Campaigns need the same separation for a different reason: they are
-   *counterfactual*. Nothing here has happened, and no flight software exists
-   to make it happen. So the accent is magenta (--series-3) and the rule is
-   simple and applied everywhere: planned quantities are DASHED. */
-.topbar nav a.nav-campaign,
-.topbar nav a.nav-campaign.active { color: var(--series-3); }
-.topbar nav a.nav-campaign::after { background: var(--series-3); }
-
-.campaign-chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px 9px; border-radius: 999px;
-  border: 1px dashed var(--series-3); color: var(--series-3);
-  font-size: 11.5px; font-weight: 600; letter-spacing: 0.3px;
-  font-family: var(--mono);
-}
-.campaign-chip.dim {
-  border-color: var(--border); color: var(--text-muted);
-  font-weight: 400; letter-spacing: 0;
-}
-.campaign-chip.ok { border-color: var(--status-good); color: var(--status-good); }
-.campaign-chip.no { border-color: var(--status-serious); color: var(--status-serious); }
-.campaign-chip.beacon { animation: campaign-pulse 3.2s ease-in-out infinite; }
-@keyframes campaign-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
-}
-
-.campaign-banner { border-left: 3px dashed var(--series-3); }
-.campaign-banner h1 { margin: 12px 0 4px; font-size: 20px; }
-.campaign-banner-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.campaign-banner-head .spacer { flex: 1; }
-
-.campaign-progress {
-  margin-top: 10px; font-size: 12.5px; color: var(--series-3);
-}
-
-button.campaign-pick {
-  text-align: left; cursor: pointer; border-style: dashed;
-}
-.campaign-pick .campaign-pick-title { font-weight: 650; font-size: 14px; }
-.campaign-pick.selected {
-  border-color: var(--series-3);
-  box-shadow: 0 0 0 1px var(--series-3) inset;
-}
-
-.campaign-verdict { border-left: 3px solid var(--status-serious); }
-.campaign-verdict.ok { border-left-color: var(--status-good); }
-
-/* the assumption note is a warning about the data, not a data panel */
-.campaign-assumption {
-  margin-top: 10px; padding: 8px 10px; line-height: 1.5;
-  border: 1px dashed var(--border); border-radius: 6px;
-  color: var(--text-muted);
-}
-
-.campaign-hex {
-  margin-top: 10px; padding: 8px 10px;
-  background: var(--surface-2); border: 1px dashed var(--border);
-  border-radius: 6px; font-size: 11px; line-height: 1.6;
-  word-break: break-all; color: var(--text-secondary);
-  max-height: 120px; overflow-y: auto;
-}
-
-/* every card in the scope is dashed — the visual invariant for "planned" */
-.campaign-scope .card { border-style: dashed; }
-.campaign-scope .stat-tile::before { background: var(--series-3); }
-.campaign-scope table.data tbody tr:hover td:first-child {
-  box-shadow: inset 2px 0 0 var(--series-3);
-}
-.campaign-scope button.run-btn:hover:not(:disabled) {
-  border-color: var(--series-3);
-  box-shadow: 0 0 12px rgba(213, 81, 129, 0.3);
-}
-.campaign-note { border-style: dashed; }
-
 /* ---- reduced motion: collapse everything ---- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -840,8 +667,6 @@ button.campaign-pick {
    level down. The accent is the live blue rather than the planning magenta,
    with a standing caveat in the banner because "happened" here means happened
    in an emulator. */
-.topbar nav a.nav-fsw,
-.topbar nav a.nav-fsw.active { color: var(--series-1); }
 
 .fsw-scope { display: flex; flex-direction: column; gap: 14px; }
 

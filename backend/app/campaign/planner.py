@@ -82,6 +82,7 @@ from ..core import events
 from ..core.config import settings
 from ..core.db import get_conn, tx
 from ..ml.uncertainty import UncertaintyModel
+from . import density as campaign_density
 # Same code path as live screening and replay — imported, not copied, so a
 # planned trajectory is scored by exactly the physics that flagged the event.
 from ..services.screening import _build_event, _refine_window
@@ -273,12 +274,10 @@ def measure_authority(tle: ParsedTLE, vehicle: vehicles.VehicleProperties,
     which happens on bad fits and high orbits) the physical model takes
     over and the provenance says so.
     """
-    alt = mean_altitude_km(tle)
     speed = orbital_speed_m_s(tle)
-    physical = atmosphere.drag_acceleration(
-        alt, speed, vehicle.cd_area_over_mass_nominal,
-        conditions["f107"], conditions["f107_81"], conditions["ap"],
-    )
+    # the learned correction where valid (campaign/density.py, docs/density.md)
+    rho = campaign_density.density(tle, conditions)["rho"]
+    physical = 0.5 * rho * vehicle.cd_area_over_mass_nominal * speed * speed
     measured = measure_sgp4_drag_accel(tle)
     if measured is None:
         return DragAuthority(
@@ -306,7 +305,7 @@ def _budget(tle: ParsedTLE, authority: DragAuthority, schedule: DragSchedule,
     h_km = atmosphere.scale_height_km(alt, conditions["f107"], conditions["f107_81"],
                                       conditions["ap"])
     return UncertaintyBudget(
-        density=atmosphere.density_uncertainty_factor(alt, forecast_lead_days),
+        density=campaign_density.uncertainty_factor(tle, conditions, forecast_lead_days),
         execution=settings.campaign_sigma_execution,
         model_disagreement=authority.model_disagreement or 0.0,
         # The campaign lowers its own orbit, which raises the density it
@@ -583,9 +582,8 @@ def plan_campaign(conjunction_id: int, now: datetime | None = None,
         displacement calculation."""
         mid = now + timedelta(seconds=(start_s + end_s) / 2.0)
         c = spaceweather.conditions_for(mid.date(), conn) or conditions
-        ref = atmosphere.density_kg_m3(alt, conditions["f107"], conditions["f107_81"],
-                                       conditions["ap"])
-        cur = atmosphere.density_kg_m3(alt, c["f107"], c["f107_81"], c["ap"])
+        ref = campaign_density.density(asset, conditions, now, conn)["rho"]
+        cur = campaign_density.density(asset, c, mid, conn)["rho"]
         return cur / ref if ref > 0 else 1.0
 
     authority = measure_authority(asset, vehicle, conditions)
@@ -670,6 +668,7 @@ def plan_campaign(conjunction_id: int, now: datetime | None = None,
                         pc_before=baseline.pc, miss_before_km=baseline.miss_km,
                         tca_before=baseline.tca.isoformat(),
                         drag_authority=authority.to_dict(),
+                        density=campaign_density.density(asset, conditions, now, conn),
                         vehicle=vehicle.to_dict(),
                         baseline=_baseline_dict(baseline, ev, screening_drift_km),
                         detail=diag["detail"])
@@ -746,6 +745,7 @@ def plan_campaign(conjunction_id: int, now: datetime | None = None,
         "uncertainty_budget": best.budget.to_dict(),
         "drag_authority": authority.to_dict(),
         "vehicle": vehicle.to_dict(),
+        "density": campaign_density.density(asset, conditions, now, conn),
         "space_weather": {
             "at_start": conditions,
             "forecast_days_in_window": forecast_days,
@@ -975,7 +975,7 @@ def save_campaign(plan: dict) -> int:
     conn = get_conn()
     plan_id = _next_plan_id(conn, plan["asset_norad"])
     detail = {k: plan.get(k) for k in (
-        "decision_curve", "timeline", "uncertainty_budget", "drag_authority",
+        "decision_curve", "timeline", "uncertainty_budget", "drag_authority", "density",
         "vehicle", "space_weather", "model_validity", "thresholds",
         "geometry_after", "geometry_before", "miss_after_pessimistic_km",
         "tca_before", "detail",

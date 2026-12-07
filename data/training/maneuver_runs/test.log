@@ -1,0 +1,26 @@
+live
+  blend              AP 0.742 [0.635, 0.826]  blend minus this [+0.000, +0.000]
+  transformer        AP 0.676 [0.565, 0.774]  blend minus this [+0.043, +0.089]
+  gradient boosting  AP 0.763 [0.667, 0.837]  blend minus this [-0.049, +0.007]
+  robust z rule      AP 0.528 [0.426, 0.641]  blend minus this [+0.140, +0.274]
+  current            AP 0.242 [0.181, 0.326]  blend minus this [+0.375, +0.585]
+  blend at its threshold: {'threshold': -1.5025071665886958, 'events': 274, 'detected': 205, 'false_alarms': 94, 'recall': 0.7481751824817519, 'precision': 0.68561872909699, 'false_alarms_per_sat_year': 2.8126657839084883}
+  current at its threshold: {'threshold': 21.886, 'events': 274, 'detected': 42, 'false_alarms': 19, 'recall': 0.15328467153284672, 'precision': 0.6885245901639344, 'false_alarms_per_sat_year': 0.5685175520666094}
+    CryoSat-2    120/144 found, 2 false
+    Haiyang-2A   28/54 found, 72 false
+    Fengyun-2F   53/65 found, 19 false
+    Fengyun-2H   4/11 found, 1 false
+  debris that cannot burn: 5 alarms in 5.2 object-years (20 objects)
+review
+  blend              AP 0.771 [0.670, 0.852]  blend minus this [+0.000, +0.000]
+  transformer        AP 0.731 [0.627, 0.818]  blend minus this [+0.018, +0.062]
+  gradient boosting  AP 0.753 [0.655, 0.834]  blend minus this [-0.012, +0.049]
+  robust z rule      AP 0.525 [0.421, 0.638]  blend minus this [+0.155, +0.330]
+  current            AP 0.242 [0.181, 0.326]  blend minus this [+0.411, +0.612]
+  blend at its threshold: {'threshold': -1.825975445763091, 'events': 274, 'detected': 227, 'false_alarms': 104, 'recall': 0.8284671532846716, 'precision': 0.6858006042296072, 'false_alarms_per_sat_year': 3.1118855481540724}
+  current at its threshold: {'threshold': 21.886, 'events': 274, 'detected': 42, 'false_alarms': 19, 'recall': 0.15328467153284672, 'precision': 0.6885245901639344, 'false_alarms_per_sat_year': 0.5685175520666094}
+    CryoSat-2    130/144 found, 4 false
+    Haiyang-2A   33/54 found, 73 false
+    Fengyun-2F   58/65 found, 26 false
+    Fengyun-2H   6/11 found, 1 false
+  debris that cannot burn: 10 alarms in 5.2 object-years (20 objects)

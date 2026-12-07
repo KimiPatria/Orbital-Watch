@@ -9,11 +9,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@blueprintjs/core": "^6.23.3",
+    "@blueprintjs/select": "^6.4.5",
     "@react-three/drei": "^9.114.0",
     "@react-three/fiber": "^8.17.10",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.0",
+    "satellite.js": "^5.0.0",
     "three": "^0.170.0",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2"

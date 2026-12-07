@@ -1,0 +1,160 @@
+/* The globe console. Follows Blueprint's desktop-density conventions: a 4px
+   grid, 12-13px type, 24px controls, hairline dividers instead of cards, and
+   colour reserved for state. Surfaces come from Blueprint's dark gray ramp. */
+
+.oc {
+  --oc-bg: var(--bp-palette-black);
+  --oc-panel: var(--bp-palette-dark-gray-1);
+  --oc-raised: var(--bp-palette-dark-gray-2);
+  --oc-line: rgba(255, 255, 255, 0.1);
+  --oc-text: var(--bp-palette-light-gray-5);
+  --oc-dim: var(--bp-palette-gray-4);
+  --oc-faint: var(--bp-palette-gray-3);
+  height: 100%; min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr) auto;
+  grid-template-areas: "left stage right" "left dock right";
+  background: var(--oc-bg); color: var(--oc-text);
+  font-size: 12px; line-height: 1.35;
+}
+
+/* ---- left: icon rail + list panel ---- */
+.oc-left { grid-area: left; display: flex; min-height: 0; border-right: 1px solid var(--oc-line); background: var(--oc-panel); }
+.oc-rail { width: 44px; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 4px; border-right: 1px solid var(--oc-line); }
+.oc-rail .bp6-button { width: 36px; height: 36px; position: relative; }
+.oc-rail .count {
+  position: absolute; right: 1px; bottom: 1px; min-width: 14px; padding: 0 3px;
+  font: 600 9px/13px var(--mono); text-align: center; border-radius: 7px;
+  background: var(--bp-palette-dark-gray-5); color: var(--oc-text);
+}
+.oc-panel { width: 336px; display: flex; flex-direction: column; min-height: 0; }
+.oc-panel > header, .oc-right > header {
+  flex: none; display: flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 4px 8px 4px 12px; border-bottom: 1px solid var(--oc-line);
+}
+.oc-panel > header h2 { margin: 0; font-size: 13px; font-weight: 600; flex: 1; }
+.oc-panel > header h2 small { font-weight: 400; color: var(--oc-faint); margin-left: 6px; }
+.oc-scroll { flex: 1; min-height: 0; overflow: auto; overflow-x: hidden; }
+.oc-tools { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-bottom: 1px solid var(--oc-line); }
+
+/* ---- centre ---- */
+.oc-stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #07090c; }
+.oc-stage canvas { display: block; outline: none; }
+.oc-float { position: absolute; z-index: 5; pointer-events: none; }
+.oc-float > * { pointer-events: auto; }
+.oc-float.tl { left: 8px; top: 8px; } .oc-float.tr { right: 8px; top: 8px; }
+.oc-float.bl { left: 8px; bottom: 8px; } .oc-float.br { right: 8px; bottom: 8px; }
+.oc-float .glass {
+  background: rgba(28, 33, 39, 0.86); border: 1px solid var(--oc-line); border-radius: 4px; padding: 6px 8px;
+}
+.oc-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.oc-labels span {
+  position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform;
+  font: 500 11px/1.2 var(--font); color: #dce0e5; text-shadow: 0 0 3px #000, 0 0 6px #000; padding-left: 9px;
+}
+.oc-labels span.sel { color: #fff; font-weight: 650; }
+.oc-labels span.obj { color: #ff9cc2; }
+.oc-labels span.nb { color: #7ae1d8; }
+.oc-legend { display: grid; gap: 3px; color: var(--oc-dim); }
+.oc-legend div { display: flex; align-items: center; gap: 6px; }
+.oc-legend i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.oc-legend i.line { height: 2px; width: 14px; border-radius: 1px; }
+.oc-legend i.ramp { width: 90px; height: 6px; border-radius: 1px; }
+
+/* ---- bottom dock ---- */
+.oc-dock { grid-area: dock; border-top: 1px solid var(--oc-line); background: var(--oc-panel); min-width: 0; }
+.oc-transport { display: flex; align-items: center; gap: 2px 8px; flex-wrap: wrap; min-height: 34px; padding: 0 8px; border-bottom: 1px solid var(--oc-line); }
+.oc-transport .bp6-tag { flex: none; }
+.oc-transport .bp6-tab-list { gap: 14px; }
+.oc-transport .bp6-tab { margin: 0; font-size: 12px; line-height: 32px; }
+.oc-transport .now { font: 600 13px var(--mono); white-space: nowrap; }
+.oc-transport .grow { flex: 1; }
+.oc-dock-body { height: 178px; position: relative; overflow: hidden; }
+/* dock charts sit side by side; each .cell is titled */
+.oc-cells { display: flex; height: 100%; }
+.oc-cells > .cell { flex: 1 1 0; min-width: 0; padding: 6px 8px 0; border-left: 1px solid var(--oc-line); overflow: hidden; }
+.oc-cells > .cell:first-child { border-left: 0; }
+.oc-cells > .cell.narrow { flex: 0 0 250px; overflow-y: auto; }
+.oc-cells h3 { margin: 0 0 2px; font-size: 11px; font-weight: 600; color: var(--oc-dim); }
+.oc-cells .legend { margin-top: 0; gap: 10px; position: absolute; top: 6px; right: 10px; }
+.oc-cells .cell { position: relative; }
+.oc-tooltip {
+  position: absolute; z-index: 20; pointer-events: none; white-space: nowrap;
+  background: var(--bp-palette-dark-gray-5); border-radius: 3px; padding: 5px 8px; color: var(--oc-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.oc-tooltip small { color: var(--oc-dim); display: block; }
+
+/* ---- right: inspector ---- */
+.oc-right { grid-area: right; width: 388px; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--oc-line); background: var(--oc-panel); }
+.oc-right > header { display: block; padding: 8px 12px; }
+.oc-title { display: flex; align-items: flex-start; gap: 8px; }
+.oc-title > div { flex: 1; min-width: 0; }
+.oc-title h1 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.oc-title p { margin: 2px 0 0; color: var(--oc-dim); }
+.oc-right .bp6-tabs { flex: none; }
+.oc-right .bp6-tab-list { padding: 0 12px; border-bottom: 1px solid var(--oc-line); gap: 16px; }
+.oc-right .bp6-tab { font-size: 12px; line-height: 30px; }
+
+/* ---- blocks, rows, figures ---- */
+.oc-block.bp6-section { background: none; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--oc-line); }
+.oc-block.bp6-section.bp6-compact .bp6-section-header { min-height: 30px; padding: 0 8px 0 12px; border: 0; gap: 8px; box-shadow: none; }
+.oc-block .bp6-section-header-title { font-size: 12px; font-weight: 600; }
+.oc-block.bp6-section.bp6-compact .bp6-section-card.bp6-padded { padding: 2px 12px 10px; }
+.oc-block.bp6-section .bp6-section-card { border: 0; background: none; box-shadow: none; }
+.oc-block.bp6-section .bp6-section-card:not(.bp6-padded) { padding: 0 0 4px; }
+.oc-block.planned { border-left: 2px dashed var(--series-3); }
+
+.oc-kv { margin: 0; }
+.oc-kv > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.oc-kv dt { color: var(--oc-dim); flex: none; }
+.oc-kv dt .hinted { border-bottom: 1px dotted var(--oc-faint); cursor: help; }
+.oc-kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+.oc-tip { display: block; max-width: 280px; font-size: 12px; }
+
+.oc-figures { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; background: var(--oc-line); border: 1px solid var(--oc-line); border-radius: 3px; overflow: hidden; margin: 2px 0 8px; }
+.oc-figures > div { background: var(--oc-panel); padding: 6px 8px; min-width: 0; }
+.oc-figures span, .oc-figures small { display: block; color: var(--oc-dim); font-size: 11px; }
+.oc-figures b { display: block; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.oc-figures .tone-danger b { color: var(--bp-palette-red-5); }
+.oc-figures .tone-warning b { color: var(--bp-palette-orange-5); }
+.oc-figures .tone-success b { color: var(--bp-palette-green-5); }
+
+.oc-note { margin: 6px 0 0; color: var(--oc-dim); line-height: 1.45; }
+.oc-note.warn { color: var(--bp-palette-orange-5); }
+.oc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.oc-hex { font: 11px/1.5 var(--mono); word-break: break-all; color: var(--oc-dim); max-height: 96px; overflow: auto; margin: 6px 0 0; }
+
+/* ---- dense table (use with a plain <table>) ---- */
+.oc-table { width: 100%; border-collapse: collapse; }
+.oc-table th { position: sticky; top: 0; z-index: 1; background: var(--oc-panel); text-align: left; font-weight: 500; color: var(--oc-faint); padding: 4px 6px; box-shadow: inset 0 -1px var(--oc-line); white-space: nowrap; }
+.oc-table td { padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-variant-numeric: tabular-nums; }
+.oc-table th:first-child, .oc-table td:first-child { padding-left: 12px; }
+.oc-table th:last-child, .oc-table td:last-child { padding-right: 12px; }
+.oc-table .r { text-align: right; }
+.oc-table tr.click { cursor: pointer; }
+.oc-table tr.click:hover td { background: rgba(143, 153, 168, 0.15); }
+.oc-table tr.sel td { background: rgba(45, 114, 210, 0.28); }
+.oc-table td small { display: block; color: var(--oc-faint); }
+.oc-clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 0; width: 100%; }
+
+/* ---- virtual event list ---- */
+.oc-list { position: relative; }
+.oc-ev { position: absolute; left: 0; right: 0; height: 38px; padding: 3px 12px 3px 9px; border: 0; border-left: 3px solid transparent; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+.oc-ev:hover { background: rgba(143, 153, 168, 0.15); }
+.oc-ev.sel { background: rgba(45, 114, 210, 0.28); }
+.oc-ev b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-ev span { color: var(--oc-dim); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oc-ev .r { text-align: right; }
+.oc-ev:focus-visible { outline: 2px solid var(--bp-palette-blue-4); outline-offset: -2px; }
+
+/* Blueprint sizes its controls for 14px text; the console runs at 12 */
+.oc .bp6-button, .oc .bp6-input, .oc .bp6-html-select select, .oc .bp6-control { font-family: inherit; font-size: 12px; }
+
+/* charts reused from src/components, retuned for panel density */
+.oc-dock .chart-tooltip { transform: translate(-50%, 0); animation: none; }
+.oc .chart-tooltip { background: var(--bp-palette-dark-gray-5); }
+.oc .legend .item { font-size: 11px; }
+.oc .briefing-md { font-size: 12.5px; max-width: none; }
+
+@media (max-width: 1180px) { .oc-panel { width: 288px; } .oc-right { width: 340px; } }

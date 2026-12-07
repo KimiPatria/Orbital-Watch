@@ -1,0 +1,4 @@
+# Training only (density study, docs/density.md); the backend never imports these.
+-r requirements-pigat.txt
+scikit-learn>=1.5
+cdflib>=1.3

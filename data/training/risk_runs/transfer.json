@@ -1,0 +1,14 @@
+{
+ "events": 883,
+ "high": 22,
+ "pairs": 516,
+ "ap_model": 0.14800962957431596,
+ "ap_latest": 0.4453164658612297,
+ "ap_diff_ci": [
+  -0.5300644661674292,
+  -0.07794130938772054
+ ],
+ "better_than_latest": false,
+ "note": "On 883 of this system's own passes (22 ending at 1e-6 or above), it ranked them worse than their latest Pc does (average precision 0.15 against 0.45; difference 95% interval -0.53 to -0.08).",
+ "brier_model": 0.024710012467031157
+}

@@ -122,6 +122,11 @@ class Settings(BaseSettings):
     # come from atmosphere.density_uncertainty_factor, which owns them — and
     # the SGP4-vs-physical model disagreement is measured per object.
     campaign_sigma_execution: float = 0.15
+    # Planner density: "learned" applies the correction trained on Swarm densities
+    # (ml_artifacts/density_model.json, docs/density.md) where it is valid; "app" keeps
+    # atmosphere.density_kg_m3. Either way, inside the trained altitudes the density
+    # error charged to the displacement is the measured one, not the assumed 25%.
+    density_model: str = "learned"
 
     # --- position-uncertainty model ---
     # "quantile" = the v2 quantile-regression + conformal artifact (default).

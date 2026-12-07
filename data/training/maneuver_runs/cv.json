@@ -1,0 +1,102 @@
+{
+ "current/live": {
+  "ap": 0.3102016045238954,
+  "threshold": 12.225718387285525,
+  "events": 479,
+  "detected": 144,
+  "false_alarms": 103,
+  "recall": 0.30062630480167013,
+  "precision": 0.582995951417004,
+  "false_alarms_per_sat_year": 1.296880799887125
+ },
+ "rule/live": {
+  "ap": 0.5303083222882126,
+  "threshold": 4.2683810430804465,
+  "events": 479,
+  "detected": 250,
+  "false_alarms": 133,
+  "recall": 0.5219206680584552,
+  "precision": 0.6527415143603134,
+  "false_alarms_per_sat_year": 1.674613071698909
+ },
+ "gbm/live": {
+  "ap": 0.7213355984192074,
+  "threshold": -0.6861407793713384,
+  "events": 479,
+  "detected": 297,
+  "false_alarms": 79,
+  "recall": 0.6200417536534447,
+  "precision": 0.7898936170212766,
+  "false_alarms_per_sat_year": 0.9946949824376977
+ },
+ "gbm+synth/live": {
+  "ap": 0.7385701936975915,
+  "threshold": -0.31942276772184325,
+  "events": 479,
+  "detected": 298,
+  "false_alarms": 49,
+  "recall": 0.6221294363256785,
+  "precision": 0.8587896253602305,
+  "false_alarms_per_sat_year": 0.6169627106259138
+ },
+ "masked/live": {
+  "ap": 0.6687911188564456,
+  "threshold": -1.6330299377441406,
+  "events": 479,
+  "detected": 286,
+  "false_alarms": 102,
+  "recall": 0.5970772442588727,
+  "precision": 0.7371134020618557,
+  "false_alarms_per_sat_year": 1.2842897241600655
+ },
+ "current/review": {
+  "ap": 0.3102016045238954,
+  "threshold": 12.225718387285525,
+  "events": 479,
+  "detected": 144,
+  "false_alarms": 103,
+  "recall": 0.30062630480167013,
+  "precision": 0.582995951417004,
+  "false_alarms_per_sat_year": 1.296880799887125
+ },
+ "rule/review": {
+  "ap": 0.5250509169498911,
+  "threshold": 4.279881530900396,
+  "events": 479,
+  "detected": 251,
+  "false_alarms": 129,
+  "recall": 0.524008350730689,
+  "precision": 0.6605263157894737,
+  "false_alarms_per_sat_year": 1.624248768790671
+ },
+ "gbm/review": {
+  "ap": 0.7996313228625029,
+  "threshold": -1.4720908010356955,
+  "events": 479,
+  "detected": 352,
+  "false_alarms": 97,
+  "recall": 0.7348643006263048,
+  "precision": 0.7839643652561247,
+  "false_alarms_per_sat_year": 1.221334345524768
+ },
+ "gbm+synth/review": {
+  "ap": 0.803970449561139,
+  "threshold": -0.7519475199996428,
+  "events": 479,
+  "detected": 340,
+  "false_alarms": 58,
+  "recall": 0.7098121085594989,
+  "precision": 0.8542713567839196,
+  "false_alarms_per_sat_year": 0.730282392169449
+ },
+ "masked/review": {
+  "ap": 0.8033668055740715,
+  "threshold": -1.3917291164398193,
+  "events": 479,
+  "detected": 349,
+  "false_alarms": 85,
+  "recall": 0.7286012526096033,
+  "precision": 0.804147465437788,
+  "false_alarms_per_sat_year": 1.0702414368000546
+ }
+}

@@ -226,9 +226,9 @@ def conjunction_encounter(conj_id: int) -> dict:
     0.5 s. The dense grid matters: at ~7.6 km/s a 60 s step moves an object
     ~450 km per sample, far coarser than a km-scale miss distance.
 
-    Tracks are re-propagated from *current* TLEs, so positions at TCA can
-    drift slightly from the stored screening geometry if a fresher TLE has
-    arrived since — the frontend says so rather than hiding it."""
+    Tracks come from the TLEs the event was screened with (`tle_source`
+    "screening"), falling back to current TLEs when the history no longer
+    holds them; see `encounter_view.screening_pair`."""
     conn = get_conn()
     row = conn.execute("SELECT * FROM conjunctions WHERE id=?", (conj_id,)).fetchone()
     if row is None:
@@ -237,12 +237,11 @@ def conjunction_encounter(conj_id: int) -> dict:
     if tca.tzinfo is None:
         tca = tca.replace(tzinfo=timezone.utc)
 
-    pair = []
-    for role, col in (("asset", "asset_norad"), ("object", "object_norad")):
-        tle = _get_tle(conn, row[col])
+    asset, obj, source = encounter_view.screening_pair(conn, row)
+    for role, col, tle in (("asset", "asset_norad", asset), ("object", "object_norad", obj)):
         if tle is None:
-            raise HTTPException(404, f"no current TLE for {role} {row[col]}")
-        pair.append((role, row[col], tle))
+            raise HTTPException(404, f"no TLE for {role} {row[col]}")
+    pair = [("asset", row["asset_norad"], asset), ("object", row["object_norad"], obj)]
 
     return {
         "id": conj_id,
@@ -250,6 +249,8 @@ def conjunction_encounter(conj_id: int) -> dict:
         "miss_km": row["miss_km"],
         "rel_speed_kms": row["rel_speed_kms"],
         "pc": row["pc"],
+        "tle_source": source,
+        "pair": encounter_view.pair_tles(asset, obj),
         **encounter_view.encounter_tracks(pair, tca),
     }
 
@@ -261,10 +262,10 @@ def conjunction_encounter_uncertainty(conj_id: int) -> dict:
     its principal axes, the encounter-plane frame and combined plane
     covariance, and the Pc each model gives -- the 3D inspector draws these.
 
-    Same current TLEs as `/encounter`, at the TCA refined from them (the
-    stored TCA is whole seconds), so the ellipsoids sit on the drawn tracks.
-    The Pc is recomputed with the screening chain's `pc_band`; it can differ
-    from the stored screening Pc if a fresher TLE has arrived since. Separate
+    Same TLEs as `/encounter`, at the TCA refined from them (the stored TCA is
+    whole seconds), so the ellipsoids sit on the drawn tracks. The Pc is
+    recomputed with the screening chain's `pc_band`; with `tle_source`
+    "screening" the v2 value reproduces the stored one. Separate
     from `/encounter` because PI-GAT's first query on a snapshot day builds
     the catalogue context (~8 s), and the tracks should not wait for it."""
     conn = get_conn()
@@ -274,13 +275,14 @@ def conjunction_encounter_uncertainty(conj_id: int) -> dict:
     tca = datetime.fromisoformat(row["tca"])
     if tca.tzinfo is None:
         tca = tca.replace(tzinfo=timezone.utc)
-    asset, obj = _get_tle(conn, row["asset_norad"]), _get_tle(conn, row["object_norad"])
+    asset, obj, source = encounter_view.screening_pair(conn, row)
     if asset is None or obj is None:
-        raise HTTPException(404, "no current TLE for one of the objects")
+        raise HTTPException(404, "no TLE for one of the objects")
     tca = encounter_view.refine_tca(asset, obj, planner._locate_tca(asset, obj, tca) or tca)
     hbr_km = (row["hbr_m"] or 2 * settings.hbr_payload_m) / 1000.0
     out = encounter_view.uncertainty_at_tca(asset, obj, tca, hbr_km, encounter_view.default_models())
     out["stored_pc"] = row["pc"]
+    out["tle_source"] = source
     return _json_clean(out)
 
 
@@ -372,6 +374,26 @@ def object_groundtrack(norad_id: int, minutes: float = 100.0, step_s: float = 30
 
 # ----------------------------------------------------------------- orbits ---
 
+def track_uncertainty(umodel, tle, at: datetime) -> dict:
+    """The served model's nominal RSW covariance for one TLE at `at`, as the
+    1-sigma widths and principal axes the 3D view draws. Never raises: a track
+    without an ellipsoid is better than a failed view."""
+    try:
+        band = umodel.sigma_band_for_tle(tle, at)
+        cov = encounter_view._band_cov_rsw(band, "nominal")
+        age = float(tle_age_days(tle.epoch, at))
+        return {
+            "age_days": age,
+            # before its epoch a TLE is not a forecast, and has no modelled error
+            "extrapolated": not 0.0 <= age <= MODEL_MAX_TRAINED_AGE_DAYS,
+            "sigma_rsw_km": [float(math.sqrt(max(cov[i, i], 0.0))) for i in range(3)],
+            "axes_rsw": encounter_view._principal_axes(cov),
+            "context_mode": band.get("context_mode"),
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
+
 @router.get("/orbits")
 def orbits(
     ids: str = Query(description="comma-separated NORAD ids"),
@@ -404,25 +426,11 @@ def orbits(
             [round(float(x), 3) for x in r[i]]
             for i in range(len(dts)) if e[i] == 0
         ]
-        unc = None
-        try:
-            band = umodel.sigma_band_for_tle(tle, start)
-            cov = encounter_view._band_cov_rsw(band, "nominal")
-            age = float(tle_age_days(tle.epoch, start))
-            unc = {
-                "age_days": age,
-                "extrapolated": age > MODEL_MAX_TRAINED_AGE_DAYS,
-                "sigma_rsw_km": [float(math.sqrt(max(cov[i, i], 0.0))) for i in range(3)],
-                "axes_rsw": encounter_view._principal_axes(cov),
-                "context_mode": band.get("context_mode"),
-            }
-        except Exception as exc:  # noqa: BLE001 -- a track without an ellipsoid, not a failed view
-            unc = {"error": f"{type(exc).__name__}: {exc}"}
         tracks.append({
             "norad_id": norad,
             "name": tle.name,
             "points_teme_km": pts,
-            "uncertainty": unc,
+            "uncertainty": track_uncertainty(umodel, tle, start),
         })
     return _json_clean({
         "t0": start.isoformat(),

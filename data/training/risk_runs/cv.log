@@ -1,0 +1,12 @@
+fold 0: 279 s
+fold 1: 321 s
+fold 2: 288 s
+fold 3: 262 s
+fold 4: 294 s
+  gbm-full               L 3.451 (MSE_HR 1.298, F2 0.376)  AP 0.304  Brier 0.0070  10-90% covers 0.92
+  gbm-portable           L 3.755 (MSE_HR 1.298, F2 0.346)  AP 0.260  Brier 0.0070  10-90% covers 0.93
+  net                    L 4.587 (MSE_HR 1.298, F2 0.283)  AP 0.165  Brier 0.0074  10-90% covers 0.93
+  net-pretrained         L 5.914 (MSE_HR 1.297, F2 0.219)  AP 0.144  Brier 0.0077  10-90% covers 0.92
+  naive                  L 0.804 (MSE_HR 0.330, F2 0.411)  AP 0.125  Brier 0.0338  10-90% covers 0.56
+  blend(net)             L 3.669 (MSE_HR 1.298, F2 0.354)  AP 0.254  Brier 0.0070  10-90% covers 0.93
+  blend(net-pretrained)  L 3.503 (MSE_HR 1.298, F2 0.370)  AP 0.255  Brier 0.0071  10-90% covers 0.92

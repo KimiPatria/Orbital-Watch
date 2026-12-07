@@ -1,0 +1,17 @@
+['Jason-1', 'Fengyun-2D'] masked: 243 s
+['Jason-2', 'Sentinel-6A'] masked: 208 s
+['Jason-3', 'SARAL', 'Fengyun-2E'] masked: 180 s
+['TOPEX', 'Fengyun-4A'] masked: 184 s
+['Sentinel-3A', 'Sentinel-3B'] masked: 190 s
+live
+  current              AP 0.310   best F1: recall 0.30 precision 0.58
+  rule                 AP 0.530   best F1: recall 0.52 precision 0.65
+  gbm                  AP 0.721   best F1: recall 0.62 precision 0.79
+  gbm+synth            AP 0.739   best F1: recall 0.62 precision 0.86
+  masked               AP 0.669   best F1: recall 0.60 precision 0.74
+review
+  current              AP 0.310   best F1: recall 0.30 precision 0.58
+  rule                 AP 0.525   best F1: recall 0.52 precision 0.66
+  gbm                  AP 0.800   best F1: recall 0.73 precision 0.78
+  gbm+synth            AP 0.804   best F1: recall 0.71 precision 0.85
+  masked               AP 0.803   best F1: recall 0.73 precision 0.80

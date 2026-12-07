@@ -1,7 +1,8 @@
-"""Weak labels for evaluating the maneuver detector.
+"""Weak labels for evaluating the per-step maneuver detector.
 
-No operator publishes a maneuver log for the public catalog, so there is no
-ground truth to score against. There is, however, a population that *cannot*
+Operators publish burn logs for only a handful of satellites (the sequence
+detector is trained on 15 of them: docs/maneuver.md), none of them in this
+catalogue's deep history. There is, however, a population that *cannot*
 maneuver: debris fragments and spent rocket bodies have no propulsion. Every
 flag on one of those is a false positive, and the SATCAT already tells us
 which objects they are (`objects.object_type`, ingested by services/ingest.py).

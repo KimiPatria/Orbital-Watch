@@ -1,0 +1,35 @@
+['Jason-1', 'Fengyun-2D'] scratch: 36 s
+['Jason-1', 'Fengyun-2D'] masked: 211 s
+['Jason-1', 'Fengyun-2D'] synth: 301 s
+['Jason-2', 'Sentinel-6A'] scratch: 35 s
+['Jason-2', 'Sentinel-6A'] masked: 217 s
+['Jason-2', 'Sentinel-6A'] synth: 341 s
+['Jason-3', 'SARAL', 'Fengyun-2E'] scratch: 35 s
+['Jason-3', 'SARAL', 'Fengyun-2E'] masked: 189 s
+['Jason-3', 'SARAL', 'Fengyun-2E'] synth: 294 s
+['TOPEX', 'Fengyun-4A'] scratch: 34 s
+['TOPEX', 'Fengyun-4A'] masked: 218 s
+['TOPEX', 'Fengyun-4A'] synth: 337 s
+['Sentinel-3A', 'Sentinel-3B'] scratch: 41 s
+['Sentinel-3A', 'Sentinel-3B'] masked: 208 s
+['Sentinel-3A', 'Sentinel-3B'] synth: 326 s
+live
+  current              AP 0.310   best F1: recall 0.30 precision 0.58
+  rule                 AP 0.530   best F1: recall 0.52 precision 0.65
+  gbm                  AP 0.733   best F1: recall 0.67 precision 0.74
+  gbm+synth            AP 0.717   best F1: recall 0.63 precision 0.80
+  scratch              AP 0.644   best F1: recall 0.59 precision 0.65
+  masked               AP 0.682   best F1: recall 0.61 precision 0.78
+  synth                AP 0.619   best F1: recall 0.57 precision 0.66
+  blend(gbm)           AP 0.713   best F1: recall 0.60 precision 0.77
+  blend(gbm+synth)     AP 0.691   best F1: recall 0.58 precision 0.77
+review
+  current              AP 0.310   best F1: recall 0.30 precision 0.58
+  rule                 AP 0.525   best F1: recall 0.52 precision 0.66
+  gbm                  AP 0.811   best F1: recall 0.72 precision 0.82
+  gbm+synth            AP 0.801   best F1: recall 0.71 precision 0.83
+  scratch              AP 0.703   best F1: recall 0.69 precision 0.64
+  masked               AP 0.796   best F1: recall 0.71 precision 0.83
+  synth                AP 0.750   best F1: recall 0.73 precision 0.71
+  blend(gbm)           AP 0.818   best F1: recall 0.75 precision 0.80
+  blend(gbm+synth)     AP 0.798   best F1: recall 0.75 precision 0.77

@@ -1,0 +1,3 @@
+# Training only; the backend never imports these.
+-r requirements-pigat.txt
+scikit-learn>=1.5

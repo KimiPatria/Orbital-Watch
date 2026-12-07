@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .api.globe import router as globe_router
 from .api.routes import router
 from .api.ws import install_bridge, ws_router
 from .core.config import settings
@@ -34,6 +35,7 @@ app.add_middleware(
 )
 
 app.include_router(router)
+app.include_router(globe_router)
 app.include_router(ws_router)
 
 

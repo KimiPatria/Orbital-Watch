@@ -44,3 +44,25 @@ data/training/pigat_runs/*
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# Maneuver detector: regenerable cross-validation scores (train_maneuver.py cv).
+# test.json and test_scores.npz stay committed: the test satellites are read once.
+data/training/maneuver_runs/cv_scores*.npz
+!data/training/maneuver_runs/*.log
+
+# Risk forecaster (phase 2): regenerable or large. The records (cv.json, test.json,
+# test_scores.npz, transfer.json, logs, risk_model.json) stay committed.
+data/training/risk_runs/cv_scores.npz
+data/training/risk_runs/final.pkl
+data/training/ocw_cdm_histories.csv
+!data/training/risk_runs/*.log
+
+# Drag-policy study (phase 3): 14 MB, regenerated from a fixed seed by training/drag_study.py.
+data/training/drag_runs/study*.json
+!data/training/drag_runs/*.log
+
+# Density study (phase 4): orbit rows regenerable by training/fetch_swarm_density.py; the manifest is kept.
+data/training/density_runs/swarm_orbits.csv
+data/training/density_runs/*.npz
+data/training/density_runs/*.pkl
+!data/training/density_runs/*.log

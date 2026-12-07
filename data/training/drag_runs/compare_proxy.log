@@ -1,0 +1,13 @@
+300 paired encounters. Certified: A (study_quantile_proxy.json) 81, B (study_pigat_proxy.json) 165
+  both 73, A only 8, B only 92, neither 127; exact McNemar p = 3.21e-19
+  FLOCK 4G-15: 159 encounters, A 26, B 85 (A only 0, B only 59)
+    A median along-track 1-sigma at TCA: asset 113.6 km, secondary (proxy) 98.7 km, combined 159.2 km
+    B median along-track 1-sigma at TCA: asset 23.5 km, secondary (proxy) 71.9 km, combined 81.1 km
+  FLOCK 4H-22: 141 encounters, A 55, B 80 (A only 8, B only 33)
+    A median along-track 1-sigma at TCA: asset 21.0 km, secondary (proxy) 80.8 km, combined 85.0 km
+    B median along-track 1-sigma at TCA: asset 22.7 km, secondary (proxy) 51.0 km, combined 62.5 km
+  why the other refused, where they disagree:
+    A refused, B certified: {'smaller_than_position_uncertainty': 92}
+    B refused, A certified: {'smaller_than_position_uncertainty': 8}
+  B's plans that A refuses, scored by A: worst-case Pc median 8e-08, above the 0.0001 gate for 0 of 92
+  B context modes: {'catalog_graph': 300}

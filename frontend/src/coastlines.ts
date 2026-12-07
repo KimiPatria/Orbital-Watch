@@ -2,16 +2,16 @@ import * as THREE from "three";
 import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from "geojson";
-import landTopo from "world-atlas/land-10m.json";
+import landTopo from "world-atlas/land-50m.json";
 
 type Ring = [number, number][];
 
 let cachedRings: Ring[] | null = null;
 
-/** Parses Natural Earth 10m land (via world-atlas, the finest resolution it
- * ships) once and caches the closed [lon, lat] rings (degrees) — each ring
+/** Parses Natural Earth 1:50m land (via world-atlas; 1:10m has ten times the
+ * points and took 8 s to fill) once and caches the closed [lon, lat] rings (degrees) — each ring
  * traces one landmass or lake boundary. Shared by coastlineSegments() and
- * landMaskTexture() so the ~400k-point parse only happens once. */
+ * landMaskTexture() so the parse only happens once. */
 function getLandRings(): Ring[] {
   if (cachedRings) return cachedRings;
   const topology = landTopo as unknown as Topology<{ land: GeometryCollection }>;
@@ -92,7 +92,7 @@ function darken(hex: string, factor: number): string {
  * depth instead of a flat color block.
  *
  * All ~4000 land rings are batched into a single path + single fill() call —
- * doing it per-ring at 10m resolution (~400k points total) is a real cost.
+ * doing it per-ring is a real cost.
  * Only rings that actually straddle the antimeridian get the extra two
  * ±360°-shifted copies (still needed so those don't streak across the
  * canvas); ordinary rings draw once. */

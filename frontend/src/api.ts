@@ -21,6 +21,8 @@ export interface Status {
 }
 
 export interface ModelProvenance {
+  /** "pigat" when the graph model is the one served. */
+  model?: string;
   artifact: string;
   data_source: string;
   trained_at: string | null;
@@ -101,6 +103,8 @@ export interface ConjunctionDetail extends Conjunction {
     asset_tle_age_days: number;
     object_tle_age_days: number;
     uncertainty_provenance: ModelProvenance;
+    /** Set when the stored values were recalculated after the screening. */
+    recomputed?: { at: string; reason: string; previous: { pc: number | null; miss_km: number } };
   } | null;
   asset: Record<string, unknown>;
   object: Record<string, unknown>;
@@ -122,6 +126,10 @@ export interface EncounterTracks {
   miss_km: number;
   rel_speed_kms: number;
   pc: number | null;
+  /** "screening": the TLEs this event was screened with; "current" is the
+   *  fallback when the history no longer holds them. */
+  tle_source?: "screening" | "current";
+  pair?: EncounterPair;
   gmst_rad_fine_t0: number;
   fine: { t0: string; step_s: number; tracks: EncounterTrack[] };
   coarse: { tracks: (EncounterTrack & { period_min: number })[] };
@@ -139,14 +147,6 @@ export interface TrackUncertainty {
   axes_rsw?: CovAxis[];
   context_mode?: string | null;
   error?: string;
-}
-
-export interface OrbitTracks {
-  t0: string;
-  step_s: number;
-  gmst_rad_t0: number;
-  uncertainty_model?: string;
-  tracks: { norad_id: number; name: string; points_teme_km: number[][]; uncertainty?: TrackUncertainty | null }[];
 }
 
 /** One object's covariance at one band end ("lo" 0.5, "nominal" 0.683
@@ -198,6 +198,7 @@ export interface EncounterUncertainty {
   };
   models: { v2: UqModel; pigat: UqModel };
   stored_pc?: number | null;
+  tle_source?: "screening" | "current";
 }
 
 export interface SyntheticParams {
@@ -224,11 +225,86 @@ export interface SyntheticEncounter extends EncounterTracks {
   };
 }
 
-export interface CatalogPositions {
-  t: string;
-  gmst_rad: number;
+/* ---- globe console: bulk columnar payloads (backend/app/api/globe.py) ---- */
+
+/** Every current TLE, parallel arrays. `type` is SATCAT: PAY / R/B / DEB / UNK. */
+export interface GlobeCatalog {
   count: number;
-  points: { norad_id: number; name: string; r: number[]; watched: boolean }[];
+  epoch_max: string | null;
+  last_ingest: string | null;
+  norad: number[];
+  name: string[];
+  line1: string[];
+  line2: string[];
+  type: string[];
+  country: string[];
+  perigee_km: number[];
+  apogee_km: number[];
+}
+
+export interface GlobeSigma {
+  at: string;
+  model: string;
+  component: string;
+  /** `GlobeCatalog` order; null outside the ages the model was fitted on. */
+  sigma_s_km: (number | null)[];
+}
+
+/** Every screened conjunction, parallel arrays, oldest TCA first. */
+export interface GlobeEvents {
+  id: number[];
+  asset: number[];
+  object: number[];
+  /** Unix seconds. */
+  tca: number[];
+  miss_km: number[];
+  rel_speed_kms: number[];
+  pc: (number | null)[];
+  pc_lo: (number | null)[];
+  pc_hi: (number | null)[];
+  alerted: number[];
+  asset_name: (string | null)[];
+  object_name: (string | null)[];
+  object_type: (string | null)[];
+  /** Asset position at TCA as screened, TEME km. */
+  r: ([number, number, number] | null)[];
+  /** Screened again later from fresher TLEs; the later row is the one to show. */
+  superseded: boolean[];
+  screenings: number[];
+  /** A later run covered this pass with fresher TLEs and it is no longer close. */
+  cleared: boolean[];
+  /** Time actually screened, [start, end] Unix seconds. */
+  coverage: [number, number][];
+}
+
+export interface GlobeUncertainty {
+  at: string;
+  model: string;
+  objects: Record<string, TrackUncertainty>;
+}
+
+export interface PairTle { norad_id: number; name: string; tle: [string, string]; epoch: string }
+export interface EncounterPair { asset: PairTle; object: PairTle }
+
+export interface ReplayEncounter {
+  scenario: string;
+  as_of: string;
+  data_source: string;
+  tle_source: "archive";
+  pair: EncounterPair;
+  uncertainty: EncounterUncertainty;
+}
+
+export interface Anomaly {
+  id: number;
+  norad_id: number;
+  name: string | null;
+  epoch: string;
+  prev_epoch: string;
+  score: number;
+  kind: string | null;
+  features: Record<string, number> | null;
+  detected_at?: string;
 }
 
 /** One point of a growth curve. Beyond the three sigma columns it carries a
@@ -508,6 +584,46 @@ export interface ObjectDetail {
   tle_history: { count: number; first: string | null; last: string | null };
 }
 
+/** Burns the sequence detector found in one object's TLE history. `margin` is
+ * the score above the alarm threshold, one per TLE step ending at `t`. */
+export interface ManeuverHistory {
+  status: "ok" | "short_history" | "no_model";
+  t?: string[];
+  /** null where a gap between TLEs is too long to score. */
+  margin?: (number | null)[];
+  burns?: {
+    after: string; by: string; da_km: number; margin: number;
+    /** Scored with later TLEs in view, not only the past. */
+    confirmed: boolean;
+    /** Share of equally strong alarms that were real burns on labelled satellites. */
+    real_share: number;
+  }[];
+}
+
+/** A pass's Pc at each TLE update, and a forecast of its final Pc from the updates
+ * 2+ days out when a forecaster is installed that passed the check on this system's
+ * own passes (none has, so far: docs/risk-forecast.md). */
+export interface RiskOutlook {
+  history: { at: string; time_to_tca: number; log_pc: number }[];
+  forecast?: {
+    p_high: number;
+    final_log_pc: { q10: number; q50: number; q90: number };
+    called_high: boolean;
+    warnings_used: number;
+    latest_log_pc: number;
+    as_of: string;
+  } | null;
+  model?: { trained_on: string; threshold: number; transfer: { better_than_latest: boolean; note: string } | null } | null;
+}
+
+export interface EventManeuver {
+  role: "asset" | "object";
+  norad: number;
+  status: "quiet" | "burned_after" | "unsettled" | "short_history" | "unknown";
+  burn?: string;
+  real_share?: number;
+}
+
 /* ---- historical replay (backtest) ----
  * Everything under /api/replay is archival-data reprocessing, tagged
  * data_source="historical_replay" by the backend so it can never be
@@ -672,6 +788,11 @@ export interface CampaignDetail extends CampaignRow {
       model_disagreement: number | null; fit_residual: number; note: string;
     };
     vehicle?: VehicleProperties;
+    /** The planner's density (docs/density.md): learned correction or the app model, and why. */
+    density?: {
+      rho: number; rho_app: number; alt_km: number; source: "learned_correction" | "atmosphere_model";
+      sigma_frac: number | null; log_correction: number; reason: string | null;
+    };
     space_weather?: { at_start: SpaceWeatherPoint; forecast_days_in_window: number };
     model_validity?: {
       altitude_change_km: number; scale_height_km: number;
@@ -728,7 +849,6 @@ async function get<T>(path: string): Promise<T> {
 export const api = {
   status: () => get<Status>("/api/status"),
   watchlist: () => get<WatchlistAsset[]>("/api/watchlist"),
-  conjunctions: (params = "") => get<Conjunction[]>(`/api/conjunctions?${params}`),
   conjunction: (id: number) => get<ConjunctionDetail>(`/api/conjunctions/${id}`),
   encounter: (id: number) => get<EncounterTracks>(`/api/conjunctions/${id}/encounter`),
   encounterUncertainty: (id: number) =>
@@ -745,10 +865,17 @@ export const api = {
     return res.json();
   },
   objectDetail: (norad: number) => get<ObjectDetail>(`/api/objects/${norad}`),
-  orbits: (ids: number[], minutes = 100) =>
-    get<OrbitTracks>(`/api/orbits?ids=${ids.join(",")}&minutes=${minutes}`),
-  catalogPositions: (limit = 6000) =>
-    get<CatalogPositions>(`/api/catalog/positions?limit=${limit}`),
+  globeCatalog: () => get<GlobeCatalog>("/api/globe/catalog"),
+  globeEvents: () => get<GlobeEvents>("/api/globe/events"),
+  maneuvers: (norad: number) => get<ManeuverHistory>(`/api/globe/maneuvers/${norad}`),
+  eventOutlook: (id: number) => get<RiskOutlook>(`/api/globe/events/${id}/outlook`),
+  eventManeuvers: (id: number) => get<EventManeuver[]>(`/api/globe/events/${id}/maneuvers`),
+  globeSigma: (at: string) => get<GlobeSigma>(`/api/globe/sigma?at=${encodeURIComponent(at)}`),
+  globeUncertainty: (ids: number[], at: string) =>
+    get<GlobeUncertainty>(`/api/globe/uncertainty?ids=${ids.join(",")}&at=${encodeURIComponent(at)}`),
+  replayEncounter: (id: string, asOf?: string) =>
+    get<ReplayEncounter>(`/api/globe/replay/${id}/encounter${asOf ? `?as_of=${encodeURIComponent(asOf)}` : ""}`),
+  anomalies: () => get<Anomaly[]>("/api/anomalies?limit=1000"),
   uncertaintyModel: () => get<UncertaintyModelInfo>("/api/uncertainty/model"),
   anomalyModel: () => get<AnomalyModelInfo>("/api/anomalies/model"),
   pigat: () => get<PigatInfo>("/api/uncertainty/pigat"),
@@ -774,7 +901,7 @@ export const api = {
   runReplay: (id: string) =>
     fetch(`/api/replay/${id}/run`, { method: "POST" }),
   vehicles: () => get<{ assets: SteerableAsset[] }>("/api/vehicles"),
-  spaceWeather: () => get<SpaceWeather>("/api/spaceweather?days_back=30&days_ahead=21"),
+  spaceWeather: () => get<SpaceWeather>("/api/spaceweather?days_back=400&days_ahead=45"),
   campaigns: () => get<CampaignSummary[]>("/api/campaigns"),
   campaignFor: (conjId: number) =>
     get<CampaignForConjunction>(`/api/conjunctions/${conjId}/campaign`),

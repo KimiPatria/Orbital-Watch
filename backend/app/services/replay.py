@@ -191,12 +191,8 @@ def _latest_before(tles: list[ParsedTLE], at: datetime) -> ParsedTLE | None:
     return best
 
 
-def _predict_encounter(
-    conn, umodel: UncertaintyModel, asset_row: dict,
-    primary: ParsedTLE, secondary: ParsedTLE, around: datetime,
-) -> dict | None:
-    """Locate the pair's closest approach near the known event time, then
-    hand off to the unmodified screening refine + Pc chain."""
+def _closest_approach(primary: ParsedTLE, secondary: ParsedTLE, around: datetime) -> datetime | None:
+    """TCA of the pair near `around`: coarse grid, then the screening refine."""
     start = around - timedelta(seconds=SEARCH_HALF_S)
     jd, fr, dts = time_grid(start, 2 * SEARCH_HALF_S, settings.coarse_step_s)
     e1, r1, _ = propagate_one(primary.satrec, jd, fr)
@@ -210,9 +206,32 @@ def _predict_encounter(
     if not np.isfinite(d[i]):
         return None
     refined = _refine_window(primary, secondary, dts[i])
-    if refined is None:
+    return refined[0] if refined else None
+
+
+def encounter_as_of(conn, scenario: Scenario, as_of: datetime):
+    """(primary, secondary, tca, hbr_km) as predicted from the TLEs in force at
+    `as_of`, or None when no archival pair is cached for it."""
+    primary_tles, secondary_tles = _load_cached(conn, scenario)
+    p, s = _latest_before(primary_tles, as_of), _latest_before(secondary_tles, as_of)
+    if p is None or s is None:
         return None
-    tca, _miss = refined
+    tca = _closest_approach(p, s, scenario.outcome_utc)
+    if tca is None:
+        return None
+    # both objects were intact satellites; same default HBR the screening uses
+    return p, s, tca, 2 * settings.hbr_payload_m / 1000.0
+
+
+def _predict_encounter(
+    conn, umodel: UncertaintyModel, asset_row: dict,
+    primary: ParsedTLE, secondary: ParsedTLE, around: datetime,
+) -> dict | None:
+    """Locate the pair's closest approach near the known event time, then
+    hand off to the unmodified screening refine + Pc chain."""
+    tca = _closest_approach(primary, secondary, around)
+    if tca is None:
+        return None
     return _build_event(conn, umodel, asset_row, primary, secondary, tca)
 
 

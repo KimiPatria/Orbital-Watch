@@ -19,19 +19,81 @@ Two pieces, shared by the real-conjunction route and the synthetic scenario
 """
 from __future__ import annotations
 
+import json
 import math
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 
 from ..astro.frames import gmst_rad, rsw_matrix
 from ..astro.pc import covariance_teme, pc_band
 from ..astro.propagate import propagate_one, time_grid
-from ..astro.tle import ParsedTLE, datetime_to_jd, tle_age_days
+from ..astro.tle import ParsedTLE, datetime_to_jd, parse_tle, tle_age_days
 
 FINE_HALF_S = 180.0
 FINE_STEP_S = 0.5
 BAND_ENDS = ("lo", "nominal", "hi")
+
+
+# ------------------------------------------------------------- the pair --
+
+# A stored TLE age reproduces the epoch it came from to microseconds. Some
+# objects have two epochs a fraction of a second apart, so the nearest one wins.
+EPOCH_MATCH_S = 1.0
+
+
+def _history_tle(conn, norad: int, epoch: datetime, name: str) -> ParsedTLE | None:
+    lo = (epoch - timedelta(seconds=EPOCH_MATCH_S)).isoformat()
+    hi = (epoch + timedelta(seconds=EPOCH_MATCH_S)).isoformat()
+    rows = conn.execute(
+        "SELECT epoch, line1, line2 FROM tle_history WHERE norad_id=? AND epoch BETWEEN ? AND ?",
+        (norad, lo, hi)).fetchall()
+    if not rows:
+        return None
+    r = min(rows, key=lambda x: abs(datetime.fromisoformat(x["epoch"]) - epoch))
+    return parse_tle(r["line1"], r["line2"], name)
+
+
+def screening_pair(conn, row) -> tuple[ParsedTLE | None, ParsedTLE | None, str]:
+    """(asset, object, source) TLEs for a stored conjunction.
+
+    The encounter must be drawn from the TLEs it was screened with. Current
+    TLEs are not a substitute once the TCA has passed: they postdate it, and
+    propagating one back a week moves a 2.6 km miss to 600 km. The screening
+    stores each TLE's age at TCA, which identifies the epoch in `tle_history`.
+    Source is "screening" when both were found there, else "current"."""
+    ids = (row["asset_norad"], row["object_norad"])
+    current = []
+    for norad in ids:
+        r = conn.execute("SELECT name, line1, line2 FROM tle_current WHERE norad_id=?",
+                         (norad,)).fetchone()
+        current.append(parse_tle(r["line1"], r["line2"], r["name"] or "") if r else None)
+
+    geo = json.loads(row["geometry"]) if row["geometry"] else {}
+    ages = (geo.get("asset_tle_age_days"), geo.get("object_tle_age_days"))
+    if geo.get("tca") and None not in ages:
+        tca = datetime.fromisoformat(geo["tca"])
+        if tca.tzinfo is None:
+            tca = tca.replace(tzinfo=timezone.utc)
+        found = []
+        for norad, age, cur in zip(ids, ages, current):
+            name = cur.name if cur else ""
+            if not name:
+                o = conn.execute("SELECT name FROM objects WHERE norad_id=?", (norad,)).fetchone()
+                name = (o["name"] if o else None) or str(norad)
+            found.append(_history_tle(conn, norad, tca - timedelta(days=age), name))
+        if all(found):
+            return found[0], found[1], "screening"
+    return current[0], current[1], "current"
+
+
+def pair_tles(asset: ParsedTLE, obj: ParsedTLE) -> dict:
+    """The TLE lines behind an encounter, so a client can propagate it itself."""
+    return {
+        role: {"norad_id": t.norad_id, "name": t.name, "tle": [t.line1, t.line2],
+               "epoch": t.epoch.isoformat()}
+        for role, t in (("asset", asset), ("object", obj))
+    }
 
 
 # ----------------------------------------------------------------- tracks --

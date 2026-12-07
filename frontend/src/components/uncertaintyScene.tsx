@@ -103,8 +103,8 @@ export function UncertaintyEllipsoid(props: {
       </mesh>
       {props.wire !== false && (
         <mesh ref={wire} matrixAutoUpdate={false} frustumCulled={false}>
-          <sphereGeometry args={[1.0005, 24, 12]} />
-          <meshBasicMaterial color={props.color} wireframe transparent opacity={0.32}
+          <sphereGeometry args={[1.0005, 16, 8]} />
+          <meshBasicMaterial color={props.color} wireframe transparent opacity={0.16}
             depthWrite={false} />
         </mesh>
       )}

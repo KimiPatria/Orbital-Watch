@@ -1,5 +1,10 @@
 import { useMemo } from "react";
 
+/* Same colours as the 3D scene: asset blue, secondary magenta, hard body yellow,
+ * combined uncertainty off-white. */
+const RINGS = "#e8e6df";
+const HARD_BODY = "#f5d76e";
+
 /** Encounter-plane view: the combined position-uncertainty ellipse (1/2/3
  * sigma) with the hard-body circle at the asset origin and the projected
  * miss vector. Axes: x = miss direction, y = out-of-plane. This is the
@@ -98,6 +103,10 @@ export function EncounterPlane(props: {
   const cy = size / 2;
 
   const missX = cx + mu[0] * scale;
+  // TLE error is a needle, so a square plot is mostly empty: crop to the rings
+  const tall = Math.max(3 * Math.sqrt(cov[1][1]), hbrKm * 2,
+    planned ? 3 * Math.sqrt(planned.cov[1][1]) : 0, covBand ? Math.sqrt(covBand.hi[1][1]) : 0);
+  const halfH = Math.min(size / 2, Math.max(80, tall * scale + 40));
   const gridStep = niceStep(extent);
 
   const gridLines: number[] = [];
@@ -117,7 +126,7 @@ export function EncounterPlane(props: {
 
   return (
     <div>
-      <svg width="100%" viewBox={`0 0 ${size} ${size}`} style={{ maxWidth: 460 }}>
+      <svg width="100%" viewBox={`0 ${cy - halfH} ${size} ${2 * halfH}`} style={{ maxWidth: 460 }}>
         {/* grid */}
         <g className="fade-in">
           {gridLines.map((v, i) => (
@@ -139,9 +148,9 @@ export function EncounterPlane(props: {
           <text x={size - 8} y={cy - 8} fontSize={10} fill="var(--text-muted)" textAnchor="end">
             miss direction
           </text>
-          <polygon points={`${cx - 4},14 ${cx},5 ${cx + 4},14`}
+          <polygon points={`${cx - 4},${cy - halfH + 14} ${cx},${cy - halfH + 5} ${cx + 4},${cy - halfH + 14}`}
             fill="var(--text-muted)" opacity={0.85} />
-          <text x={cx + 8} y={16} fontSize={10} fill="var(--text-muted)">
+          <text x={cx + 8} y={cy - halfH + 16} fontSize={10} fill="var(--text-muted)">
             out-of-plane
           </text>
         </g>
@@ -165,7 +174,7 @@ export function EncounterPlane(props: {
             cx={missX} cy={cy}
             rx={bandGeo[end].s1 * scale} ry={bandGeo[end].s2 * scale}
             transform={`rotate(${bandGeo[end].angleDeg} ${missX} ${cy})`}
-            fill="none" stroke="var(--series-1)" strokeWidth={1}
+            fill="none" stroke={RINGS} strokeWidth={1}
             strokeDasharray="1 3" opacity={0.45}
             className="fade-in" style={{ animationDelay: `${0.7 + i * 0.1}s` }} />
         ))}
@@ -174,14 +183,15 @@ export function EncounterPlane(props: {
             the dashed 2-3 sigma rings march slowly, the 1 sigma pops in at
             true scale — sizes are data, only opacity/phase animate. */}
         {[3, 2, 1].map((k) => (
+          // rotated on the group: svg-pop moves the ellipse's own transform origin
           <g key={k} className={k === 1 ? undefined : "fade-in"}
+            transform={`rotate(${geo.angleDeg} ${missX} ${cy})`}
             style={k === 1 ? undefined : { animationDelay: `${0.3 + (3 - k) * 0.12}s` }}>
             <ellipse
               cx={missX} cy={cy}
               rx={k * geo.s1 * scale} ry={k * geo.s2 * scale}
-              transform={`rotate(${geo.angleDeg} ${missX} ${cy})`}
-              fill={k === 1 ? "rgba(57,135,229,0.18)" : "none"}
-              stroke="var(--series-1)" strokeWidth={k === 1 ? 2 : 1}
+              fill={k === 1 ? "rgba(232,230,223,0.14)" : "none"}
+              stroke={RINGS} strokeWidth={k === 1 ? 2 : 1}
               strokeDasharray={k === 1 ? undefined : "4 4"}
               opacity={k === 1 ? 1 : 0.55}
               className={k === 1 ? "svg-pop" : "ep-march"}
@@ -204,19 +214,17 @@ export function EncounterPlane(props: {
         })}
 
         {/* combined hard-body circle at the asset, with a radar ping */}
-        <circle cx={cx} cy={cy} r={Math.max(hbrKm * scale, 4)}
-          fill="rgba(213,81,129,0.25)" stroke="var(--series-3)" strokeWidth={2}
+        <circle cx={cx} cy={cy} r={Math.max(hbrKm * scale, 6)}
+          fill="none" stroke={HARD_BODY} strokeWidth={2}
           className="svg-pop" />
-        <circle cx={cx} cy={cy} r={Math.max(hbrKm * scale, 4)}
-          fill="none" stroke="var(--series-3)" strokeWidth={1.5}
-          className="svg-ping" />
+        <circle cx={cx} cy={cy} r={2.5} fill="var(--series-1)" className="svg-pop" />
 
         {/* secondary at closest approach, with its own offset ping */}
-        <circle cx={missX} cy={cy} r={4.5} fill="var(--series-1)"
+        <circle cx={missX} cy={cy} r={4.5} fill="var(--series-3)"
           stroke="var(--surface-1)" strokeWidth={2}
           className="svg-pop" style={{ animationDelay: "0.35s" }} />
         <circle cx={missX} cy={cy} r={4.5} fill="none"
-          stroke="var(--series-1)" strokeWidth={1.5}
+          stroke="var(--series-3)" strokeWidth={1.5}
           className="svg-ping" style={{ animationDelay: "1.3s" }} />
 
         {/* ---- planned (counterfactual) outcome, if a campaign is shown ----
@@ -262,51 +270,11 @@ export function EncounterPlane(props: {
           className="fade-in" style={{ animationDelay: "0.6s" }}>
           secondary · {fmtDist(missKm)}
         </text>
-        <text x={6} y={size - 8} fontSize={10.5} fill="var(--text-muted)"
+        <text x={6} y={cy + halfH - 8} fontSize={10.5} fill="var(--text-muted)"
           className="fade-in" style={{ animationDelay: "0.7s" }}>
           grid {gridStep < 1 ? gridStep * 1000 + " m" : gridStep + " km"} · plane ⊥ relative velocity at closest approach
         </text>
       </svg>
-      <div className="ep-guide fade-in" style={{ animationDelay: "0.75s" }}>
-        <div>
-          <span className="k" style={{ color: "var(--series-3)" }}>●</span>
-          <b>Hard-body circle</b> — both objects' combined size ({Math.round(hbrKm * 1000)} m),
-          centered on the asset. A hit means the true pass lands inside it.
-        </div>
-        <div>
-          <span className="k" style={{ color: "var(--series-1)" }}>●</span>
-          <b>Predicted pass</b> — the secondary crosses this plane {fmtDist(missKm)} from
-          the asset at closest approach.
-        </div>
-        <div>
-          <span className="k" style={{ color: "var(--series-1)" }}>◌</span>
-          <b>Uncertainty rings</b> — where the pass could actually be. The solid
-          ring is the modeled error at its measured 68.3% level; the outer rings
-          are 2× and 3× that. They are <i>not</i> Gaussian 86%/99% contours: the
-          real error is heavy-tailed, which is exactly why the model predicts
-          calibrated quantiles instead of one width. Pc is the slice of this
-          probability landing inside the hard-body circle.
-        </div>
-        {covBand && (
-          <div>
-            <span className="k" style={{ color: "var(--series-1)" }}>⋯</span>
-            <b>Calibrated band</b> (dotted) — the same encounter at the model's
-            median and 99.7% error quantiles. The Pc range quoted above is this
-            picture, integrated.
-          </div>
-        )}
-        {planned && (
-          <div>
-            <span className="k" style={{ color: "var(--series-3)" }}>◌</span>
-            <b>Planned outcome</b> (dashed) — where the pass would be after a{" "}
-            {planned.displacementKm >= 0 ? "+" : ""}
-            {planned.displacementKm.toFixed(1)} km along-track shift, with its own
-            band widened by the ±{planned.displacementSigmaKm.toFixed(1)} km
-            uncertainty on that shift. Dashed because it is a prediction about a
-            maneuver nothing has flown, not a measurement.
-          </div>
-        )}
-      </div>
     </div>
   );
 }

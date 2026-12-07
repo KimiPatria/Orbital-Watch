@@ -1,0 +1,234 @@
+{
+ "blend/live": {
+  "ap": 0.7415083844792891,
+  "ap_ci": [
+   0.6352169985248322,
+   0.8260466575682571
+  ],
+  "blend_minus_this_ci": [
+   0.0,
+   0.0
+  ],
+  "at_live_threshold": {
+   "threshold": -1.5025071665886958,
+   "events": 274,
+   "detected": 205,
+   "false_alarms": 94,
+   "recall": 0.7481751824817519,
+   "precision": 0.68561872909699,
+   "false_alarms_per_sat_year": 2.8126657839084883
+  },
+  "per_satellite": {
+   "CryoSat-2": {
+    "threshold": -1.5025071665886958,
+    "events": 144,
+    "detected": 120,
+    "false_alarms": 2,
+    "recall": 0.8333333333333334,
+    "precision": 0.9836065573770492,
+    "false_alarms_per_sat_year": 0.16088773167436748
+   },
+   "Haiyang-2A": {
+    "threshold": -1.5025071665886958,
+    "events": 54,
+    "detected": 28,
+    "false_alarms": 72,
+    "recall": 0.5185185185185185,
+    "precision": 0.28,
+    "false_alarms_per_sat_year": 8.319615472132444
+   },
+   "Fengyun-2F": {
+    "threshold": -1.5025071665886958,
+    "events": 65,
+    "detected": 53,
+    "false_alarms": 19,
+    "recall": 0.8153846153846154,
+    "precision": 0.7361111111111112,
+    "false_alarms_per_sat_year": 2.0373715263617704
+   },
+   "Fengyun-2H": {
+    "threshold": -1.5025071665886958,
+    "events": 11,
+    "detected": 4,
+    "false_alarms": 1,
+    "recall": 0.36363636363636365,
+    "precision": 0.8,
+    "false_alarms_per_sat_year": 0.3323102519971397
+   }
+  },
+  "held_out_debris": {
+   "objects": 20,
+   "object_years": 5.237370579466106,
+   "false_alarms": 5
+  }
+ },
+ "transformer/live": {
+  "ap": 0.6764394618337175,
+  "ap_ci": [
+   0.5646414981557341,
+   0.7735861571956046
+  ],
+  "blend_minus_this_ci": [
+   0.04263216543575901,
+   0.08944761850176357
+  ]
+ },
+ "gradient boosting/live": {
+  "ap": 0.7626825997721186,
+  "ap_ci": [
+   0.6669132231144248,
+   0.8370670897684453
+  ],
+  "blend_minus_this_ci": [
+   -0.04879495549840496,
+   0.007005022558933157
+  ]
+ },
+ "robust z rule/live": {
+  "ap": 0.5277757830328055,
+  "ap_ci": [
+   0.4256884528704075,
+   0.6408578740929639
+  ],
+  "blend_minus_this_ci": [
+   0.14017448542234165,
+   0.27370695757360775
+  ]
+ },
+ "current/live": {
+  "ap": 0.24225188763324831,
+  "ap_ci": [
+   0.1814900121355326,
+   0.3257949112907574
+  ],
+  "blend_minus_this_ci": [
+   0.3750772794398736,
+   0.5845092018715313
+  ],
+  "at_live_threshold": {
+   "threshold": 21.886,
+   "events": 274,
+   "detected": 42,
+   "false_alarms": 19,
+   "recall": 0.15328467153284672,
+   "precision": 0.6885245901639344,
+   "false_alarms_per_sat_year": 0.5685175520666094
+  }
+ },
+ "blend/review": {
+  "ap": 0.7709311182099106,
+  "ap_ci": [
+   0.6701476462264264,
+   0.8518734684918882
+  ],
+  "blend_minus_this_ci": [
+   0.0,
+   0.0
+  ],
+  "at_live_threshold": {
+   "threshold": -1.825975445763091,
+   "events": 274,
+   "detected": 227,
+   "false_alarms": 104,
+   "recall": 0.8284671532846716,
+   "precision": 0.6858006042296072,
+   "false_alarms_per_sat_year": 3.1118855481540724
+  },
+  "per_satellite": {
+   "CryoSat-2": {
+    "threshold": -1.825975445763091,
+    "events": 144,
+    "detected": 130,
+    "false_alarms": 4,
+    "recall": 0.9027777777777778,
+    "precision": 0.9701492537313433,
+    "false_alarms_per_sat_year": 0.32177546334873497
+   },
+   "Haiyang-2A": {
+    "threshold": -1.825975445763091,
+    "events": 54,
+    "detected": 33,
+    "false_alarms": 73,
+    "recall": 0.6111111111111112,
+    "precision": 0.3113207547169811,
+    "false_alarms_per_sat_year": 8.435165687023172
+   },
+   "Fengyun-2F": {
+    "threshold": -1.825975445763091,
+    "events": 65,
+    "detected": 58,
+    "false_alarms": 26,
+    "recall": 0.8923076923076924,
+    "precision": 0.6904761904761905,
+    "false_alarms_per_sat_year": 2.787982088705581
+   },
+   "Fengyun-2H": {
+    "threshold": -1.825975445763091,
+    "events": 11,
+    "detected": 6,
+    "false_alarms": 1,
+    "recall": 0.5454545454545454,
+    "precision": 0.8571428571428571,
+    "false_alarms_per_sat_year": 0.3323102519971397
+   }
+  },
+  "held_out_debris": {
+   "objects": 20,
+   "object_years": 5.237370579466106,
+   "false_alarms": 10
+  }
+ },
+ "transformer/review": {
+  "ap": 0.7311419426283492,
+  "ap_ci": [
+   0.6269031615853607,
+   0.8184069677768026
+  ],
+  "blend_minus_this_ci": [
+   0.01784567609617175,
+   0.06241611466550954
+  ]
+ },
+ "gradient boosting/review": {
+  "ap": 0.7533182393099294,
+  "ap_ci": [
+   0.6551170572188079,
+   0.8342612204787572
+  ],
+  "blend_minus_this_ci": [
+   -0.012116599847182278,
+   0.04888018986989272
+  ]
+ },
+ "robust z rule/review": {
+  "ap": 0.5247304086188449,
+  "ap_ci": [
+   0.42140307345706435,
+   0.6377829436077973
+  ],
+  "blend_minus_this_ci": [
+   0.15506373005877266,
+   0.3300546236217546
+  ]
+ },
+ "current/review": {
+  "ap": 0.24225188763324831,
+  "ap_ci": [
+   0.1814900121355326,
+   0.3257949112907574
+  ],
+  "blend_minus_this_ci": [
+   0.4113844094615276,
+   0.6119901905869911
+  ],
+  "at_live_threshold": {
+   "threshold": 21.886,
+   "events": 274,
+   "detected": 42,
+   "false_alarms": 19,
+   "recall": 0.15328467153284672,
+   "precision": 0.6885245901639344,
+   "false_alarms_per_sat_year": 0.5685175520666094
+  }
+ }
+}

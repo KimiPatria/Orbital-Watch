@@ -1,0 +1,17 @@
+rows: train 139522, val 15481, test 43061 (held out); dropped for missing space weather 0
+  GBM leaves 15 msl 100: best iter 133, val rms 0.2380
+  GBM leaves 15 msl 500: best iter 516, val rms 0.2291
+  GBM leaves 31 msl 100: best iter 190, val rms 0.2371
+  GBM leaves 31 msl 500: best iter 250, val rms 0.2336
+  GBM leaves 63 msl 100: best iter 85, val rms 0.2378
+  GBM leaves 63 msl 500: best iter 224, val rms 0.2315
+GBM grid 44 s
+  MLP seed 0: val rms 0.2099
+  MLP seed 1: val rms 0.2077
+  MLP seed 2: val rms 0.2059
+B0   val rms 0.3502  bias -0.0924  storm rms 0.3403 (n 764)  by sat A 0.354, B 0.344, C 0.353
+B1   val rms 0.3436  bias +0.0631  storm rms 0.3131 (n 764)  by sat A 0.344, B 0.342, C 0.344
+B2   val rms 0.3105  bias -0.1414  storm rms 0.3349 (n 764)  by sat A 0.317, B 0.300, C 0.315
+GBM  val rms 0.2291  bias +0.0285  storm rms 0.2945 (n 764)  by sat A 0.226, B 0.235, C 0.226
+MLP  val rms 0.2012  bias +0.0308  storm rms 0.2939 (n 764)  by sat A 0.185, B 0.230, C 0.185
+chosen: MLP

@@ -80,6 +80,8 @@ export type DockTab = "timeline" | "approach" | "plan" | "leadup" | "weather";
 /** Camera framings. `globe` looks at Earth; the rest look at the encounter. */
 export type ViewMode = "globe" | "approach" | "plane" | "above";
 export type ColorBy = "type" | "sigma" | "age";
+export type EventTab = "overview" | "uncertainty" | "avoidance" | "briefing";
+export interface TourState { id: string; step: number }
 
 export interface Filters {
   assets: number | null;
@@ -147,18 +149,52 @@ export interface GState {
   /** Catalogue object under the pointer on the globe. */
   hover: number | null;
 
+  /** Inspector and dock body shown (false: collapsed to a strip). */
+  inspectorOpen: boolean;
+  dockOpen: boolean;
+  /** Inspector tab for events; kept across events, so stepping compares like with like. */
+  eventTab: EventTab;
+  /** The guided walkthrough in progress, if any (globe/tour.ts). */
+  tour: TourState | null;
+}
+
+/* ---------------------------------------------------------------- layout -- */
+
+/** What the user chose to show, kept between visits. Absent on a first visit:
+ * then the globe gets the screen and the rest opens as it is needed. */
+const LAYOUT_KEY = "ocw.layout.v1";
+interface StoredLayout { panel: PanelId | null; inspector: boolean; dock: boolean }
+function storedLayout(): StoredLayout | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? "null");
+    return v && typeof v === "object" ? v : null;
+  } catch { return null; }
+}
+const firstLayout: StoredLayout = storedLayout() ?? { panel: null, inspector: false, dock: false };
+/** True until the visitor has changed the layout once. */
+export const firstVisit = storedLayout() === null;
+
+/** Show or hide a part of the console because the user asked: remembered. */
+export function setLayout(patch: Partial<{ panel: PanelId | null; inspectorOpen: boolean; dockOpen: boolean }>) {
+  setState(patch);
+  try {
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify({
+      panel: state.panel, inspector: state.inspectorOpen, dock: state.dockOpen,
+    } satisfies StoredLayout));
+  } catch { /* private mode: the layout just is not remembered */ }
 }
 
 const initial: GState = {
   loadError: null, status: null, catalog: null, events: [], eventById: new Map(), coverage: [],
   watchlist: [], vehicles: [], campaigns: [], briefings: [], anomalies: [], scenarios: [],
   weather: null,
-  panel: "events", dock: "timeline", view: "globe",
+  panel: firstLayout.panel, dock: "timeline", view: "globe",
   filters: { assets: null, risk: "WATCH", text: "", windowH: 24 },
   layers: { catalog: true, colorBy: "type", orbits: true, labels: true, events: true, links: true, ellipsoids: 0 },
   uq: { model: "v2", k: 1, ellipsoids: true, band: false, plane: true, cloud: false, plan: true },
   selection: null, anchor: null, detail: null, encounter: null, encounterError: null, campaign: null, campaignError: null,
   neighbours: null, hover: null,
+  inspectorOpen: firstLayout.inspector, dockOpen: firstLayout.dock, eventTab: "overview", tour: null,
 };
 
 /* ---------------------------------------------------------------- store -- */
@@ -356,7 +392,12 @@ export function select(sel: Selection | null, opts: { keepView?: boolean } = {})
   // a pass outside the listed window takes the lists with it
   if (row && anchor !== null && state.filters.windowH !== null
     && (row.tca < anchor || row.tca > anchor + state.filters.windowH * 3_600_000)) anchor = null;
-  setState({ ...selectionCleared, selection: sel, anchor, view: sel && sel.kind !== "object" ? view : "globe", dock });
+  setState({
+    ...selectionCleared, selection: sel, anchor, view: sel && sel.kind !== "object" ? view : "globe", dock,
+    ...(sel && { inspectorOpen: true }),
+    // a replay's story is its lead-up chart
+    ...(sel?.kind === "replay" && { dockOpen: true }),
+  });
   if (!sel || sel.kind === "object") return;
   clock.setRate(0);
 

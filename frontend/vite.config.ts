@@ -5,6 +5,9 @@ import { defineConfig } from "vite";
 //   OCW_API_TARGET=http://localhost:8010 npm run dev
 const target = process.env.OCW_API_TARGET ?? "http://localhost:8010";
 
+// Absolute site origin for the link-preview image in index.html; empty keeps it relative.
+process.env.VITE_SITE_URL ??= "";
+
 export default defineConfig({
   plugins: [react()],
   server: {

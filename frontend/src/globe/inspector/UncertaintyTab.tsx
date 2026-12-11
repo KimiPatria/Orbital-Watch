@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { UqModel, UqObject } from "../../api";
 import { chi2Containment, chi3Containment, planeSigmas } from "../../components/uncertaintyScene";
 import { MAX_LIVE_AGE_D, setUq, useGlobe, type UqView } from "../store";
-import { Block, KV, Note, f } from "../ui";
+import { Block, KV, Note, Term, f } from "../ui";
 
 type Ready = Extract<UqModel, { available: true }>;
 
@@ -25,7 +25,7 @@ function correlations(o: UqObject): string {
     : v.map((x) => `${x < 0 ? "−" : "+"}${Math.abs(x).toFixed(2)}`).join(" ");
 }
 
-function Compare(props: { heads: [string, string]; rows: [ReactNode, ReactNode, ReactNode][] }) {
+function Compare(props: { heads: [ReactNode, ReactNode]; rows: [ReactNode, ReactNode, ReactNode][] }) {
   return (
     <table className="oc-table">
       <thead><tr><th /><th className="r">{props.heads[0]}</th><th className="r">{props.heads[1]}</th></tr></thead>
@@ -62,7 +62,7 @@ export function UncertaintyTab() {
   const { v2, pigat } = uq.models;
   const model = uq.models[view.model];
   const ready = model.available ? model : null;
-  const both = (label: string, cell: (m: Ready) => ReactNode): [ReactNode, ReactNode, ReactNode] =>
+  const both = (label: ReactNode, cell: (m: Ready) => ReactNode): [ReactNode, ReactNode, ReactNode] =>
     [label, v2.available ? cell(v2) : "—", pigat.available ? cell(pigat) : "—"];
   const perObject = (label: string, cell: (o: UqObject) => ReactNode): [ReactNode, ReactNode, ReactNode] =>
     [label, ready && cell(ready.asset), ready && cell(ready.object)];
@@ -71,10 +71,10 @@ export function UncertaintyTab() {
   return (
     <>
       <Block title="Pc by model" flush>
-        <Compare heads={["v2 quantile", "PI-GAT"]} rows={[
-          both("Pc", (m) => <b>{f.pc(m.pc)}</b>),
-          both("Pc band", (m) => (m.pc_band ? `${f.pc(m.pc_lo)} to ${f.pc(m.pc_hi)}` : "—")),
-          both("Combined 1σ", (m) => planeSigmas(m.plane.cov_km2).map(f.dist).join(" × ")),
+        <Compare heads={[<Term k="v2">v2 quantile</Term>, <Term k="pigat">PI-GAT</Term>]} rows={[
+          both(<Term k="pc">Pc</Term>, (m) => <b>{f.pc(m.pc)}</b>),
+          both(<Term k="pc_band">Pc band</Term>, (m) => (m.pc_band ? `${f.pc(m.pc_lo)} to ${f.pc(m.pc_hi)}` : "—")),
+          both(<Term k="sigma">Combined 1σ</Term>, (m) => planeSigmas(m.plane.cov_km2).map(f.dist).join(" × ")),
           both("Context", (m) => (m.context_mode ? CONTEXT[m.context_mode] ?? m.context_mode : "not used")),
         ]} />
         <div style={{ padding: "4px 12px" }}>

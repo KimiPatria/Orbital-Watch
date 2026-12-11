@@ -9,7 +9,7 @@ import {
   type RiskLevel,
 } from "../store";
 import { clickRow } from "../panels/AssetsPanel";
-import { Block, f, Figures, KV, Note } from "../ui";
+import { Block, f, Figures, KV, Note, Term } from "../ui";
 
 const HOUR_MS = 3_600_000;
 
@@ -73,8 +73,8 @@ function Outlook({ status }: { status: Status }) {
         <Figures items={[figure("ALERT", 24), figure("WATCH", 24), figure("ALERT", 72), figure("WATCH", 72)]} />
         <KV rows={[
           ["Screened events in 72 h", f.num(upcoming.length), `Every pass within ${th.screen_km} km of a watchlist asset.`],
-          ["Alert", `Pc ≥ ${th.pc_alert.toExponential(0)} or miss ≤ ${th.miss_alert_km} km`],
-          ["Watch", "Pc ≥ 1e-6 or miss ≤ 5 km"],
+          [<Term k="alert">Alert</Term>, `Pc ≥ ${th.pc_alert.toExponential(0)} or miss ≤ ${th.miss_alert_km} km`],
+          [<Term k="watch">Watch</Term>, "Pc ≥ 1e-6 or miss ≤ 5 km"],
         ]} />
         {gaps.length > 0 && (
           <Note warn>

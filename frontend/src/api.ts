@@ -638,6 +638,9 @@ export interface ReplayScenario {
   outcome_utc: string;
   outcome_note: string;
   window_days: number;
+  /** Where the archival TLEs came from; only some sources may be published. */
+  tle_source?: string;
+  tle_source_label?: string;
   cached_tles: { primary: number; secondary: number };
   points: number;
   computed_at: string | null;
@@ -840,11 +843,61 @@ export interface CampaignUplink {
   data_source: string;
 }
 
+/* ---- static mode: the public build reads a JSON snapshot instead of the API ---- */
+
+/** True in the public build (VITE_DATA_MODE=static): no backend, every read
+ * comes from /data, written by backend/scripts/export_static.py. */
+export const STATIC = import.meta.env.VITE_DATA_MODE === "static";
+
+/** Why a control that writes, or computes on demand, is absent from the public site. */
+export const LOCAL_ONLY = "This needs the local backend. The public site is a read-only snapshot.";
+
+/** A read the snapshot does not carry: shown as a note, not as a failure. */
+export class NotExported extends Error {
+  constructor() {
+    super("not in the published snapshot, which carries full detail only for watch-level events and the objects in them");
+    this.name = "NotExported";
+  }
+}
+
+/** For errors kept as strings in state. */
+export const isNotExported = (message: string | null | undefined) =>
+  !!message && message.startsWith("not in the published snapshot");
+
+const UNSAFE = /[^A-Za-z0-9/._-]/g;
+
+/** API URL -> snapshot file under /data. The same rule as static_key() in
+ * backend/scripts/export_static.py: keep the two identical. */
+export function staticKey(url: string): string {
+  const q = url.indexOf("?");
+  const path = (q < 0 ? url : url.slice(0, q)).replace(/^\/api\//, "");
+  const query = q < 0 ? "" : decodeURIComponent(url.slice(q + 1));
+  return (path + (query ? `__${query}` : "")).replace(UNSAFE, "_") + ".json";
+}
+
+async function getStatic<T>(path: string): Promise<T> {
+  const res = await fetch(`/data/${staticKey(path)}`);
+  // a missing file can come back as the SPA's index.html with a 200
+  if (!res.ok || !(res.headers.get("content-type") ?? "").includes("json")) throw new NotExported();
+  const body = await res.json();
+  const err = body?.__static_error;
+  if (err) throw new Error(`${path}: ${err.status}${err.detail ? ` ${err.detail}` : ""}`);
+  return body as T;
+}
+
+const localOnly = (): Promise<never> => Promise.reject(new Error(LOCAL_ONLY));
+
 async function get<T>(path: string): Promise<T> {
+  if (STATIC) return getStatic<T>(path);
   const res = await fetch(path);
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
   return res.json();
 }
+
+/** Time buckets the snapshot is exported at; the live API takes any time. */
+export const SIGMA_BUCKET_MS = 6 * 3_600_000;
+export const UQ_BUCKET_MS = 3 * 3_600_000;
+const bucketIso = (at: string, ms: number) => new Date(Math.floor(Date.parse(at) / ms) * ms).toISOString();
 
 export const api = {
   status: () => get<Status>("/api/status"),
@@ -855,6 +908,7 @@ export const api = {
     get<EncounterUncertainty>(`/api/conjunctions/${id}/encounter/uncertainty`),
   /** Errors carry the backend's reason (422: geometry it cannot build). */
   syntheticEncounter: async (p: SyntheticParams): Promise<SyntheticEncounter> => {
+    if (STATIC) return localOnly();
     const q = new URLSearchParams();
     Object.entries(p).forEach(([k, v]) => v !== undefined && q.set(k, String(v)));
     const res = await fetch(`/api/scenarios/synthetic-encounter?${q}`);
@@ -870,9 +924,13 @@ export const api = {
   maneuvers: (norad: number) => get<ManeuverHistory>(`/api/globe/maneuvers/${norad}`),
   eventOutlook: (id: number) => get<RiskOutlook>(`/api/globe/events/${id}/outlook`),
   eventManeuvers: (id: number) => get<EventManeuver[]>(`/api/globe/events/${id}/maneuvers`),
-  globeSigma: (at: string) => get<GlobeSigma>(`/api/globe/sigma?at=${encodeURIComponent(at)}`),
+  globeSigma: (at: string) =>
+    get<GlobeSigma>(`/api/globe/sigma?at=${encodeURIComponent(STATIC ? bucketIso(at, SIGMA_BUCKET_MS) : at)}`),
+  /** The snapshot holds the whole watchlist per time bucket, so it is asked by time only. */
   globeUncertainty: (ids: number[], at: string) =>
-    get<GlobeUncertainty>(`/api/globe/uncertainty?ids=${ids.join(",")}&at=${encodeURIComponent(at)}`),
+    get<GlobeUncertainty>(STATIC
+      ? `/api/globe/uncertainty?at=${encodeURIComponent(bucketIso(at, UQ_BUCKET_MS))}`
+      : `/api/globe/uncertainty?ids=${ids.join(",")}&at=${encodeURIComponent(at)}`),
   replayEncounter: (id: string, asOf?: string) =>
     get<ReplayEncounter>(`/api/globe/replay/${id}/encounter${asOf ? `?as_of=${encodeURIComponent(asOf)}` : ""}`),
   anomalies: () => get<Anomaly[]>("/api/anomalies?limit=1000"),
@@ -882,6 +940,7 @@ export const api = {
   /** Live PI-GAT diagnostics for one object's current TLE. Errors carry the
    * backend's reason (404: no TLE; 503: artifact absent or unusable). */
   pigatDiagnostics: async (norad: number, ageDays?: number | null): Promise<PigatDiagnostics> => {
+    if (STATIC) return localOnly();
     const age = ageDays != null ? `&age_days=${ageDays}` : "";
     const res = await fetch(`/api/uncertainty/pigat?norad=${norad}${age}`);
     const body = await res.json().catch(() => null);
@@ -899,7 +958,7 @@ export const api = {
   replayScenarios: () => get<ReplayScenario[]>("/api/replay/scenarios"),
   replayDetail: (id: string) => get<ReplayDetail>(`/api/replay/${id}`),
   runReplay: (id: string) =>
-    fetch(`/api/replay/${id}/run`, { method: "POST" }),
+    STATIC ? localOnly() : fetch(`/api/replay/${id}/run`, { method: "POST" }),
   vehicles: () => get<{ assets: SteerableAsset[] }>("/api/vehicles"),
   spaceWeather: () => get<SpaceWeather>("/api/spaceweather?days_back=400&days_ahead=45"),
   campaigns: () => get<CampaignSummary[]>("/api/campaigns"),
@@ -907,15 +966,15 @@ export const api = {
     get<CampaignForConjunction>(`/api/conjunctions/${conjId}/campaign`),
   campaignUplink: (id: number) => get<CampaignUplink>(`/api/campaigns/${id}/uplink`),
   planCampaign: (conjId: number) =>
-    fetch(`/api/conjunctions/${conjId}/campaign/plan`, { method: "POST" }),
+    STATIC ? localOnly() : fetch(`/api/conjunctions/${conjId}/campaign/plan`, { method: "POST" }),
   runPipeline: (stages?: string[]) =>
-    fetch("/api/pipeline/run", {
+    STATIC ? localOnly() : fetch("/api/pipeline/run", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ stages: stages ?? null }),
     }),
   forceBriefing: (conjId: number) =>
-    fetch(`/api/conjunctions/${conjId}/briefing`, { method: "POST" }).then((r) => r.json()),
+    STATIC ? localOnly() : fetch(`/api/conjunctions/${conjId}/briefing`, { method: "POST" }).then((r) => r.json()),
 };
 
 /** Shared formatters. */

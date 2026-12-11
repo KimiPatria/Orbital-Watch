@@ -36,7 +36,7 @@ export function Search() {
 
   return (
     <>
-      <Button size="small" variant="outlined" icon="search" text="Find an object"
+      <Button size="small" variant="outlined" icon="search" text="Find an object" className="find-object"
         endIcon={<kbd>Ctrl K</kbd>} onClick={() => setOpen(true)} disabled={!catalog} />
       <Omnibar<Hit> isOpen={open} onClose={close} items={items}
         query={query} onQueryChange={setQuery}

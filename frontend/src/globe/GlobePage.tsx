@@ -2,6 +2,7 @@ import { Button, NonIdealState, Tooltip, useHotkeys } from "@blueprintjs/core";
 import type { IconName } from "@blueprintjs/icons";
 import { useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
+import { STATIC } from "../api";
 import { usePipelineStatus } from "../ws";
 import { clock } from "./clock";
 import "./console.css";
@@ -16,8 +17,10 @@ import { ManeuversPanel } from "./panels/ManeuversPanel";
 import { PlansPanel } from "./panels/PlansPanel";
 import { ScenariosPanel } from "./panels/ScenariosPanel";
 import {
-  filterEvents, getState, loadAll, play, select, selectionToQuery, setState, setView, useGlobe, useNow, type PanelId, type Selection,
+  filterEvents, getState, loadAll, play, select, selectionToQuery, setLayout, setState, setView, useGlobe, useNow,
+  type EventTab, type PanelId, type Selection,
 } from "./store";
+import { startTour, TOURS } from "./tour";
 
 const RAIL: { id: PanelId; icon: IconName; label: string }[] = [
   { id: "events", icon: "intersection", label: "Conjunctions" },
@@ -49,8 +52,19 @@ export function GlobePage() {
   useHotkeys(useMemo(() => [
     { combo: "space", global: true, label: "Play or pause the clock", onKeyDown: playPause },
     { combo: "esc", global: true, label: "Back to the globe, then clear the selection", onKeyDown: back },
+    { combo: "[", global: true, label: "Show or hide the list panel",
+      onKeyDown: () => setLayout({ panel: getState().panel ? null : "events" }) },
+    { combo: "]", global: true, label: "Show or hide the inspector",
+      onKeyDown: () => setLayout({ inspectorOpen: !getState().inspectorOpen }) },
+    { combo: "\\", global: true, label: "Show or hide the charts",
+      onKeyDown: () => setLayout({ dockOpen: !getState().dockOpen }) },
   ], []));
 
+  if (error && !loaded && STATIC) {
+    return <NonIdealState icon="offline" title="The data snapshot did not load"
+      description={<>The published data could not be read. ({error})</>}
+      action={<Button text="Try again" icon="refresh" onClick={() => void loadAll()} />} />;
+  }
   if (error && !loaded) {
     return <NonIdealState icon="offline" title="The API is not answering"
       description={<>Start it in <code>backend/</code> with <code>uvicorn app.main:app --port 8010</code>. ({error})</>}
@@ -64,7 +78,7 @@ export function GlobePage() {
           {RAIL.map((r) => (
             <Tooltip key={r.id} content={r.label} placement="right">
               <Button variant="minimal" icon={r.icon} aria-label={r.label} active={panel === r.id}
-                onClick={() => setState({ panel: panel === r.id ? null : r.id })} />
+                onClick={() => setLayout({ panel: panel === r.id ? null : r.id })} />
             </Tooltip>
           ))}
         </nav>
@@ -108,8 +122,17 @@ function useSelectionInUrl(loaded: boolean) {
   // address bar -> selection, unless it already says so
   useEffect(() => {
     if (!loaded) return;
+    const tour = params.get("tour");
+    if (tour && TOURS[tour]) {
+      // the tour writes its own selections into the address bar as it goes
+      first.current = false;
+      startTour(tour);
+      return;
+    }
     const panel = params.get("panel");
     if (first.current && RAIL.some((r) => r.id === panel)) setState({ panel: panel as PanelId });
+    const tab = params.get("tab");
+    if (tab && TABS.includes(tab as EventTab)) setState({ eventTab: tab as EventTab });
     const asked = fromParams(params), now = getState().selection;
     // returning to a bare "/" from another page keeps what was open here
     if (selectionToQuery(asked) !== selectionToQuery(now) && (asked || !first.current)) select(asked);
@@ -124,10 +147,12 @@ function useSelectionInUrl(loaded: boolean) {
   }, [selection, setParams]);
 }
 
+const TABS: EventTab[] = ["overview", "uncertainty", "avoidance", "briefing"];
+
 function fromParams(p: URLSearchParams): Selection | null {
   const event = Number(p.get("event")), object = Number(p.get("object")), replay = p.get("replay");
   return event ? { kind: "event", id: event }
     : object ? { kind: "object", norad: object }
     : replay ? { kind: "replay", id: replay }
-    : p.get("synthetic") ? { kind: "synthetic", params: DEFAULT_SYNTHETIC } : null;
+    : p.get("synthetic") && !STATIC ? { kind: "synthetic", params: DEFAULT_SYNTHETIC } : null;
 }

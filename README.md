@@ -255,6 +255,25 @@ Vehicle properties are data, in `backend/vehicles.json`.
 
 These guards were added after a misbehaving CI job got the account suspended.
 
+**Public site.** The public deployment has no backend. After each scheduled
+screening, `pipeline.yml` exports the API's responses as static JSON
+(`backend/scripts/export_static.py`), builds the frontend with
+`VITE_DATA_MODE=static`, and deploys the folder to Vercel. It is a read-only
+snapshot refreshed every 6 h: drag planning, briefings, replay runs and
+synthetic encounters need the local backend. The exporter refuses a database
+holding Space-Track rows and withholds replay scenarios built on Space-Track
+TLEs, so the 2009 replay is local-only for now. To preview the public build
+from a local database (never deploy this):
+
+```bash
+cd backend && python scripts/export_static.py build --out ../frontend/public/data --local-preview
+cd ../frontend && VITE_DATA_MODE=static npm run build && npx vite preview
+```
+
+The deploy job runs once the repo has the `VERCEL_TOKEN`, `VERCEL_ORG_ID` and
+`VERCEL_PROJECT_ID` secrets; set the `SITE_URL` variable for absolute
+link-preview images. See `docs/public-launch-plan.md`.
+
 ---
 
 # Part II. The uncertainty models

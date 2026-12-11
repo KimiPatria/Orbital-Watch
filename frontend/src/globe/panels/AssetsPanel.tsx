@@ -1,7 +1,7 @@
 /** Watchlist: each protected asset and what the next 48 h of scene time hold. */
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button, Classes, InputGroup, PopoverNext } from "@blueprintjs/core";
-import { api, riskBand, type WatchlistAsset } from "../../api";
+import { api, riskBand, STATIC, type WatchlistAsset } from "../../api";
 import { Sparkline } from "../../components/Sparkline";
 import { DAY_MS } from "../orbit";
 import {
@@ -84,7 +84,7 @@ export function AssetsPanel() {
       <header>
         <h2>Watchlist <small>{watchlist.length} assets, next {LOOKAHEAD_H} h of scene time</small></h2>
       </header>
-      <AddAsset watchlist={watchlist} selected={selected} add={(n) => edit("POST", n)} />
+      {!STATIC && <AddAsset watchlist={watchlist} selected={selected} add={(n) => edit("POST", n)} />}
       {gap && <div className="oc-tools"><Note warn>Part of the next {LOOKAHEAD_H} h was never screened, so counts can be too low.</Note></div>}
       <div className="oc-scroll">
         {error && <div className="oc-tools"><Note warn>{error}</Note></div>}
@@ -137,7 +137,7 @@ function AssetRow(props: {
       <td style={{ whiteSpace: "normal" }} onClick={(e) => e.stopPropagation()}>
         <Button size="small" variant="minimal" icon="filter" title={`List events of ${name}`} aria-label={`List events of ${name}`}
           onClick={() => { setFilters({ assets: a.norad_id }); setState({ panel: "events" }); }} />
-        <PopoverNext placement="right" popoverClassName={Classes.POPOVER_CONTENT_SIZING} content={
+        {!STATIC && <PopoverNext placement="right" popoverClassName={Classes.POPOVER_CONTENT_SIZING} content={
           <div>
             <p>Remove {name} from the watchlist? It will no longer be screened.</p>
             <Button size="small" intent="danger" className={Classes.POPOVER_DISMISS} text="Remove" onClick={props.remove} />{" "}
@@ -145,7 +145,7 @@ function AssetRow(props: {
           </div>
         }>
           <Button size="small" variant="minimal" icon="cross" title={`Remove ${name}`} aria-label={`Remove ${name}`} />
-        </PopoverNext>
+        </PopoverNext>}
       </td>
     </tr>
   );

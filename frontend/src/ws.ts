@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { STATIC } from "./api";
 
 export interface PipelineEvent {
   stage: string;
@@ -14,6 +15,7 @@ export function usePipelineStatus(): PipelineEvent | null {
   const retry = useRef(0);
 
   useEffect(() => {
+    if (STATIC) return; // the public snapshot has no pipeline to listen to
     let ws: WebSocket | null = null;
     let closed = false;
     let timer: number | undefined;

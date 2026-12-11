@@ -1,6 +1,6 @@
 import { Component, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
-  api, fmt,
+  api, fmt, STATIC,
   type CI, type MeanStd, type PigatArm, type PigatCrossCorr, type PigatDiagnostics,
   type PigatInfo, type PigatReport,
 } from "../api";
@@ -619,7 +619,7 @@ function CovarianceCard({ rep, available }: { rep: PigatReport; available: boole
             {ex.label}
           </button>
         ))}
-        <form onSubmit={query} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+        {!STATIC && <form onSubmit={query} style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <input className="text-input" inputMode="numeric" placeholder="NORAD id"
             aria-label="NORAD catalog number" value={norad}
             onChange={(e) => setNorad(e.target.value.replace(/[^0-9]/g, ""))}
@@ -637,7 +637,7 @@ function CovarianceCard({ rep, available }: { rep: PigatReport; available: boole
               : "PI-GAT artifact not available"}>
             {busy ? "querying…" : "live query"}
           </button>
-        </form>
+        </form>}
       </div>
 
       {sel === "live" && busy && (

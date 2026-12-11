@@ -66,3 +66,6 @@ data/training/density_runs/swarm_orbits.csv
 data/training/density_runs/*.npz
 data/training/density_runs/*.pkl
 !data/training/density_runs/*.log
+
+# Static snapshot for the public site (scripts/export_static.py); built in CI, never committed
+frontend/public/data/

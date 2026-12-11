@@ -1,6 +1,6 @@
 import { Button, ButtonGroup, SegmentedControl, Tab, Tabs, Tag } from "@blueprintjs/core";
 import { clock, useClock, useClockRate } from "../clock";
-import { goTo, homeTime, isArchive, play, select, setState, useGlobe, type DockTab, type EventRow } from "../store";
+import { goTo, homeTime, isArchive, play, select, setLayout, setState, useGlobe, type DockTab, type EventRow } from "../store";
 import { f } from "../ui";
 import { ApproachDock } from "./ApproachDock";
 import { LeadupDock } from "./LeadupDock";
@@ -13,6 +13,7 @@ const FAR = [1, 60, 600, 3600], NEAR = [1, 5, 15, 30];
 /** Transport for the scene clock, and the time-based charts. */
 export function Dock(props: { events: EventRow[] }) {
   const dock = useGlobe((s) => s.dock);
+  const open = useGlobe((s) => s.dockOpen);
   const enc = useGlobe((s) => !!s.encounter);
   const replay = useGlobe((s) => s.selection?.kind === "replay");
   const plan = useGlobe((s) => s.campaign?.campaign?.status === "certified");
@@ -49,21 +50,25 @@ export function Dock(props: { events: EventRow[] }) {
           onClick={() => { if (replay) select(null); goTo(homeTime()); }} />
         {(archive || replay) && <Tag minimal intent="warning">{replay ? "Replay" : "Archive"}</Tag>}
         <span className="grow" />
-        <Tabs id="dock" selectedTabId={dock} onChange={(id) => setState({ dock: id as DockTab })}>
+        <Tabs id="dock" selectedTabId={open ? dock : undefined}
+          onChange={(id) => { setState({ dock: id as DockTab }); if (!open) setLayout({ dockOpen: true }); }}>
           <Tab id="timeline" title="Timeline" />
           <Tab id="approach" title="Approach" disabled={!enc} />
           {replay && <Tab id="leadup" title="Lead-up" />}
           {plan && <Tab id="plan" title="Drag plan" />}
           <Tab id="weather" title="Space weather" />
         </Tabs>
+        <Button size="small" variant="minimal" icon={open ? "chevron-down" : "chevron-up"}
+          aria-label={open ? "hide the charts" : "show the charts"} title={`${open ? "Hide" : "Show"} the charts ( \\ )`}
+          onClick={() => setLayout({ dockOpen: !open })} />
       </div>
-      <div className="oc-dock-body">
+      {open && <div className="oc-dock-body">
         {dock === "timeline" && <Timeline events={props.events} />}
         {dock === "approach" && <ApproachDock />}
         {dock === "leadup" && <LeadupDock />}
         {dock === "plan" && <PlanDock />}
         {dock === "weather" && <WeatherDock />}
-      </div>
+      </div>}
     </div>
   );
 }

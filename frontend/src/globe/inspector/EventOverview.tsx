@@ -4,7 +4,7 @@ import { api, type EventManeuver, type RiskOutlook } from "../../api";
 import { LineChart } from "../../components/LineChart";
 import { EncounterPlane } from "../../components/EncounterPlane";
 import { getState, select, useGlobe, type EventRow } from "../store";
-import { Block, Figures, KV, Note, f } from "../ui";
+import { Block, Figures, KV, Note, Term, f } from "../ui";
 
 const TYPES: Record<string, string> = { PAY: "payload", "R/B": "rocket body", DEB: "debris" };
 const text = (v: unknown) => (v ? String(v) : "—");
@@ -114,10 +114,10 @@ export function EventOverview() {
   const planeBand = g?.plane_cov_lo_km2 && g.plane_cov_hi_km2
     ? { lo: g.plane_cov_lo_km2, hi: g.plane_cov_hi_km2 } : null;
 
-  const objects: [string, ReactNode, ReactNode][] = [
-    ["TLE age at TCA", g ? `${g.asset_tle_age_days.toFixed(1)} d` : "—", g ? `${g.object_tle_age_days.toFixed(1)} d` : "—"],
-    ["1σ radial (R)", f.dist(sA?.[0]), f.dist(sO?.[0])],
-    ["1σ along-track (S)", f.dist(sA?.[1]), f.dist(sO?.[1])],
+  const objects: [ReactNode, ReactNode, ReactNode][] = [
+    [<Term k="tle_age">TLE age at TCA</Term>, g ? `${g.asset_tle_age_days.toFixed(1)} d` : "—", g ? `${g.object_tle_age_days.toFixed(1)} d` : "—"],
+    [<Term k="sigma">1σ radial (R)</Term>, f.dist(sA?.[0]), f.dist(sO?.[0])],
+    [<Term k="rsw">1σ along-track (S)</Term>, f.dist(sA?.[1]), f.dist(sO?.[1])],
     ["1σ cross-track (W)", f.dist(sA?.[2]), f.dist(sO?.[2])],
     ["NORAD", detail.asset_norad, detail.object_norad],
     ["Type", ...([asset, object].map((o) => TYPES[String(o.object_type)] ?? "unknown") as [string, string])],
@@ -139,10 +139,10 @@ export function EventOverview() {
           ["Pc band", hasBand ? `${f.pc(detail.pc_lo)} to ${f.pc(detail.pc_hi)}` : "not stored",
             "Pc recomputed across the calibrated error band, from the model's median to its 99.7% width."],
           ["Relative speed", `${detail.rel_speed_kms.toFixed(2)} km/s`],
-          ["Combined hard-body radius", `${detail.hbr_m.toFixed(0)} m`],
+          [<Term k="hbr">Combined hard-body radius</Term>, `${detail.hbr_m.toFixed(0)} m`],
           g && ["Relative position R / S / W", `${g.rel_r_rsw_km.map((v) => v.toFixed(2)).join(" / ")} km`,
             "Secondary relative to the asset at closest approach: radial, along-track, cross-track."],
-          row && ["Screenings of this pass", row.screenings],
+          row && [<Term k="superseded">Screenings of this pass</Term>, row.screenings],
         ]} />
         {row?.cleared && (
           <Note warn>A later screening with fresher TLEs no longer finds this pass, so it is left out of the lists.</Note>
@@ -198,8 +198,8 @@ export function EventOverview() {
             </tr>
           </thead>
           <tbody>
-            {objects.map(([label, a, b]) => (
-              <tr key={label}><td>{label}</td><td className="r">{a}</td><td className="r">{b}</td></tr>
+            {objects.map(([label, a, b], i) => (
+              <tr key={i}><td>{label}</td><td className="r">{a}</td><td className="r">{b}</td></tr>
             ))}
           </tbody>
         </table>

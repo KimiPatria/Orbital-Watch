@@ -3,6 +3,7 @@ import { Stars } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { useMemo, useRef, useState } from "react";
 import { clock, useClock } from "./clock";
+import { StageGuide } from "./Guide";
 import { DAY_MS, stateAt, subPoint } from "./orbit";
 import { CameraRig } from "./scene/CameraRig";
 import { AGE_MAX_D, CatalogCloud, RAMP, SIGMA_RANGE, TYPE_COLOR } from "./scene/CatalogCloud";
@@ -99,6 +100,7 @@ export function GlobeStage(props: { events: EventRow[] }) {
         </div></div>
       )}
       <HoverCard at={cursor} />
+      <StageGuide />
       {!catalog && <div className="oc-float" style={{ left: "50%", top: "50%", transform: "translate(-50%,-50%)" }}>
         <div className="glass" style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <Spinner size={16} /> loading catalogue

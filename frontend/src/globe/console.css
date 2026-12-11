@@ -158,3 +158,60 @@
 .oc .briefing-md { font-size: 12.5px; max-width: none; }
 
 @media (max-width: 1180px) { .oc-panel { width: 288px; } .oc-right { width: 340px; } }
+
+/* ---- collapsed inspector: a strip that opens it ---- */
+.oc-right.collapsed { width: 32px; align-items: center; padding-top: 4px; }
+
+/* ---- plain-English verdict (inspector/VerdictLine.tsx) ---- */
+.oc-verdict {
+  margin: 6px 0 8px; padding: 6px 8px 6px 10px; border-left: 3px solid var(--oc-faint);
+  background: rgba(255, 255, 255, 0.03); border-radius: 0 3px 3px 0; line-height: 1.45;
+}
+.oc-verdict b { font-weight: 650; }
+.oc-verdict.tone-danger { border-left-color: var(--bp-palette-red-4); }
+.oc-verdict.tone-warning { border-left-color: var(--bp-palette-orange-4); }
+.oc-verdict ul { margin: 4px 0 0; padding-left: 16px; color: var(--oc-dim); }
+.oc-verdict li + li { margin-top: 2px; }
+
+/* ---- glossary terms (ui.tsx Term) ---- */
+.oc-term { border-bottom: 1px dotted var(--oc-faint); cursor: help; }
+.oc-term:focus-visible { outline: 2px solid var(--bp-palette-blue-4); outline-offset: 1px; border-radius: 2px; }
+
+/* ---- first-visit banner and guided tours (Guide.tsx) ---- */
+.oc-guide-banner {
+  position: absolute; z-index: 6; top: 8px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; max-width: calc(100% - 340px);
+  background: rgba(28, 33, 39, 0.92); border: 1px solid var(--oc-line); border-radius: 4px; padding: 4px 4px 4px 10px;
+  font-size: 12.5px;
+}
+.oc-guide-banner .bp6-button { flex: none; white-space: nowrap; }
+.oc-tour {
+  position: absolute; z-index: 6; bottom: 12px; left: 50%; transform: translateX(-50%);
+  width: min(560px, calc(100% - 24px));
+  background: rgba(28, 33, 39, 0.94); border: 1px solid var(--oc-line); border-radius: 6px;
+  padding: 8px 12px 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+.oc-tour header { display: flex; align-items: center; justify-content: space-between; }
+.oc-tour .kicker { color: var(--oc-dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+.oc-tour h2 { margin: 2px 0 4px; font-size: 15px; font-weight: 650; }
+.oc-tour p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--oc-text); }
+.oc-tour footer { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.oc-tour footer .grow { flex: 1; }
+.oc-tour .dots { display: flex; gap: 5px; }
+.oc-tour .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--oc-faint); }
+.oc-tour .dots i.on { background: var(--bp-palette-blue-4); }
+
+/* ---- small screens: the globe and the stories, nothing else ---- */
+.oc-small-note { display: none; }
+@media (max-width: 900px) {
+  .oc { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: "stage" "dock"; }
+  .oc-left, .oc-right, .oc-dock-body { display: none; }
+  .oc-transport .bp6-tabs, .oc-transport .bp6-segmented-control { display: none; }
+  .oc-float.bl, .oc-float.tr { display: none; }
+  .oc-guide-banner { max-width: calc(100% - 64px); left: auto; right: 8px; transform: none; flex-wrap: wrap; }
+  .oc-tour { bottom: 0; width: 100%; border-radius: 10px 10px 0 0; max-height: 55%; overflow: auto; }
+  .oc-small-note {
+    display: block; position: absolute; z-index: 4; left: 8px; bottom: 8px; color: var(--oc-dim); font-size: 11px;
+  }
+  .oc-tour ~ .oc-small-note { display: none; }
+}

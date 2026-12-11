@@ -61,6 +61,15 @@ class Scenario:
     outcome: str               # e.g. "collision"
     outcome_note: str
     window_days: int = 30
+    # Where the archival TLEs came from, stored on every replay_tles row. It
+    # decides whether the scenario may be published: Space-Track's user
+    # agreement does not allow redistributing its data (scripts/export_static.py).
+    tle_source: str = "spacetrack_gp_history"
+    tle_source_label: str = "Space-Track GP history"
+
+
+# TLE sources whose data may be served to the public site.
+PUBLISHABLE_SOURCES = frozenset({"celestrak"})
 
 
 SCENARIOS: dict[str, Scenario] = {
@@ -82,6 +91,30 @@ SCENARIOS: dict[str, Scenario] = {
                 "Siberia, producing ~2,300 tracked fragments."
             ),
             window_days=30,
+        ),
+        # Not a collision: a case study for the two uncertainty models. The
+        # README's encounter-plane figure (I.3) is this pass. Live event ids
+        # do not survive a database rebuild, so it lives here, from TLEs this
+        # pipeline collected from CelesTrak (data/replay/flock4g15-*.tle).
+        Scenario(
+            id="flock4g15-starlink6194",
+            title="FLOCK 4G-15 / STARLINK-6194",
+            primary_norad=62678,
+            primary_name="FLOCK 4G-15",
+            secondary_norad=57077,
+            secondary_name="STARLINK-6194",
+            # the closest approach the last screening predicted, not an observation
+            outcome_utc=datetime(2026, 7, 29, 16, 16, 39, tzinfo=timezone.utc),
+            outcome="close approach",
+            outcome_note=(
+                "A predicted 1.18 km miss at 10.8 km/s between an Earth-imaging "
+                "cubesat and a Starlink satellite, screened from public TLEs on "
+                "2026-07-27. No collision was reported. It is kept as a case study "
+                "because the two uncertainty models disagree about it by about 12x."
+            ),
+            window_days=15,
+            tle_source="celestrak",
+            tle_source_label="CelesTrak GP, collected by this pipeline",
         ),
     ]
 }
@@ -120,7 +153,7 @@ def _store_tles(scenario: Scenario, norad_id: int, text: str) -> int:
             " VALUES (?,?,?,?,?,?,?)",
             [
                 (scenario.id, norad_id, t.epoch.isoformat(), t.line1, t.line2,
-                 "spacetrack_gp_history", now)
+                 scenario.tle_source, now)
                 for t in tles
             ],
         )
@@ -342,6 +375,8 @@ def scenario_status(conn, scenario: Scenario) -> dict:
         "outcome_utc": scenario.outcome_utc.isoformat(),
         "outcome_note": scenario.outcome_note,
         "window_days": scenario.window_days,
+        "tle_source": scenario.tle_source,
+        "tle_source_label": scenario.tle_source_label,
         "cached_tles": {
             "primary": _cached_count(conn, scenario.id, scenario.primary_norad),
             "secondary": _cached_count(conn, scenario.id, scenario.secondary_norad),

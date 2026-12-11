@@ -4,7 +4,7 @@ import { Button, Spinner, Switch, Tag } from "@blueprintjs/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  api, type CampaignDetail, type CampaignForConjunction, type CampaignUplink, type VehicleProperties,
+  api, STATIC, type CampaignDetail, type CampaignForConjunction, type CampaignUplink, type VehicleProperties,
 } from "../../api";
 import { EncounterPlane } from "../../components/EncounterPlane";
 import { usePipelineStatus } from "../../ws";
@@ -93,6 +93,10 @@ function OutOfDate({ p }: { p: CampaignDetail }) {
 /* ------------------------------------------------------------- planning -- */
 
 function PlanButton({ c }: { c: CampaignForConjunction }) {
+  return STATIC ? null : <PlanButtonLive c={c} />;
+}
+
+function PlanButtonLive({ c }: { c: CampaignForConjunction }) {
   const tca = useGlobe((s) => s.eventById.get(c.conjunction_id)?.tca ?? s.encounter?.tca);
   const live = usePipelineStatus();
   const [started, setStarted] = useState(false);

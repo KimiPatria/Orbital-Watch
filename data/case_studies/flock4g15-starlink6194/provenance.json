@@ -1,0 +1,18 @@
+{
+ "scenario": "flock4g15-starlink6194",
+ "frozen_at": "2026-12-10T13:45:18.960079+00:00",
+ "database_last_ingest": "2026-07-27T06:29:26.362626+00:00",
+ "tle_source": "celestrak",
+ "why": "PI-GAT reads catalog context (neighbouring objects on the TCA day); the CI database no longer holds that day, so a live recomputation there would fall back to isolated mode and disagree with the README figure.",
+ "models": {
+  "v2": {
+   "pc": 7.224196352563892e-07,
+   "context_mode": null
+  },
+  "pigat": {
+   "pc": 8.665919790186733e-06,
+   "context_mode": "catalog_graph"
+  }
+ },
+ "uncertainty_model": "2026-08-04T05:21:07.352744+00:00"
+}

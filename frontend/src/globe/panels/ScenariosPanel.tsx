@@ -1,4 +1,5 @@
 import { Tag } from "@blueprintjs/core";
+import { STATIC } from "../../api";
 import { DEFAULT_SYNTHETIC } from "../inspector/SyntheticInspector";
 import { select, useGlobe } from "../store";
 import { Block, f, Note } from "../ui";
@@ -14,11 +15,11 @@ export function ScenariosPanel() {
 
   return (
     <>
-      <header><h2>Scenarios <small>{scenarios.length + 1}</small></h2></header>
+      <header><h2>Scenarios <small>{scenarios.length + (STATIC ? 0 : 1)}</small></h2></header>
       <div className="oc-scroll">
         <Block title="Historical replays" flush>
           <div style={{ padding: "0 12px 8px" }}>
-            <Note>Known past events, re-run from archival TLEs through the live screening code. Not live data.</Note>
+            <Note>Known past events and case studies, re-run from archival TLEs through the live screening code. Not live data.</Note>
           </div>
           {scenarios.length === 0 && <div style={{ padding: "0 12px 8px" }}><Note>No replay scenarios loaded.</Note></div>}
           {scenarios.map((s) => (
@@ -26,7 +27,7 @@ export function ScenariosPanel() {
               className={`oc-ev${sel?.kind === "replay" && sel.id === s.id ? " sel" : ""}`}
               onClick={() => select({ kind: "replay", id: s.id })}>
               <b>{s.title}</b>
-              <Tag minimal style={END} intent={s.outcome === "collision" ? "danger" : "none"}>{s.outcome}</Tag>
+              <Tag minimal style={END} intent={s.outcome === "collision" ? "danger" : "none"}>{s.outcome === "collision" ? s.outcome : "case study"}</Tag>
               <span>{f.utc(s.outcome_utc)}</span>
               <span className="r">{s.points ? `${s.points} checkpoints` : "not run yet"}</span>
               <span>{s.primary.name} ({s.primary.norad_id})</span>
@@ -35,7 +36,7 @@ export function ScenariosPanel() {
             </button>
           ))}
         </Block>
-        <Block title="Synthetic encounter" planned flush>
+        {!STATIC && <Block title="Synthetic encounter" planned flush>
           <div style={{ padding: "0 12px 8px" }}>
             <Note>A constructed pass with the miss, angle and TLE ages you set. No such object exists, so it is not a warning.</Note>
           </div>
@@ -46,7 +47,7 @@ export function ScenariosPanel() {
             <span>{syn.miss_m} m {syn.miss_axis} miss, {syn.crossing_deg}° crossing</span>
             <span className="r">TLEs {syn.asset_age_d} d / {syn.object_age_d} d old</span>
           </button>
-        </Block>
+        </Block>}
       </div>
     </>
   );

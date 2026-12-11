@@ -2,7 +2,7 @@
  * taken at the scene clock; the server's own "now" may be months past an archive. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, SegmentedControl, Spinner, Switch, Tag } from "@blueprintjs/core";
-import { api, type ManeuverHistory, type ObjectDetail, type PigatDiagnostics } from "../../api";
+import { api, isNotExported, STATIC, type ManeuverHistory, type ObjectDetail, type PigatDiagnostics } from "../../api";
 import { LineChart } from "../../components/LineChart";
 import { RswEllipse } from "../../components/RswEllipse";
 import { Sparkline } from "../../components/Sparkline";
@@ -43,7 +43,7 @@ function ObjectBody({ norad }: { norad: number }) {
   return (
     <>
       {sat && <Position sat={sat} />}
-      {sat && <Pigat norad={norad} sat={sat} />}
+      {sat && !STATIC && <Pigat norad={norad} sat={sat} />}
       <Events norad={norad} />
       <Burns norad={norad} inert={["DEB", "R/B"].includes(String(detail?.satcat?.object_type))} />
       {detail ? (
@@ -54,7 +54,9 @@ function ObjectBody({ norad }: { norad: number }) {
         </>
       ) : (
         <Block title="Orbit and catalogue">
-          {error ? <Note warn>Object record not loaded: {error}</Note> : <Spinner size={16} />}
+          {isNotExported(error)
+            ? <Note>The full record for this object is not in the published snapshot, which carries it for watched satellites and the objects in their watch-level events.</Note>
+            : error ? <Note warn>Object record not loaded: {error}</Note> : <Spinner size={16} />}
         </Block>
       )}
       <Vehicle norad={norad} />

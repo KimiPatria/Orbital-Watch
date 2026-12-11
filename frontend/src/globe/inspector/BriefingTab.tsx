@@ -1,6 +1,6 @@
 import { Button } from "@blueprintjs/core";
 import { useEffect, useState } from "react";
-import { api, type ConjunctionDetail } from "../../api";
+import { api, STATIC, type ConjunctionDetail } from "../../api";
 import { Markdown } from "../../components/Markdown";
 import { getState, setState, useGlobe } from "../store";
 import { Block, Note, f } from "../ui";
@@ -82,7 +82,9 @@ export function BriefingTab() {
           <Note>Written {f.utc(b.created_at)}. Numbers in the text are from then; the event record may have been recomputed since.</Note>
           <BriefingText key={b.id} id={b.id} />
         </>
-      ) : <Generate key={detail.id} eventId={detail.id} />}
+      ) : STATIC
+        ? <Note>No briefing for this event. Only events over the alert threshold get one automatically.</Note>
+        : <Generate key={detail.id} eventId={detail.id} />}
     </Block>
   );
 }

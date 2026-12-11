@@ -813,3 +813,13 @@ button.fsw-play:hover { border-color: var(--series-1); }
   font-family: var(--mono); background: var(--surface-2);
   padding: 1px 5px; border-radius: 4px;
 }
+
+/* story buttons and the public snapshot chip */
+.topbar .stories { display: flex; gap: 6px; margin-left: 12px; }
+.topbar .snapshot-chip { cursor: help; white-space: nowrap; }
+@media (max-width: 1280px) { .topbar .stories .bp6-button-text { display: none; } }
+@media (max-width: 900px) {
+  .topbar nav, .topbar .snapshot-chip, .topbar .find-object { display: none; }
+  .topbar .stories { margin-left: auto; }
+  .topbar .stories .bp6-button-text { display: inline; white-space: nowrap; }
+}

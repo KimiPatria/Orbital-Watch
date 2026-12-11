@@ -5,6 +5,7 @@ import { Section, SectionCard, Tag, Tooltip, type Intent } from "@blueprintjs/co
 import type { IconName } from "@blueprintjs/icons";
 import type { ReactNode } from "react";
 import { riskBand } from "../api";
+import { GLOSSARY, type TermKey } from "./glossary";
 import type { RiskLevel } from "./store";
 
 /* ---------------------------------------------------------------- format -- */
@@ -99,15 +100,24 @@ export function KV(props: { rows: Row[] }) {
   );
 }
 
-/** Headline figures, two to four across. */
+/** A jargon word with its plain-language definition on hover or focus. */
+export function Term(props: { k: TermKey; children: ReactNode }) {
+  return (
+    <Tooltip content={<span className="oc-tip">{GLOSSARY[props.k]}</span>} placement="top" hoverOpenDelay={150}>
+      <span className="oc-term" tabIndex={0}>{props.children}</span>
+    </Tooltip>
+  );
+}
+
+/** Headline figures, two to four across. `term` explains the label. */
 export function Figures(props: {
-  items: { label: string; value: ReactNode; hint?: ReactNode; tone?: "danger" | "warning" | "success" }[];
+  items: { label: string; term?: TermKey; value: ReactNode; hint?: ReactNode; tone?: "danger" | "warning" | "success" }[];
 }) {
   return (
     <div className="oc-figures">
       {props.items.map((x) => (
         <div key={x.label} className={x.tone ? `tone-${x.tone}` : undefined}>
-          <span>{x.label}</span><b>{x.value}</b>{x.hint && <small>{x.hint}</small>}
+          <span>{x.term ? <Term k={x.term}>{x.label}</Term> : x.label}</span><b>{x.value}</b>{x.hint && <small>{x.hint}</small>}
         </div>
       ))}
     </div>

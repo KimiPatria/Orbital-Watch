@@ -31,6 +31,10 @@ output, so nothing here reads the clock.
 Usage
 -----
     cd backend && python scripts/export_flight_model.py
+    cd backend && python scripts/export_flight_model.py --model-only
+
+--model-only writes just the model constants, which need no database. CI uses it
+to check that the committed copy matches the shipped artifact.
 """
 from __future__ import annotations
 
@@ -288,6 +292,11 @@ def emit_cases(model: UncertaintyModel) -> str:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Generate the flight-side constants and cases.")
+    ap.add_argument("--model-only", action="store_true",
+                    help="write the model constants only; skips the cases, which need a screened database")
+    args = ap.parse_args()
+
     # Always the v2 quantile model, whatever OCW_UNCERTAINTY_MODEL says: flight
     # consumes the per-regime quantile tables, which PI-GAT (a graph network
     # with a numpy forward) does not have. Building via UncertaintyModel()
@@ -296,14 +305,15 @@ def main() -> None:
     # quantile model -- and advise retraining, overwriting the v2 artifact.
     model = quantile_model()
     CORE_OUT.parent.mkdir(parents=True, exist_ok=True)
-    CASES_OUT.parent.mkdir(parents=True, exist_ok=True)
-
     core = emit_uncertainty(model)
     CORE_OUT.write_text(core, encoding="utf-8", newline="\n")
     print(f"wrote {CORE_OUT.relative_to(REPO)}")
     print(f"  levels {model.levels}, anchor {model.anchor_level}, "
           f"calibration {model.calibration}")
+    if args.model_only:
+        return
 
+    CASES_OUT.parent.mkdir(parents=True, exist_ok=True)
     cases = emit_cases(model)
     CASES_OUT.write_text(cases, encoding="utf-8", newline="\n")
     n = cases.count("GroundCase {") - 1  # minus the struct definition
